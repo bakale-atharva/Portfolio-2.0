@@ -3,28 +3,43 @@ import { SignOutButton } from "@clerk/nextjs";
 
 export function EasterEgg() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-6 bg-canvas text-ink px-6 text-center">
-      <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-on-accent bg-accent border-2 border-ink px-3 py-1">
-        {"// access denied"}
-      </p>
-      <h1 className="text-3xl sm:text-5xl font-black font-display uppercase tracking-[-0.03em] leading-[0.95] max-w-2xl">
-        Hmm. Looks like you found something interesting.
-      </h1>
-      <p className="text-muted text-lg max-w-md">
-        There&apos;s nothing for you here. Probably.
-      </p>
-      <div className="flex items-center gap-4 pt-4 font-mono text-xs font-bold uppercase tracking-wider">
-        <Link
-          href="/"
-          className="inline-flex items-center px-4 h-11 bg-ink text-canvas border-2 border-ink hover:bg-accent hover:text-on-accent transition-colors touch-target"
-        >
-          Back to the surface
-        </Link>
-        <SignOutButton>
-          <button className="border-2 border-ink px-4 h-11 hover:bg-accent hover:text-on-accent transition-colors touch-target">
-            Sign out
-          </button>
-        </SignOutButton>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground px-6">
+      <div className="max-w-xl w-full border border-destructive">
+        <div
+          aria-hidden="true"
+          className="h-8 border-b border-destructive/40 opacity-60"
+          style={{
+            background:
+              "repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 6px)",
+          }}
+        />
+        <div className="p-6 space-y-4">
+          <span className="data text-[11px] uppercase tracking-[0.14em] text-destructive">
+            ACCESS DENIED / 403
+          </span>
+          <h1 className="text-[20px] leading-7 font-semibold tracking-[-0.02em] text-foreground">
+            This account does not have editor access.
+          </h1>
+          <p className="max-w-[60ch] text-[14px] leading-6 text-muted-foreground">
+            Return to the public portfolio or sign out to switch accounts.
+          </p>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center h-9 px-3.5 bg-primary text-primary-foreground hover:bg-primary/85 text-[13px] font-medium transition-colors"
+            >
+              Back to portfolio
+            </Link>
+            <SignOutButton>
+              <button
+                type="button"
+                className="inline-flex items-center justify-center h-9 px-3.5 border border-rule text-foreground hover:border-foreground text-[13px] font-medium transition-colors cursor-pointer"
+              >
+                Sign out
+              </button>
+            </SignOutButton>
+          </div>
+        </div>
       </div>
     </div>
   );

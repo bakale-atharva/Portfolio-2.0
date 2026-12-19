@@ -7,6 +7,7 @@ import type { Doc } from "@/convex/_generated/dataModel";
 import { revalidatePortfolio } from "@/app/actions";
 import {
   Button,
+  Field,
   ListRowControls,
   SaveStatus,
   SectionCard,
@@ -74,7 +75,7 @@ export function ServicesSection() {
         onClick={() =>
           createService({
             id: String(rows.length + 1).padStart(2, "0"),
-            title: "",
+            title: "New Service",
             description: "",
             deliverables: [],
             ctaText: "",
@@ -133,19 +134,24 @@ function ServiceRow({
   return (
     <div className="flex items-start gap-2 border border-hairline rounded-md p-3">
       <div className="flex-1 min-w-0 flex flex-col gap-2">
-        <div className="flex gap-2">
-          <TextInput
-            placeholder="ID (e.g. 01)"
-            value={draft.id}
-            className="w-20"
-            onChange={(e) => patch({ id: e.target.value })}
-          />
-          <TextInput
-            placeholder="Title"
-            value={draft.title}
-            className="flex-1"
-            onChange={(e) => patch({ title: e.target.value })}
-          />
+        <div className="flex gap-2 items-end">
+          <Field label="ID">
+            <TextInput
+              placeholder="01"
+              value={draft.id}
+              className="w-20"
+              onChange={(e) => patch({ id: e.target.value })}
+            />
+          </Field>
+          <div className="flex-1 min-w-0">
+            <Field label="Title">
+              <TextInput
+                placeholder="Title"
+                value={draft.title}
+                onChange={(e) => patch({ title: e.target.value })}
+              />
+            </Field>
+          </div>
         </div>
         <TextArea
           placeholder="Description"

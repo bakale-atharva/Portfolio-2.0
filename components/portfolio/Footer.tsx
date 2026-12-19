@@ -1,6 +1,7 @@
-import { Profile } from "@/lib/content";
-import { Container } from "@/components/portfolio/Container";
 import { ArrowUp } from "lucide-react";
+import type { Profile } from "@/lib/content";
+import { Mark } from "@/components/datamatics/Marks";
+import { Container } from "@/components/portfolio/Container";
 
 interface FooterProps {
   profile: Profile;
@@ -10,35 +11,43 @@ export function Footer({ profile }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t-2 border-ink bg-canvas py-10">
+    <footer className="bg-background py-8">
       <Container>
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
             <a
               href="#top"
-              className="inline-flex items-center gap-2 border-2 border-ink px-3 h-11 font-black text-xl tracking-tight text-ink hover:bg-accent hover:text-on-accent transition-colors touch-target"
+              className="inline-flex items-center gap-2 text-foreground hover:opacity-80 transition-opacity"
               aria-label="Back to top"
             >
-              <span>{profile.monogram}</span>
-              <span className="w-2.5 h-2.5 rounded-full bg-accent border-2 border-ink inline-block" />
+              <Mark size={16} />
+              <span className="text-[15px] font-semibold tracking-[-0.03em]">
+                {profile.name}
+              </span>
             </a>
-            <span className="font-mono text-xs text-muted">
-              © {currentYear} {profile.name}. All rights reserved.
+            <span className="data text-[11px] text-faint">/</span>
+            <span className="data text-[11px] text-muted-foreground">
+              {currentYear}
             </span>
           </div>
 
-          <div className="inline-flex items-center gap-2 text-xs font-mono px-3 h-9 border-2 border-ink">
-            <span className="w-2.5 h-2.5 rounded-full bg-accent border border-ink" />
-            <span className="text-ink">{profile.availability}</span>
-          </div>
+          <div className="flex items-center gap-4">
+            <span className="inline-flex items-center gap-2 data text-[11px] text-muted-foreground uppercase">
+              <span
+                aria-hidden="true"
+                className="size-[7px] bg-state-completed inline-block"
+              />
+              <span>{profile.availability}</span>
+            </span>
 
-          <a
-            href="#top"
-            className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase text-ink border-2 border-ink hover:bg-accent hover:text-on-accent px-4 h-11 transition-colors touch-target"
-          >
-            <span>Back to top</span>
-            <ArrowUp className="w-3.5 h-3.5" />
-          </a>
+            <a
+              href="#top"
+              className="inline-flex items-center gap-1.5 h-8 px-3 border border-rule text-[12px] text-foreground hover:border-foreground transition-colors"
+            >
+              <span>Top</span>
+              <ArrowUp className="size-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </Container>
     </footer>

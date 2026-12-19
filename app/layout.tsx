@@ -1,34 +1,29 @@
 import type { Metadata } from "next";
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { getPortfolioContent, FALLBACK_SEO } from "@/lib/portfolio";
 import "./globals.css";
 
-// `axes: ["wdth"]` pulls in the width axis alongside the weight axis: the hero
-// headline condenses on scroll (act 2), and heavy condensed Archivo is the
-// manual's numeral and heading voice.
-const archivo = Archivo({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-archivo",
-  display: "swap",
-  axes: ["wdth"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-geist",
   display: "swap",
 });
 
-// Runs before first paint so the resolved theme is on <html> with no flash.
-// Light (the paper sheet) is the default: only an explicit stored preference
-// or an explicit OS dark-mode signal resolves to dark.
-const themeScript = `(function(){try{var s=localStorage.getItem("theme");var t=(s==="dark"||s==="light")?s:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();`;
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
+
+// Runs before first paint so `.dark` is on <html> with no flash.
+// Dark is the default theme in Datamatics; respects stored preference.
+const themeScript = `(function(){try{var s=localStorage.getItem("theme");var t=(s==="dark"||s==="light")?s:"dark";if(t==="dark"){document.documentElement.classList.add("dark");}else{document.documentElement.classList.remove("dark");}}catch(e){document.documentElement.classList.add("dark");}})();`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getPortfolioContent();
   const seo = content?.seo ?? FALLBACK_SEO;
   const siteName = content
-    ? `${content.profile.name} — Editorial Circuit`
+    ? `${content.profile.name} — Portfolio`
     : seo.title;
 
   return {
@@ -77,13 +72,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`scroll-smooth ${archivo.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${geist.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="bg-canvas text-ink antialiased font-display selection:bg-accent selection:text-on-accent">
+      <body className="bg-background text-foreground min-h-full">
         {children}
       </body>
     </html>

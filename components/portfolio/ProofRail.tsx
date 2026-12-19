@@ -1,4 +1,4 @@
-import { Metric } from "@/lib/content";
+import type { Metric } from "@/lib/content";
 import { Reveal } from "@/components/motion/Reveal";
 import { Container } from "@/components/portfolio/Container";
 
@@ -8,24 +8,17 @@ interface ProofRailProps {
 
 export function ProofRail({ metrics }: ProofRailProps) {
   return (
-    <section className="border-b-2 border-ink bg-surface">
-      <Container>
-        <Reveal yOffset={20}>
-          <dl className="grid grid-cols-1 md:grid-cols-3 divide-y-2 md:divide-y-0 md:divide-x-2 divide-ink">
-            {metrics.map((metric, index) => (
-              <div
-                key={metric.label}
-                className={`py-6 md:py-8 ${index !== 0 ? "md:pl-8" : ""} ${
-                  index !== metrics.length - 1 ? "md:pr-8" : ""
-                }`}
-              >
-                <dt className="font-mono text-xs uppercase tracking-wider text-muted">
-                  {metric.label}
-                </dt>
-                <dd className="font-display text-4xl sm:text-5xl font-black text-ink tracking-[-0.03em] mt-1">
+    <section className="border-b border-rule bg-background">
+      <Container className="px-0 sm:px-0 lg:px-0">
+        <Reveal yOffset={4}>
+          <dl className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-rule">
+            {metrics.map((metric) => (
+              <div key={metric.label} className="px-4 sm:px-6 py-5">
+                <dt className="signal-label">{metric.label}</dt>
+                <dd className="data text-[32px] sm:text-[36px] leading-none tracking-[-0.02em] text-foreground mt-3">
                   {metric.value}
                 </dd>
-                <dd className="text-sm text-muted mt-1">
+                <dd className="text-[13px] text-muted-foreground mt-2">
                   {metric.description}
                 </dd>
               </div>

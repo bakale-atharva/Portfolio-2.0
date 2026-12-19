@@ -1,7 +1,6 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Moon, Sun } from "lucide-react";
 
 type Theme = "light" | "dark";
 
@@ -15,23 +14,23 @@ function subscribe(onChange: () => void) {
 }
 
 function getSnapshot(): Theme {
-  return document.documentElement.getAttribute("data-theme") === "dark"
-    ? "dark"
-    : "light";
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
-// The server cannot know the resolved theme. Returning null makes React render
-// a neutral icon during hydration, then swap to the real one — no mismatch.
-function getServerSnapshot(): Theme | null {
-  return null;
+function getServerSnapshot(): Theme {
+  return "dark";
 }
 
 function applyTheme(next: Theme) {
-  document.documentElement.setAttribute("data-theme", next);
+  if (next === "dark") {
+    document.documentElement.classList.add("dark");
+  } else {
+    document.documentElement.classList.remove("dark");
+  }
   try {
     localStorage.setItem("theme", next);
   } catch {
-    // Private mode / storage disabled: the theme still applies for this page.
+    // Private mode / storage disabled.
   }
   listeners.forEach((listener) => listener());
 }
@@ -40,23 +39,37 @@ interface ThemeToggleProps {
   className?: string;
 }
 
+/**
+ * Two-cell segmented control for Light / Dark theme (Section 9.7).
+ */
 export function ThemeToggle({ className = "" }: ThemeToggleProps) {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   return (
-    <button
-      type="button"
-      onClick={() => applyTheme(theme === "dark" ? "light" : "dark")}
-      aria-label={
-        theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
-      }
-      className={`inline-flex items-center justify-center w-11 h-11 border-2 border-ink bg-canvas hover:bg-accent hover:text-on-accent text-ink transition-colors touch-target ${className}`}
+    <div
+      role="radiogroup"
+      aria-label="Theme"
+      className={`inline-flex border border-rule ${className}`}
     >
-      {theme === "dark" ? (
-        <Sun className="w-4 h-4" />
-      ) : (
-        <Moon className="w-4 h-4" />
-      )}
-    </button>
+      {(["light", "dark"] as const).map((option) => {
+        const active = theme === option;
+        return (
+          <button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => applyTheme(option)}
+            className={`data h-8 px-2.5 text-[11px] uppercase transition-colors cursor-pointer ${
+              active
+                ? "inverted"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {option}
+          </button>
+        );
+      })}
+    </div>
   );
 }

@@ -12,23 +12,27 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <label
-      htmlFor={htmlFor}
-      className="flex flex-col gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-ink"
-    >
-      {label}
+    <label htmlFor={htmlFor} className="flex flex-col gap-2">
+      <span className="signal-label">{label}</span>
       {children}
     </label>
   );
 }
 
-const inputClass =
-  "font-display normal-case font-normal tracking-normal text-sm bg-surface border-2 border-ink px-3 py-2 text-ink placeholder:text-muted focus-visible:bg-canvas";
+const inputBaseClass =
+  "h-9 rounded-[2px] border border-input bg-popover px-3 text-[14px] text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none transition-colors";
 
-export function TextInput(
-  props: React.InputHTMLAttributes<HTMLInputElement>,
-) {
-  return <input {...props} className={`${inputClass} ${props.className ?? ""}`} />;
+export function TextInput({
+  className = "",
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement>) {
+  const hasWidthOrFlex = /\b(w-|flex-)/.test(className);
+  return (
+    <input
+      {...props}
+      className={`${hasWidthOrFlex ? "" : "w-full "}${inputBaseClass} ${className}`.trim()}
+    />
+  );
 }
 
 export function TextArea(
@@ -37,7 +41,7 @@ export function TextArea(
   return (
     <textarea
       {...props}
-      className={`${inputClass} resize-y min-h-20 ${props.className ?? ""}`}
+      className={`w-full rounded-[2px] border border-input bg-popover px-3 py-2 text-[14px] leading-6 text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none transition-colors resize-y min-h-20 ${props.className ?? ""}`}
     />
   );
 }
@@ -51,20 +55,24 @@ export function Button({
 }) {
   const variants = {
     default:
-      "border-2 border-ink bg-canvas text-ink hover:bg-accent hover:text-on-accent",
+      "border border-rule bg-transparent text-foreground hover:border-foreground",
     primary:
-      "border-2 border-ink bg-accent text-on-accent hover:bg-ink hover:text-canvas",
+      "border border-transparent bg-primary text-primary-foreground hover:bg-primary/85",
     danger:
-      "border-2 border-ink bg-canvas text-ink hover:bg-danger hover:text-canvas hover:border-danger",
+      "border border-destructive/50 bg-transparent text-destructive hover:bg-destructive hover:text-background",
   };
   return (
     <button
       {...props}
-      className={`font-mono text-xs font-bold uppercase tracking-wider px-3 py-1.5 transition-colors disabled:opacity-40 disabled:pointer-events-none touch-target ${variants[variant]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center gap-1.5 h-8 rounded-[2px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors disabled:opacity-50 disabled:pointer-events-none cursor-pointer ${variants[variant]} ${className}`}
     />
   );
 }
 
+/**
+ * Settings-style ruled section (Section 9.30):
+ * 260px label/description column on the left, controls on the right, closed by a `rule`.
+ */
 export function SectionCard({
   title,
   description,
@@ -75,16 +83,18 @@ export function SectionCard({
   children: ReactNode;
 }) {
   return (
-    <section className="border-2 border-ink bg-surface p-5 space-y-4">
-      <div className="border-b-2 border-ink pb-3">
-        <h2 className="text-xl font-display font-black uppercase tracking-[-0.02em]">
+    <section className="border-b border-rule py-6 grid grid-cols-1 @3xl/main:grid-cols-[260px_minmax(0,1fr)] gap-6 items-start">
+      <div className="space-y-1.5">
+        <h2 className="text-[17px] leading-6 font-semibold tracking-[-0.02em] text-foreground">
           {title}
         </h2>
         {description && (
-          <p className="text-sm text-muted mt-1">{description}</p>
+          <p className="text-[13px] leading-5 text-muted-foreground">
+            {description}
+          </p>
         )}
       </div>
-      {children}
+      <div className="space-y-4 min-w-0">{children}</div>
     </section>
   );
 }
@@ -94,25 +104,33 @@ export type SaveState = "idle" | "saving" | "saved" | "error";
 export function SaveStatus({ state }: { state: SaveState }) {
   if (state === "idle") return null;
   const label =
-    state === "saving" ? "Saving…" : state === "saved" ? "Saved" : "Failed to save";
-  // Coral is a fill in this system, never text: "saved" gets a coral chip.
-  const tone =
-    state === "error"
-      ? "text-danger"
+    state === "saving"
+      ? "Saving…"
       : state === "saved"
-        ? "bg-accent text-on-accent border-2 border-ink px-2 py-0.5"
-        : "text-muted";
+        ? "Saved"
+        : "Failed to save";
+
+  const dotClass =
+    state === "error"
+      ? "bg-destructive"
+      : state === "saved"
+        ? "bg-state-completed"
+        : "bg-muted-foreground";
+
   return (
     <span
       role="status"
-      className={`font-mono text-xs font-bold uppercase tracking-wider ${tone}`}
+      className={`inline-flex items-center gap-2 data text-[11px] uppercase ${
+        state === "error" ? "text-destructive" : "text-muted-foreground"
+      }`}
     >
-      {label}
+      <span aria-hidden="true" className={`size-[7px] inline-block ${dotClass}`} />
+      <span>{label}</span>
     </span>
   );
 }
 
-/** Up/down/delete controls for one row in an ordered list — keyboard-reachable, no drag required. */
+/** Up/down/delete controls for one row in an ordered list. */
 export function ListRowControls({
   onMoveUp,
   onMoveDown,
@@ -133,7 +151,7 @@ export function ListRowControls({
         aria-label="Move up"
         onClick={onMoveUp}
         disabled={!canMoveUp}
-        className="!px-2"
+        className="size-7 px-0 data"
       >
         ↑
       </Button>
@@ -142,7 +160,7 @@ export function ListRowControls({
         aria-label="Move down"
         onClick={onMoveDown}
         disabled={!canMoveDown}
-        className="!px-2"
+        className="size-7 px-0 data"
       >
         ↓
       </Button>
@@ -151,7 +169,7 @@ export function ListRowControls({
         variant="danger"
         aria-label="Remove"
         onClick={onRemove}
-        className="!px-2"
+        className="size-7 px-0 data"
       >
         ✕
       </Button>

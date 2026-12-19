@@ -11,11 +11,10 @@ export const size = {
 
 export const contentType = 'image/png';
 
-// Satori cannot read CSS variables, so the Exploded View palette (see
-// globals.css :root) is mirrored here as constants: paper, charcoal, coral accent.
-const PAPER = '#EDEFF1';
-const INK = '#17191C';
-const ACCENT = '#FF4B32';
+const GROUND = '#000000';
+const INK = '#ffffff';
+const RULE = '#333333';
+const MUTED = '#a3a3a3';
 
 export default async function Image() {
   const content = await getPortfolioContent();
@@ -32,7 +31,7 @@ export default async function Image() {
     (
       <div
         style={{
-          background: ACCENT,
+          background: GROUND,
           width: '100%',
           height: '100%',
           display: 'flex',
@@ -48,7 +47,7 @@ export default async function Image() {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            borderBottom: `4px solid ${INK}`,
+            borderBottom: `1px solid ${RULE}`,
             paddingBottom: '20px',
           }}
         >
@@ -56,40 +55,55 @@ export default async function Image() {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '12px',
-              border: `4px solid ${INK}`,
-              background: PAPER,
-              padding: '8px 18px',
-              fontSize: '28px',
-              fontWeight: 900,
+              gap: '16px',
             }}
           >
-            {profile.monogram}
+            <div
+              style={{
+                display: 'flex',
+                background: INK,
+                color: GROUND,
+                padding: '6px 14px',
+                fontSize: '22px',
+                fontWeight: 600,
+                letterSpacing: '0.04em',
+              }}
+            >
+              {profile.monogram}
+            </div>
+            <div
+              style={{
+                fontSize: '16px',
+                letterSpacing: '0.18em',
+                color: MUTED,
+              }}
+            >
+              PORTFOLIO / INDEX
+            </div>
           </div>
           <div
             style={{
-              fontSize: '22px',
-              letterSpacing: '3px',
-              fontWeight: 800,
+              fontSize: '16px',
+              letterSpacing: '0.18em',
+              color: MUTED,
             }}
           >
             {profile.availability.toUpperCase()}
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div
             style={{
-              fontSize: '120px',
-              fontWeight: 900,
+              fontSize: '96px',
+              fontWeight: 600,
               lineHeight: 0.95,
-              letterSpacing: '-3px',
-              textTransform: 'uppercase',
+              letterSpacing: '-0.04em',
             }}
           >
             {profile.name}
           </div>
-          <div style={{ fontSize: '34px', fontWeight: 700, maxWidth: '900px' }}>
+          <div style={{ fontSize: '30px', fontWeight: 400, color: MUTED, maxWidth: '900px' }}>
             {profile.role}
           </div>
         </div>
@@ -99,22 +113,23 @@ export default async function Image() {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            borderTop: `4px solid ${INK}`,
+            borderTop: `1px solid ${RULE}`,
             paddingTop: '20px',
-            fontSize: '22px',
-            fontWeight: 700,
+            fontSize: '16px',
+            letterSpacing: '0.14em',
+            color: MUTED,
           }}
         >
           <div>{profile.location.toUpperCase()}</div>
           <div
             style={{
               display: 'flex',
-              background: INK,
-              color: PAPER,
-              padding: '6px 16px',
+              border: `1px solid ${RULE}`,
+              color: INK,
+              padding: '6px 14px',
             }}
           >
-            NEXT.JS 16 • TAILWIND V4 • TYPESCRIPT
+            NEXT.JS • CONVEX • TYPESCRIPT
           </div>
         </div>
       </div>

@@ -1,8 +1,8 @@
-import { Service } from "@/lib/content";
+import { ArrowRight } from "lucide-react";
+import type { Service } from "@/lib/content";
 import { Reveal } from "@/components/motion/Reveal";
 import { Container } from "@/components/portfolio/Container";
 import { SectionHeader } from "@/components/portfolio/SectionHeader";
-import { Check, ArrowRight } from "lucide-react";
 
 interface ServicesProps {
   services: Service[];
@@ -10,45 +10,49 @@ interface ServicesProps {
 
 export function Services({ services }: ServicesProps) {
   return (
-    <section id="services" className="py-20 md:py-28 border-b-2 border-ink bg-canvas">
+    <section
+      id="services"
+      className="py-16 sm:py-24 border-b border-rule bg-background"
+    >
       <Container>
         <SectionHeader
           label="// 02 SERVICES & OFFERS"
-          title="Specialized Capabilities"
+          title="Specialized capabilities"
           blurb="Tailored engineering and architecture services for teams demanding precision and speed."
+          meta={<span>{String(services.length).padStart(2, "0")} OFFERS</span>}
         />
 
-        {/* Three parts on one sheet: ruled columns that share their borders,
-            not three floating cards. */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 border-2 border-ink divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-ink bg-surface">
+        <div className="grid grid-cols-1 lg:grid-cols-3 border border-rule divide-y lg:divide-y-0 lg:divide-x divide-rule">
           {services.map((service, index) => (
-            <Reveal key={service.id} yOffset={30} delay={index * 0.1}>
-              <div className="h-full flex flex-col justify-between text-ink p-6 sm:p-8">
+            <Reveal key={service.id} yOffset={4} delay={index * 0.05}>
+              <div className="h-full flex flex-col justify-between p-6">
                 <div>
-                  <div className="flex items-center justify-between border-b-2 border-ink pb-5 mb-6">
-                    <span className="step-badge">{Number(service.id) || service.id}</span>
-                    <span className="font-mono text-[11px] uppercase tracking-widest text-ink border border-ink px-2 py-1">
-                      STUDIO OFFER
+                  <div className="flex items-center justify-between border-b border-border pb-4 mb-5">
+                    <span className="inverted data inline-flex h-6 items-center px-2 text-[12px] font-medium">
+                      {String(index + 1).padStart(2, "0")}
                     </span>
+                    <span className="signal-label">CAPABILITY</span>
                   </div>
 
-                  <h3 className="text-2xl sm:text-3xl font-black font-display text-ink mb-4 uppercase tracking-[-0.02em] leading-none">
+                  <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.02em] text-foreground mb-3">
                     {service.title}
                   </h3>
-                  <p className="text-base text-muted leading-relaxed mb-8">
+                  <p className="text-[14px] leading-6 text-muted-foreground mb-6">
                     {service.description}
                   </p>
 
-                  <div className="space-y-3 mb-8 border-t border-rule pt-6">
-                    <h4 className="font-mono text-xs uppercase tracking-wider text-ink font-bold mb-4">
-                      {"// KEY DELIVERABLES"}
-                    </h4>
-                    <ul className="space-y-3">
+                  <div className="space-y-3 mb-8 border-t border-border pt-5">
+                    <h4 className="signal-label mb-3">KEY DELIVERABLES</h4>
+                    <ul className="space-y-2.5">
                       {service.deliverables.map((item) => (
-                        <li key={item} className="flex items-start gap-3 text-sm text-ink">
-                          <span className="w-5 h-5 border-2 border-ink bg-accent flex items-center justify-center shrink-0 mt-0.5">
-                            <Check className="w-3 h-3 text-on-accent" strokeWidth={3} />
-                          </span>
+                        <li
+                          key={item}
+                          className="flex items-start gap-2.5 text-[13.5px] leading-5 text-foreground"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="size-[7px] bg-foreground shrink-0 mt-1.5"
+                          />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -56,13 +60,13 @@ export function Services({ services }: ServicesProps) {
                   </div>
                 </div>
 
-                <div className="pt-6 border-t-2 border-ink">
+                <div className="pt-5 border-t border-border">
                   <a
                     href="#contact"
-                    className="w-full inline-flex items-center justify-center gap-2 border-2 border-ink bg-canvas hover:bg-accent hover:text-on-accent text-ink font-mono text-xs font-bold uppercase h-12 px-4 transition-colors touch-target"
+                    className="w-full inline-flex items-center justify-between h-9 px-3.5 border border-rule bg-transparent text-foreground hover:border-foreground text-[13px] font-medium transition-colors"
                   >
                     <span>{service.ctaText}</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
                   </a>
                 </div>
               </div>

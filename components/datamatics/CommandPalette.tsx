@@ -1,0 +1,360 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowUpRight,
+  Copy,
+  FileText,
+  FolderKanban,
+  Layers,
+  Mail,
+  Moon,
+  Search,
+  Sun,
+  Terminal,
+  User,
+  Wrench,
+} from "lucide-react";
+import type { Project } from "@/lib/content";
+
+interface CommandItem {
+  id: string;
+  group: "NAVIGATION" | "PROJECTS" | "ACTIONS";
+  label: string;
+  hint?: string;
+  icon: React.ReactNode;
+  onSelect: () => void;
+}
+
+interface CommandPaletteProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  projects: Project[];
+  email: string;
+  resumeUrl: string;
+}
+
+export function CommandPalette({
+  open,
+  onOpenChange,
+  projects,
+  email,
+  resumeUrl,
+}: CommandPaletteProps) {
+  const [query, setQuery] = useState("");
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const items = useMemo<CommandItem[]>(() => {
+    const navItems: CommandItem[] = [
+      {
+        id: "nav-work",
+        group: "NAVIGATION",
+        label: "Jump to Selected Work",
+        hint: "01",
+        icon: <FolderKanban className="size-4" />,
+        onSelect: () => {
+          document.getElementById("work")?.scrollIntoView({ behavior: "smooth" });
+          onOpenChange(false);
+        },
+      },
+      {
+        id: "nav-services",
+        group: "NAVIGATION",
+        label: "Jump to Capabilities",
+        hint: "02",
+        icon: <Wrench className="size-4" />,
+        onSelect: () => {
+          document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
+          onOpenChange(false);
+        },
+      },
+      {
+        id: "nav-skills",
+        group: "NAVIGATION",
+        label: "Jump to Stack & Disciplines",
+        hint: "03",
+        icon: <Layers className="size-4" />,
+        onSelect: () => {
+          document.getElementById("skills")?.scrollIntoView({ behavior: "smooth" });
+          onOpenChange(false);
+        },
+      },
+      {
+        id: "nav-about",
+        group: "NAVIGATION",
+        label: "Jump to About & Profile",
+        hint: "04",
+        icon: <User className="size-4" />,
+        onSelect: () => {
+          document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
+          onOpenChange(false);
+        },
+      },
+      {
+        id: "nav-contact",
+        group: "NAVIGATION",
+        label: "Jump to Contact",
+        hint: "05",
+        icon: <Mail className="size-4" />,
+        onSelect: () => {
+          document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+          onOpenChange(false);
+        },
+      },
+    ];
+
+    const projectItems: CommandItem[] = projects.map((project, idx) => ({
+      id: `prj-${project.slug}`,
+      group: "PROJECTS",
+      label: project.title,
+      hint: `PRJ-${String(idx + 1).padStart(2, "0")}`,
+      icon: <ArrowUpRight className="size-4" />,
+      onSelect: () => {
+        window.open(project.liveUrl, "_blank", "noopener,noreferrer");
+        onOpenChange(false);
+      },
+    }));
+
+    const actionItems: CommandItem[] = [
+      {
+        id: "act-copy-email",
+        group: "ACTIONS",
+        label: copied ? "Copied email to clipboard" : `Copy email (${email})`,
+        hint: "C",
+        icon: <Copy className="size-4" />,
+        onSelect: async () => {
+          try {
+            await navigator.clipboard.writeText(email);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          } catch {
+            // ignore
+          }
+        },
+      },
+      {
+        id: "act-resume",
+        group: "ACTIONS",
+        label: "Open resume / CV",
+        hint: "PDF",
+        icon: <FileText className="size-4" />,
+        onSelect: () => {
+          window.open(resumeUrl, "_blank", "noopener,noreferrer");
+          onOpenChange(false);
+        },
+      },
+      {
+        id: "act-theme-dark",
+        group: "ACTIONS",
+        label: "Switch theme to Dark",
+        hint: "DARK",
+        icon: <Moon className="size-4" />,
+        onSelect: () => {
+          document.documentElement.classList.add("dark");
+          try {
+            localStorage.setItem("theme", "dark");
+          } catch {
+            // ignore
+          }
+          onOpenChange(false);
+        },
+      },
+      {
+        id: "act-theme-light",
+        group: "ACTIONS",
+        label: "Switch theme to Light",
+        hint: "LIGHT",
+        icon: <Sun className="size-4" />,
+        onSelect: () => {
+          document.documentElement.classList.remove("dark");
+          try {
+            localStorage.setItem("theme", "light");
+          } catch {
+            // ignore
+          }
+          onOpenChange(false);
+        },
+      },
+      {
+        id: "act-dashboard",
+        group: "ACTIONS",
+        label: "Open CMS Dashboard",
+        hint: "/DASHBOARD",
+        icon: <Terminal className="size-4" />,
+        onSelect: () => {
+          window.location.href = "/dashboard";
+        },
+      },
+    ];
+
+    return [...navItems, ...projectItems, ...actionItems];
+  }, [projects, email, resumeUrl, copied, onOpenChange]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.group.toLowerCase().includes(q) ||
+        (item.hint && item.hint.toLowerCase().includes(q)),
+    );
+  }, [items, query]);
+
+  useEffect(() => {
+    if (open) {
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  }, [open]);
+
+  const closePalette = useCallback(() => {
+    setQuery("");
+    setSelectedIndex(0);
+    onOpenChange(false);
+  }, [onOpenChange]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        onOpenChange(!open);
+        return;
+      }
+
+      if (!open) {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        const isInput =
+          tag === "INPUT" ||
+          tag === "TEXTAREA" ||
+          tag === "SELECT" ||
+          (e.target as HTMLElement | null)?.isContentEditable;
+        if (!isInput && e.key === "/") {
+          e.preventDefault();
+          onOpenChange(true);
+        }
+        return;
+      }
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closePalette();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setSelectedIndex((prev) =>
+          filtered.length === 0 ? 0 : (prev + 1) % filtered.length,
+        );
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setSelectedIndex((prev) =>
+          filtered.length === 0
+            ? 0
+            : (prev - 1 + filtered.length) % filtered.length,
+        );
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const item = filtered[selectedIndex];
+        if (item) item.onSelect();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onOpenChange, closePalette, filtered, selectedIndex]);
+
+  if (!open) return null;
+
+  const groups = (["NAVIGATION", "PROJECTS", "ACTIONS"] as const)
+    .map((group) => ({
+      group,
+      entries: filtered
+        .map((item, flatIdx) => ({ item, flatIdx }))
+        .filter(({ item }) => item.group === group),
+    }))
+    .filter((g) => g.entries.length > 0);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[12vh]"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Command palette"
+      onClick={closePalette}
+    >
+      <div
+        className="w-full max-w-[640px] border border-rule bg-popover text-popover-foreground"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-3 border-b border-border px-4 h-12">
+          <Search className="size-4 text-muted-foreground shrink-0" aria-hidden="true" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedIndex(0);
+            }}
+            placeholder="Type a command or search projects…"
+            className="w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+          />
+          <kbd className="data text-[11px] text-muted-foreground pointer-coarse:hidden">
+            ESC
+          </kbd>
+        </div>
+
+        <div className="max-h-[60vh] overflow-y-auto py-2">
+          {filtered.length === 0 ? (
+            <p className="px-4 py-6 text-[13px] text-muted-foreground">
+              No matches for &ldquo;{query}&rdquo;.
+            </p>
+          ) : (
+            groups.map(({ group, entries }) => (
+              <div key={group} className="py-1.5">
+                <div className="signal-label px-4 py-2">{group}</div>
+                <ul>
+                  {entries.map(({ item, flatIdx }) => {
+                    const active = flatIdx === selectedIndex;
+                    return (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          onMouseEnter={() => setSelectedIndex(flatIdx)}
+                          onClick={item.onSelect}
+                          className={`w-full flex items-center gap-3 px-4 h-9 text-left text-[13.5px] transition-colors cursor-pointer ${
+                            active
+                              ? "inverted"
+                              : "text-foreground hover:bg-tile"
+                          }`}
+                        >
+                          <span
+                            className={
+                              active ? "text-background" : "text-muted-foreground"
+                            }
+                          >
+                            {item.icon}
+                          </span>
+                          <span className="truncate">{item.label}</span>
+                          {item.hint && (
+                            <kbd
+                              className={`data ml-auto text-[11px] pointer-coarse:hidden ${
+                                active ? "text-background/80" : "text-muted-foreground"
+                              }`}
+                            >
+                              {item.hint}
+                            </kbd>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

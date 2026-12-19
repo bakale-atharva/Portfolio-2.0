@@ -8,6 +8,7 @@ import { revalidatePortfolio } from "@/app/actions";
 import { useFileUpload } from "../useFileUpload";
 import {
   Button,
+  Field,
   ListRowControls,
   SaveStatus,
   SectionCard,
@@ -87,7 +88,7 @@ export function ProjectsSection() {
         onClick={() =>
           createProject({
             slug: `project-${rows.length + 1}`,
-            title: "",
+            title: "New Project",
             summary: "",
             role: "",
             year: String(new Date().getFullYear()),
@@ -205,17 +206,19 @@ function ProjectRow({
           <select
             value={draft.layout}
             onChange={(e) => patch({ layout: e.target.value as "standard" | "showcase" })}
-            className="font-sans text-sm bg-canvas border border-hairline rounded-md px-2 py-2 text-ink"
+            className="h-9 text-sm bg-popover border border-input rounded-[2px] px-2.5 text-foreground focus-visible:border-ring focus-visible:outline-none"
           >
             <option value="standard">Standard</option>
             <option value="showcase">Showcase</option>
           </select>
         </div>
-        <TextInput
-          placeholder="Title"
-          value={draft.title}
-          onChange={(e) => patch({ title: e.target.value })}
-        />
+        <Field label="Title">
+          <TextInput
+            placeholder="Title"
+            value={draft.title}
+            onChange={(e) => patch({ title: e.target.value })}
+          />
+        </Field>
         <TextInput
           placeholder="Summary"
           value={draft.summary}
@@ -255,7 +258,7 @@ function ProjectRow({
           <img
             src={draft.image}
             alt=""
-            className="h-12 w-16 object-cover rounded border border-hairline bg-canvas"
+            className="h-12 w-16 object-cover grayscale border border-rule bg-tile"
           />
           <label>
             <Button type="button" className="cursor-pointer">

@@ -2,55 +2,56 @@ import type { ReactNode } from "react";
 import { Reveal } from "@/components/motion/Reveal";
 
 interface SectionHeaderProps {
-  /** Stored section label, e.g. "// 01 SELECTED WORK". Its number becomes the step numeral. */
   label: string;
   title?: ReactNode;
   blurb?: ReactNode;
+  meta?: ReactNode;
   className?: string;
 }
 
-/**
- * Splits a stored label like "// 02 SERVICES & OFFERS" into its step number
- * and tag text. A label without a number keeps all its text and gets no badge.
- */
 export function parseSectionLabel(label: string) {
   const match = label.match(/^\s*(?:\/\/)?\s*(\d+)\s+(.*)$/);
   if (!match) return { step: null, text: label.replace(/^\s*\/\/\s*/, "") };
-  return { step: String(Number(match[1])), text: match[2] };
+  return { step: String(match[1]).padStart(2, "0"), text: match[2] };
 }
 
-/**
- * A section opens like a manual step: circled step numeral, the heading, and
- * the stored label set as a page tag on the closing rule.
- */
 export function SectionHeader({
   label,
   title,
   blurb,
+  meta,
   className = "",
 }: SectionHeaderProps) {
   const { step, text } = parseSectionLabel(label);
 
   return (
-    <Reveal yOffset={20}>
-      <header
-        className={`mb-12 md:mb-16 border-b-2 border-ink pb-6 ${className}`}
-      >
-        <div className="flex items-start gap-4 sm:gap-6">
-          {step && <span className="step-badge mt-1 sm:mt-2">{step}</span>}
+    <Reveal yOffset={4}>
+      <header className={`border-b border-rule pb-6 mb-10 ${className}`}>
+        <div className="signal-label flex items-center gap-2 mb-4">
+          {step && <span className="text-foreground">{step}</span>}
+          {step && <span className="text-faint">/</span>}
+          <span>{text}</span>
+        </div>
+
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="min-w-0 flex-1">
             {title && (
-              <h2 className="text-4xl sm:text-6xl font-black font-display text-ink uppercase tracking-[-0.03em] leading-[0.95]">
+              <h2 className="text-[36px] sm:text-[44px] lg:text-[64px] leading-[0.95] font-semibold tracking-[-0.04em] text-foreground">
                 {title}
               </h2>
             )}
             {blurb && (
-              <p className="text-base text-muted mt-4 max-w-xl">{blurb}</p>
+              <p className="text-[14px] leading-6 text-muted-foreground mt-4 max-w-[60ch]">
+                {blurb}
+              </p>
             )}
           </div>
-          <span className="hidden md:block font-mono text-xs uppercase tracking-wider text-muted whitespace-nowrap pt-3">
-            {text}
-          </span>
+
+          {meta && (
+            <div className="data text-[11px] leading-5 tracking-[0.14em] text-muted-foreground uppercase sm:text-right">
+              {meta}
+            </div>
+          )}
         </div>
       </header>
     </Reveal>

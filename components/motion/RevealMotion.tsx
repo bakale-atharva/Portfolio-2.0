@@ -1,13 +1,10 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import React from "react";
+import { motion, useReducedMotion } from "motion/react";
 
-/**
- * The Motion fallback for <Reveal>, used only where CSS view timelines are
- * unavailable. Kept in its own module so `motion/react` lands in a separate
- * chunk that browsers on the CSS path never request.
- */
+const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
+
 interface RevealMotionProps {
   children: React.ReactNode;
   className?: string;
@@ -17,23 +14,27 @@ interface RevealMotionProps {
 
 export function RevealMotion({
   children,
-  className = '',
+  className = "",
   delay = 0,
-  yOffset = 24,
+  yOffset = 4,
 }: RevealMotionProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
 
-  if (shouldReduceMotion) {
+  if (prefersReducedMotion) {
     return <div className={className}>{children}</div>;
   }
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: yOffset }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-50px' }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay }}
       className={className}
+      initial={{ opacity: 0.6, y: yOffset }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{
+        duration: 0.2,
+        delay,
+        ease: EASE_OUT_EXPO,
+      }}
     >
       {children}
     </motion.div>

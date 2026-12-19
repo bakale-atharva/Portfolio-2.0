@@ -1,146 +1,152 @@
-import { HeroContent, Profile } from "@/lib/content";
-import { Magnetic } from "@/components/motion/Magnetic";
-import { Container } from "@/components/portfolio/Container";
-import { ExplodedStack } from "@/components/portfolio/ExplodedStack";
 import { ArrowDownRight, ArrowRight, MapPin } from "lucide-react";
+import type { HeroContent, Profile } from "@/lib/content";
+import { TickBar } from "@/components/datamatics/Marks";
+import { Container } from "@/components/portfolio/Container";
 
 interface HeroProps {
   profile: Profile;
   hero: HeroContent;
 }
 
-function lineDelay(ms: number) {
-  return { "--line-delay": `${ms}ms` } as React.CSSProperties;
+function enterDelay(ms: number) {
+  return { "--enter-delay": `${ms}ms` } as React.CSSProperties;
 }
 
 export function Hero({ profile, hero }: HeroProps) {
   const { panel } = hero;
 
   return (
-    <section className="relative overflow-hidden pt-12 pb-16 md:pt-16 md:pb-24 border-b-2 border-ink bg-canvas">
-      <Container className="relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
-          {/* Left Column: Headline & Bio.
+    <section className="border-b border-rule bg-background py-12 sm:py-16 lg:py-20">
+      <Container>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Column: Headline, Bio, CTAs */}
+          <div className="lg:col-span-7 flex flex-col space-y-6">
+            <div
+              className="datamatics-enter flex flex-wrap items-center gap-x-4 gap-y-2"
+              style={enterDelay(0)}
+            >
+              <span className="inline-flex items-center gap-2 signal-label">
+                <span
+                  aria-hidden="true"
+                  className="size-[7px] bg-state-completed inline-block"
+                />
+                <span className="text-foreground">{profile.availability}</span>
+              </span>
+              <span className="data text-[11px] text-faint">/</span>
+              <span className="inline-flex items-center gap-1.5 data text-[11px] text-muted-foreground uppercase">
+                <MapPin className="size-3.5" aria-hidden="true" />
+                <span>{profile.location}</span>
+              </span>
+            </div>
 
-              These use the CSS load reveal (act 1), not <Reveal>: the hero is
-              above the fold, so a view-timeline would already have run to
-              completion before anyone could see it. `--line-delay` staggers
-              the lines; the whole thing is CSS, so it plays before hydration. */}
-          <div className="lg:col-span-7 flex flex-col space-y-8">
-            <div className="hero-line" style={lineDelay(80)}>
-              <h1 className="headline-morph text-5xl sm:text-6xl xl:text-7xl font-black font-display text-ink leading-[0.92] tracking-[-0.03em] uppercase">
+            <div className="datamatics-enter" style={enterDelay(40)}>
+              <h1 className="text-[44px] sm:text-[64px] xl:text-[84px] leading-[0.95] font-semibold tracking-[-0.04em] text-foreground">
                 {hero.headlineLead}{" "}
-                <span className="mark-block">{hero.headlineAccent}</span>{" "}
+                <span className="inverted inline-block px-2 pb-1">
+                  {hero.headlineAccent}
+                </span>{" "}
                 {hero.headlineTrail}
               </h1>
             </div>
 
-            <div className="hero-line" style={lineDelay(220)}>
-              <p className="text-xl sm:text-2xl font-bold text-ink max-w-2xl leading-snug">
+            <div
+              className="datamatics-enter space-y-3 pt-2"
+              style={enterDelay(80)}
+            >
+              <p className="text-[18px] sm:text-[22px] leading-[1.3] font-medium tracking-[-0.02em] text-foreground max-w-2xl">
                 {profile.tagline}
               </p>
-              <p className="text-base sm:text-lg text-muted mt-4 max-w-xl leading-relaxed">
+              <p className="text-[14.5px] leading-[1.7] text-muted-foreground max-w-[65ch]">
                 {profile.bio}
               </p>
             </div>
 
-            {/* Meta status info & CTAs */}
-            <div className="hero-line" style={lineDelay(340)}>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono text-ink">
-                <div className="flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4" />
-                  <span>{profile.location}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-accent border-2 border-ink" />
-                  <span>{profile.availability}</span>
-                </div>
-              </div>
+            <div
+              className="datamatics-enter flex flex-wrap items-center gap-3 pt-2"
+              style={enterDelay(120)}
+            >
+              <a
+                href={hero.primaryCta.href}
+                className="inline-flex items-center gap-2 h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/85 text-[14px] font-medium transition-colors"
+              >
+                <span>{hero.primaryCta.label}</span>
+                <ArrowDownRight className="size-4" aria-hidden="true" />
+              </a>
 
-              <div className="flex flex-wrap items-center gap-4 pt-6">
-                <Magnetic>
-                  <a
-                    href={hero.primaryCta.href}
-                    className="inline-flex items-center gap-2 bg-ink text-canvas hover:bg-accent hover:text-on-accent border-2 border-ink font-mono text-xs font-bold uppercase px-6 h-14 transition-colors active:translate-y-px touch-target"
-                  >
-                    <span>{hero.primaryCta.label}</span>
-                    <ArrowDownRight className="w-4 h-4" />
-                  </a>
-                </Magnetic>
-
-                <Magnetic>
-                  <a
-                    href={hero.secondaryCta.href}
-                    className="inline-flex items-center gap-2 border-2 border-ink bg-transparent hover:bg-accent hover:text-on-accent text-ink font-mono text-xs font-bold uppercase px-6 h-14 transition-colors active:translate-y-px touch-target"
-                  >
-                    <span>{hero.secondaryCta.label}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </a>
-                </Magnetic>
-              </div>
+              <a
+                href={hero.secondaryCta.href}
+                className="inline-flex items-center gap-2 h-9 px-4 border border-rule bg-transparent text-foreground hover:border-foreground text-[14px] font-medium transition-colors"
+              >
+                <span>{hero.secondaryCta.label}</span>
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </a>
             </div>
           </div>
 
-          {/* Right Column: the exploded view, with the stored hero panel
-              content set as a ruled parts table beneath it. */}
-          <div className="lg:col-span-5">
-            <div className="hero-line" style={lineDelay(280)}>
-              <ExplodedStack className="w-full max-w-md mx-auto h-auto" />
+          {/* Right Column: Ruled System Telemetry Panel */}
+          <div className="lg:col-span-5 datamatics-enter" style={enterDelay(100)}>
+            <div className="border border-rule bg-background">
+              <div className="flex items-center justify-between gap-4 border-b border-rule px-4 h-9">
+                <span className="signal-label text-foreground">
+                  {panel.signal}
+                </span>
+                <span className="inline-flex items-center gap-1.5 data text-[11px] text-muted-foreground uppercase">
+                  <span
+                    aria-hidden="true"
+                    className="size-[7px] bg-state-completed inline-block"
+                  />
+                  <span>ACTIVE</span>
+                </span>
+              </div>
 
-              <div className="border-2 border-ink bg-surface mt-4">
-                <div className="flex items-center justify-between gap-4 border-b-2 border-ink px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider">
-                  <span className="text-ink font-bold">{panel.signal}</span>
-                </div>
-
-                <div className="flex items-center justify-between gap-4 border-b border-rule px-4 py-3 font-mono text-xs">
-                  <span className="text-muted">{panel.roleLabel}</span>
-                  <span className="text-ink font-bold text-right">
+              <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-3">
+                <span className="signal-label">{panel.roleLabel}</span>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="text-[13.5px] font-medium text-foreground truncate">
                     {profile.role}
                   </span>
-                  <span className="bg-accent text-on-accent border-2 border-ink px-2 py-0.5 font-bold">
+                  <span className="inverted data inline-flex h-5 items-center px-1.5 text-[11px] font-medium shrink-0">
                     {panel.roleStatus}
                   </span>
                 </div>
+              </div>
 
-                {panel.stats.map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="border-b border-rule px-4 py-3 font-mono text-xs space-y-2"
-                  >
-                    <div className="flex justify-between items-center gap-4">
-                      <span className="text-muted">{stat.label}</span>
-                      <span className="text-ink font-bold">{stat.value}</span>
-                    </div>
-                    <div
-                      className="w-full h-2.5 border-2 border-ink"
-                      role="presentation"
-                    >
-                      <div
-                        className="bg-accent h-full border-r-2 border-ink"
-                        style={{ width: `${stat.progress}%` }}
-                      />
-                    </div>
+              {panel.stats.map((stat) => (
+                <div
+                  key={stat.label}
+                  className="border-b border-border px-4 py-3 space-y-2"
+                >
+                  <div className="flex justify-between items-center gap-4">
+                    <span className="signal-label">{stat.label}</span>
+                    <span className="data text-[12px] text-foreground">
+                      {stat.value}
+                    </span>
                   </div>
-                ))}
+                  <TickBar
+                    percent={stat.progress}
+                    ticks={24}
+                    label={`${stat.label}: ${stat.value}`}
+                  />
+                </div>
+              ))}
 
-                <div className="grid grid-cols-2 divide-x divide-rule font-mono text-xs">
-                  {panel.badges.map((badge) => (
-                    <div key={badge.label} className="px-4 py-3">
-                      <div className="text-muted text-[11px] uppercase">
-                        {badge.label}
-                      </div>
-                      <div
-                        className={`font-bold mt-0.5 ${
+              <div className="grid grid-cols-2 divide-x divide-rule">
+                {panel.badges.map((badge) => (
+                  <div key={badge.label} className="px-4 py-3 space-y-1.5">
+                    <div className="signal-label">{badge.label}</div>
+                    <div>
+                      <span
+                        className={`data text-[12px] ${
                           badge.emphasis
-                            ? "text-on-accent bg-accent inline-block px-1.5"
-                            : "text-ink"
+                            ? "inverted inline-flex h-5 items-center px-1.5 text-[11px] font-medium"
+                            : "text-foreground"
                         }`}
                       >
                         {badge.value}
-                      </div>
+                      </span>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
