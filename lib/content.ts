@@ -18,6 +18,7 @@ export type {
   PortfolioContent,
   Profile,
   Project,
+  ProjectCategory,
   ProjectLayout,
   SeoMetadata,
   Service,

@@ -10,9 +10,16 @@
 
 import type * as admin from "../admin.js";
 import type * as files from "../files.js";
+import type * as lib_aiProviders from "../lib/aiProviders.js";
 import type * as lib_owner from "../lib/owner.js";
+import type * as lib_rateLimits from "../lib/rateLimits.js";
 import type * as portfolio from "../portfolio.js";
+import type * as rag from "../rag.js";
 import type * as seed from "../seed.js";
+import type * as twin from "../twin.js";
+import type * as twinAgent from "../twinAgent.js";
+import type * as twinSync from "../twinSync.js";
+import type * as twinSyncNode from "../twinSyncNode.js";
 import type * as validators from "../validators.js";
 
 import type {
@@ -24,9 +31,16 @@ import type {
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   files: typeof files;
+  "lib/aiProviders": typeof lib_aiProviders;
   "lib/owner": typeof lib_owner;
+  "lib/rateLimits": typeof lib_rateLimits;
   portfolio: typeof portfolio;
+  rag: typeof rag;
   seed: typeof seed;
+  twin: typeof twin;
+  twinAgent: typeof twinAgent;
+  twinSync: typeof twinSync;
+  twinSyncNode: typeof twinSyncNode;
   validators: typeof validators;
 }>;
 
@@ -56,4 +70,8 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  rag: import("@convex-dev/rag/_generated/component.js").ComponentApi<"rag">;
+  agent: import("@convex-dev/agent/_generated/component.js").ComponentApi<"agent">;
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+};

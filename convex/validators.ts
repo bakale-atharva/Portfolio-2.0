@@ -110,6 +110,7 @@ export const projectFields = {
   role: v.string(),
   year: v.string(),
   technologies: v.array(v.string()),
+  categories: v.optional(v.array(v.string())),
   /**
    * Public URL for the artwork. Either a path under `public/` or, once the
    * dashboard uploads land in Phase 3, a resolved Convex storage URL.
@@ -118,6 +119,10 @@ export const projectFields = {
   liveUrl: v.string(),
   githubUrl: v.union(v.string(), v.null()),
   layout: projectLayoutValidator,
+};
+
+export const projectCategoryFields = {
+  name: v.string(),
 };
 
 export const serviceFields = {
@@ -146,6 +151,7 @@ export const aboutValidator = v.object(aboutFields);
 export const seoValidator = v.object(seoFields);
 export const metricValidator = v.object(metricFields);
 export const projectValidator = v.object(projectFields);
+export const projectCategoryValidator = v.object(projectCategoryFields);
 export const serviceValidator = v.object(serviceFields);
 export const skillGroupValidator = v.object(skillGroupFields);
 export const socialLinkValidator = v.object(socialLinkFields);
@@ -157,6 +163,7 @@ export const portfolioContentValidator = v.object({
   about: aboutValidator,
   metrics: v.array(metricValidator),
   projects: v.array(projectValidator),
+  projectCategories: v.optional(v.array(projectCategoryValidator)),
   services: v.array(serviceValidator),
   skillGroups: v.array(skillGroupValidator),
   socialLinks: v.array(socialLinkValidator),
@@ -174,6 +181,7 @@ export type AboutContent = Infer<typeof aboutValidator>;
 export type Strength = AboutContent["strengths"][number];
 export type Metric = Infer<typeof metricValidator>;
 export type Project = Infer<typeof projectValidator>;
+export type ProjectCategory = Infer<typeof projectCategoryValidator>;
 export type ProjectLayout = Infer<typeof projectLayoutValidator>;
 export type Service = Infer<typeof serviceValidator>;
 export type SkillGroup = Infer<typeof skillGroupValidator>;

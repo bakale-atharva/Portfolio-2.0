@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -9,6 +10,7 @@ import {
   metricFields,
   portfolioContentValidator,
   profileFields,
+  projectCategoryFields,
   projectFields,
   seoFields,
   serviceFields,
@@ -89,6 +91,7 @@ async function toProject(
     role: doc.role,
     year: doc.year,
     technologies: doc.technologies,
+    categories: doc.categories ?? [],
     image: await resolveStorageUrl(ctx, doc.imageStorageId, doc.image),
     liveUrl: doc.liveUrl,
     githubUrl: doc.githubUrl,
@@ -117,23 +120,33 @@ export const getPublishedContent = query({
       return null;
     }
 
-    const [metricDocs, projectDocs, serviceDocs, skillGroupDocs, socialDocs] =
-      await Promise.all([
-        ctx.db.query("metrics").withIndex("by_order").take(MAX_SECTION_ITEMS),
-        ctx.db
-          .query("projects")
-          .withIndex("by_published_and_order", (q) => q.eq("published", true))
-          .take(MAX_SECTION_ITEMS),
-        ctx.db.query("services").withIndex("by_order").take(MAX_SECTION_ITEMS),
-        ctx.db
-          .query("skillGroups")
-          .withIndex("by_order")
-          .take(MAX_SECTION_ITEMS),
-        ctx.db
-          .query("socialLinks")
-          .withIndex("by_order")
-          .take(MAX_SECTION_ITEMS),
-      ]);
+    const [
+      metricDocs,
+      projectDocs,
+      categoryDocs,
+      serviceDocs,
+      skillGroupDocs,
+      socialDocs,
+    ] = await Promise.all([
+      ctx.db.query("metrics").withIndex("by_order").take(MAX_SECTION_ITEMS),
+      ctx.db
+        .query("projects")
+        .withIndex("by_published_and_order", (q) => q.eq("published", true))
+        .take(MAX_SECTION_ITEMS),
+      ctx.db
+        .query("projectCategories")
+        .withIndex("by_order")
+        .take(MAX_SECTION_ITEMS),
+      ctx.db.query("services").withIndex("by_order").take(MAX_SECTION_ITEMS),
+      ctx.db
+        .query("skillGroups")
+        .withIndex("by_order")
+        .take(MAX_SECTION_ITEMS),
+      ctx.db
+        .query("socialLinks")
+        .withIndex("by_order")
+        .take(MAX_SECTION_ITEMS),
+    ]);
 
     return {
       profile: {
@@ -175,6 +188,7 @@ export const getPublishedContent = query({
       },
       metrics: metricDocs.map(toMetric),
       projects: await Promise.all(projectDocs.map((doc) => toProject(ctx, doc))),
+      projectCategories: categoryDocs.map((c) => ({ name: c.name })),
       services: serviceDocs.map(toService),
       skillGroups: skillGroupDocs.map(toSkillGroup),
       socialLinks: socialDocs.map(toSocialLink),
@@ -206,11 +220,11 @@ export const upsertProfile = mutation({
   handler: async (ctx, args) => {
     await assertOwner(ctx);
     const existing = await ctx.db.query("profile").first();
-    if (existing) {
-      await ctx.db.patch(existing._id, args);
-      return existing._id;
-    }
-    return await ctx.db.insert("profile", args);
+    const id = existing
+      ? (await ctx.db.patch(existing._id, args), existing._id)
+      : await ctx.db.insert("profile", args);
+    await ctx.scheduler.runAfter(0, internal.twinSync.syncPortfolioToRag, {});
+    return id;
   },
 });
 
@@ -224,6 +238,7 @@ export const setProfileResumeStorageId = mutation({
     await ctx.db.patch(existing._id, {
       resumeStorageId: args.storageId ?? undefined,
     });
+    await ctx.scheduler.runAfter(0, internal.twinSync.syncPortfolioToRag, {});
     return null;
   },
 });
@@ -234,11 +249,11 @@ export const upsertHero = mutation({
   handler: async (ctx, args) => {
     await assertOwner(ctx);
     const existing = await ctx.db.query("hero").first();
-    if (existing) {
-      await ctx.db.patch(existing._id, args);
-      return existing._id;
-    }
-    return await ctx.db.insert("hero", args);
+    const id = existing
+      ? (await ctx.db.patch(existing._id, args), existing._id)
+      : await ctx.db.insert("hero", args);
+    await ctx.scheduler.runAfter(0, internal.twinSync.syncPortfolioToRag, {});
+    return id;
   },
 });
 
@@ -248,11 +263,11 @@ export const upsertAbout = mutation({
   handler: async (ctx, args) => {
     await assertOwner(ctx);
     const existing = await ctx.db.query("about").first();
-    if (existing) {
-      await ctx.db.patch(existing._id, args);
-      return existing._id;
-    }
-    return await ctx.db.insert("about", args);
+    const id = existing
+      ? (await ctx.db.patch(existing._id, args), existing._id)
+      : await ctx.db.insert("about", args);
+    await ctx.scheduler.runAfter(0, internal.twinSync.syncPortfolioToRag, {});
+    return id;
   },
 });
 
@@ -508,6 +523,56 @@ export const removeSocialLink = mutation({
 
 export const reorderSocialLinks = mutation({
   args: { orderedIds: v.array(v.id("socialLinks")) },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await assertOwner(ctx);
+    await Promise.all(
+      args.orderedIds.map((id, order) => ctx.db.patch(id, { order })),
+    );
+    return null;
+  },
+});
+
+export const createProjectCategory = mutation({
+  args: projectCategoryFields,
+  returns: v.id("projectCategories"),
+  handler: async (ctx, args) => {
+    await assertOwner(ctx);
+    const existing = await ctx.db
+      .query("projectCategories")
+      .withIndex("by_order")
+      .take(MAX_SECTION_ITEMS);
+    const nextOrder =
+      existing.length === 0 ? 0 : existing[existing.length - 1].order + 1;
+    return await ctx.db.insert("projectCategories", {
+      name: args.name.trim(),
+      order: nextOrder,
+    });
+  },
+});
+
+export const updateProjectCategory = mutation({
+  args: { id: v.id("projectCategories"), ...projectCategoryFields },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await assertOwner(ctx);
+    await ctx.db.patch(args.id, { name: args.name.trim() });
+    return null;
+  },
+});
+
+export const removeProjectCategory = mutation({
+  args: { id: v.id("projectCategories") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await assertOwner(ctx);
+    await ctx.db.delete(args.id);
+    return null;
+  },
+});
+
+export const reorderProjectCategories = mutation({
+  args: { orderedIds: v.array(v.id("projectCategories")) },
   returns: v.null(),
   handler: async (ctx, args) => {
     await assertOwner(ctx);

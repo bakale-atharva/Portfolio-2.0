@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Menu, X, ArrowUpRight, Search } from "lucide-react";
+import { Menu, X, ArrowUpRight, Search, Bot } from "lucide-react";
 import type { Profile, Project } from "@/lib/content";
 import { Mark } from "@/components/datamatics/Marks";
 import { CommandPalette } from "@/components/datamatics/CommandPalette";
 import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
+import { openTwinDrawer } from "@/components/portfolio/TwinDrawer";
 
 interface HeaderProps {
   profile: Profile;
@@ -72,6 +73,16 @@ export function Header({ profile, projects }: HeaderProps) {
 
             <button
               type="button"
+              onClick={() => openTwinDrawer()}
+              className="hidden sm:inline-flex items-center gap-1.5 h-8 border border-rule bg-transparent px-2.5 text-[13px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
+              aria-label="Ask AI Twin"
+            >
+              <Bot className="size-3.5" aria-hidden="true" />
+              <span className="hidden lg:inline">AI Twin</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setPaletteOpen(true)}
               className="hidden sm:inline-flex items-center gap-2 h-8 border border-rule bg-transparent px-2.5 text-[13px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
               aria-label="Open command palette"
@@ -132,6 +143,17 @@ export function Header({ profile, projects }: HeaderProps) {
             <div className="flex items-center justify-between gap-3">
               <ThemeToggle />
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openTwinDrawer();
+                  }}
+                  className="inline-flex items-center gap-1.5 h-8 border border-rule px-2.5 text-[13px] text-foreground"
+                >
+                  <Bot className="size-3.5" />
+                  <span>AI Twin</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => {

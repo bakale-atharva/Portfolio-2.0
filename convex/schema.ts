@@ -5,6 +5,7 @@ import {
   heroFields,
   metricFields,
   profileFields,
+  projectCategoryFields,
   projectFields,
   seoFields,
   serviceFields,
@@ -55,6 +56,11 @@ export default defineSchema({
     .index("by_published_and_order", ["published", "order"])
     .index("by_slug", ["slug"]),
 
+  projectCategories: defineTable({
+    ...projectCategoryFields,
+    order: v.number(),
+  }).index("by_order", ["order"]),
+
   services: defineTable({
     ...serviceFields,
     order: v.number(),
@@ -69,4 +75,37 @@ export default defineSchema({
     ...socialLinkFields,
     order: v.number(),
   }).index("by_order", ["order"]),
+
+  /** Custom personal notes / Q&A context managed from the dashboard for AI Twin. */
+  knowledgeNotes: defineTable({
+    title: v.string(),
+    category: v.string(),
+    content: v.string(),
+    published: v.boolean(),
+    ragEntryId: v.optional(v.string()),
+    updatedAt: v.number(),
+  }).index("by_updated_at", ["updatedAt"]),
+
+  /** Public visitor chat threads for Atharva's AI Twin. */
+  twinThreads: defineTable({
+    visitorId: v.string(),
+    threadId: v.string(),
+    lastMessageAt: v.number(),
+    messageCount: v.number(),
+  })
+    .index("by_visitor", ["visitorId"])
+    .index("by_thread", ["threadId"]),
+
+  /** Singleton tracking the last RAG sync status for the dashboard. */
+  twinSyncState: defineTable({
+    lastSyncedAt: v.number(),
+    chunkCount: v.number(),
+    status: v.union(
+      v.literal("idle"),
+      v.literal("syncing"),
+      v.literal("ready"),
+      v.literal("error"),
+    ),
+    error: v.optional(v.string()),
+  }),
 });

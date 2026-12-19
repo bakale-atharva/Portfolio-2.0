@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
+  Bot,
   Copy,
   FileText,
   FolderKanban,
@@ -16,6 +17,7 @@ import {
   Wrench,
 } from "lucide-react";
 import type { Project } from "@/lib/content";
+import { openTwinDrawer } from "@/components/portfolio/TwinDrawer";
 
 interface CommandItem {
   id: string;
@@ -118,6 +120,17 @@ export function CommandPalette({
     }));
 
     const actionItems: CommandItem[] = [
+      {
+        id: "act-ai-twin",
+        group: "ACTIONS",
+        label: "Ask Atharva's AI Twin",
+        hint: "AI",
+        icon: <Bot className="size-4" />,
+        onSelect: () => {
+          onOpenChange(false);
+          openTwinDrawer();
+        },
+      },
       {
         id: "act-copy-email",
         group: "ACTIONS",

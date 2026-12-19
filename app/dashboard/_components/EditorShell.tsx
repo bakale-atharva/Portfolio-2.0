@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { SignOutButton } from "@clerk/nextjs";
 import {
   BarChart3,
+  Bot,
   Briefcase,
   ExternalLink,
   FolderKanban,
@@ -28,6 +29,7 @@ import { SeoSection } from "./sections/SeoSection";
 import { ServicesSection } from "./sections/ServicesSection";
 import { SkillGroupsSection } from "./sections/SkillGroupsSection";
 import { SocialLinksSection } from "./sections/SocialLinksSection";
+import { KnowledgeSection } from "./sections/KnowledgeSection";
 
 const TABS = [
   { key: "profile", label: "Profile", shortcut: "1", icon: User, Component: ProfileSection },
@@ -39,6 +41,7 @@ const TABS = [
   { key: "skills", label: "Skills", shortcut: "7", icon: Layers, Component: SkillGroupsSection },
   { key: "social", label: "Social", shortcut: "8", icon: Share2, Component: SocialLinksSection },
   { key: "seo", label: "SEO", shortcut: "9", icon: Globe, Component: SeoSection },
+  { key: "knowledge", label: "AI Twin", shortcut: "0", icon: Bot, Component: KnowledgeSection },
 ] as const;
 
 export function EditorShell() {
