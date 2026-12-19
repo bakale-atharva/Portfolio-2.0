@@ -1,4 +1,4 @@
-import type { MutationCtx, QueryCtx } from "../_generated/server";
+import type { ActionCtx, MutationCtx, QueryCtx } from "../_generated/server";
 
 /**
  * Owner allowlist, as a comma-separated `OWNER_EMAILS` env var. Set it on the
@@ -41,7 +41,9 @@ export function isOwnerEmail(
  * account is rejected here as `Not authorized.` — see the setup steps in
  * README.md.
  */
-export async function assertOwner(ctx: MutationCtx | QueryCtx): Promise<void> {
+export async function assertOwner(
+  ctx: MutationCtx | QueryCtx | ActionCtx,
+): Promise<void> {
   const identity = await ctx.auth.getUserIdentity();
   if (!identity) {
     throw new Error("Not authenticated.");

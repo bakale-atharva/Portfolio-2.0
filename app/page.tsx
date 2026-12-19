@@ -9,6 +9,7 @@ import { Skills } from "@/components/portfolio/Skills";
 import { About } from "@/components/portfolio/About";
 import { Contact } from "@/components/portfolio/Contact";
 import { Footer } from "@/components/portfolio/Footer";
+import { TwinDrawer } from "@/components/portfolio/TwinDrawer";
 
 export default async function Home() {
   const content = await getPortfolioContent();
@@ -48,6 +49,7 @@ export default async function Home() {
     about,
     metrics,
     projects,
+    projectCategories,
     services,
     skillGroups,
     socialLinks,
@@ -62,7 +64,7 @@ export default async function Home() {
       <main id="top" className="grow">
         <Hero profile={profile} hero={hero} />
         <ProofRail metrics={metrics} />
-        <Projects projects={projects} />
+        <Projects projects={projects} categories={projectCategories} />
         <Services services={services} />
         <div className="cv-auto">
           <Skills skillGroups={skillGroups} />
@@ -75,6 +77,7 @@ export default async function Home() {
         </div>
       </main>
       <Footer profile={profile} />
+      <TwinDrawer ownerName={profile.name} />
     </div>
   );
 }

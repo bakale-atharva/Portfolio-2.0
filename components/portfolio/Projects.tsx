@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ExternalLink } from "lucide-react";
-import type { Project } from "@/lib/content";
+import type { Project, ProjectCategory } from "@/lib/content";
 import { SignalBand, StageGauge } from "@/components/datamatics/Marks";
 import { Container } from "@/components/portfolio/Container";
 import { SectionHeader } from "@/components/portfolio/SectionHeader";
@@ -10,29 +10,65 @@ import { ProjectCard } from "@/components/portfolio/ProjectCard";
 
 interface ProjectsProps {
   projects: Project[];
+  categories?: ProjectCategory[];
 }
 
 const INITIAL_PLATES = 4;
 const INITIAL_INDEX = 10;
 const STEP_SIZE = 6;
 
-// Platform/technology options for the filter
-const PLATFORM_OPTIONS = ["Convex", "Clerk", "Tailwind"];
+const PRESET_CATEGORIES = ["Featured", "Convex", "Clerk", "Tailwind"];
 
-export function Projects({ projects }: ProjectsProps) {
+export function Projects({ projects, categories }: ProjectsProps) {
+  const hasFeatured = useMemo(
+    () =>
+      projects.some((p) =>
+        (p.categories ?? []).some((c) => c.toLowerCase() === "featured"),
+      ),
+    [projects],
+  );
+
+  const categoryOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    const add = (cat: string) => {
+      const trimmed = cat.trim();
+      if (!trimmed) return;
+      const key = trimmed.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        list.push(trimmed);
+      }
+    };
+
+    const configured = (categories ?? []).map((c) => c.name).filter((n) => n.trim().length > 0);
+    if (configured.length > 0) {
+      for (const name of configured) add(name);
+    } else {
+      for (const preset of PRESET_CATEGORIES) add(preset);
+    }
+    for (const p of projects) {
+      for (const c of p.categories ?? []) add(c);
+    }
+    add("All");
+    return list;
+  }, [projects, categories]);
+
   const [view, setView] = useState<"plates" | "index">("index");
-  const [platformFilter, setPlatformFilter] = useState<string>("Featured");
+  const [categoryFilter, setCategoryFilter] = useState<string>(() =>
+    hasFeatured ? "Featured" : "All",
+  );
   const [extraCount, setExtraCount] = useState(0);
 
   const initialLimit = view === "plates" ? INITIAL_PLATES : INITIAL_INDEX;
 
   const filteredProjects = useMemo(() => {
-    if (platformFilter === "Featured") return projects;
-    const needle = platformFilter.toLowerCase();
+    if (categoryFilter === "All") return projects;
+    const needle = categoryFilter.toLowerCase();
     return projects.filter((p) =>
-      p.technologies.some((t) => t.toLowerCase().includes(needle)),
+      (p.categories ?? []).some((c) => c.toLowerCase() === needle),
     );
-  }, [projects, platformFilter]);
+  }, [projects, categoryFilter]);
 
   const visibleLimit = initialLimit + extraCount;
   const visibleProjects = filteredProjects.slice(0, visibleLimit);
@@ -94,16 +130,16 @@ export function Projects({ projects }: ProjectsProps) {
           <div
             className="flex flex-wrap items-center gap-1.5"
             role="group"
-            aria-label="Filter projects by technology"
+            aria-label="Filter projects by category"
           >
-            {["Featured", ...PLATFORM_OPTIONS].map((tech) => {
-              const active = platformFilter === tech;
+            {categoryOptions.map((category) => {
+              const active = categoryFilter === category;
               return (
                 <button
-                  key={tech}
+                  key={category}
                   type="button"
                   onClick={() => {
-                    setPlatformFilter(tech);
+                    setCategoryFilter(category);
                     setExtraCount(0);
                   }}
                   className={`data h-7 px-2.5 text-[11px] uppercase border transition-colors cursor-pointer ${
@@ -112,7 +148,7 @@ export function Projects({ projects }: ProjectsProps) {
                       : "border-rule text-muted-foreground hover:border-foreground hover:text-foreground"
                   }`}
                 >
-                  {tech}
+                  {category}
                 </button>
               );
             })}

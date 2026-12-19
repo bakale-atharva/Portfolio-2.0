@@ -66,6 +66,18 @@ export const listProjectsAdmin = query({
   },
 });
 
+export const listProjectCategoriesAdmin = query({
+  args: {},
+  returns: v.array(schema.doc("projectCategories")),
+  handler: async (ctx) => {
+    await assertOwner(ctx);
+    return await ctx.db
+      .query("projectCategories")
+      .withIndex("by_order")
+      .take(MAX_SECTION_ITEMS);
+  },
+});
+
 export const listServicesAdmin = query({
   args: {},
   returns: v.array(schema.doc("services")),
