@@ -16,6 +16,29 @@ The portfolio is clean but quiet: strict black and white, 4px fades, no 3D. You 
 
 Scrolling still gives the normal portfolio. The world and the page read the same Convex content, so dashboard edits update both.
 
+## What the game is for
+
+**Its job: get a visitor to remember you, see your best work and contact you.** Anything that doesn't serve that gets cut.
+
+**The goal, about two minutes:** your "A" logo starts broken into seven bars. Visitors earn each one by discovering something about you.
+
+| Bars | What the visitor does | What they learn |
+|---|---|---|
+| 3 | Fly through any three project billboards | What you built, your role, the live link |
+| 1 | Hit a skill tower; projects using that skill light up across the city | Skills backed by real work |
+| 1 | Pass through a service gate | What they can hire you for |
+| 1 | Reach the plaza | Who you are, résumé, AI Twin |
+| 1 | Reach the black hole | How to contact you |
+
+**The payoff:** completing the logo inverts the whole world and opens the contact form, with the projects they explored listed in the message. They can edit or remove that before sending.
+
+**Rules**
+- No scores, lives, timers or losing. Nothing is locked: the black hole opens the contact form at any time, and the page is always one tap away.
+- The Tour button can complete the whole goal without steering.
+- Progress lives in memory only, so it needs no storage or consent.
+- If there are fewer than three projects, or a section is empty, the goal shrinks to what exists, so it can always be finished.
+- The normal page must be excellent on its own, because many recruiters will never play.
+
 ## The experience
 
 1. **Arrival.** Your barcode logo scans, shatters, and its bars fly out to become the city. The headline is readable throughout.
@@ -23,10 +46,10 @@ Scrolling still gives the normal portfolio. The world and the page read the same
 3. **The city folds.** Boost, and the street ahead bends up and over your head, Inception-style. This is the main "what the hell" moment. It is a vertex shader, so it is cheap on phones.
 4. **Work Avenue.** Each published project is a giant billboard, and screenshots are the world's only colour. Drive into one: it bursts into pixels, you fly through, and the project card opens with live and source links.
 5. **Service Gates.** One gate per service. Passing through unfolds what you deliver.
-6. **Skill Field.** One tower per skill, grouped by discipline. Ram them and they scatter, then rebuild behind you.
+6. **Skill Field.** One tower per skill, grouped by discipline. Ram one and it scatters, the billboards of projects using that skill light up with a path to them, then it rebuilds behind you. Links come from each project's real technologies list; a skill with no matching project says nothing rather than inventing one.
 7. **Signal Plaza.** About, metrics and résumé, plus a terminal that opens your existing AI Twin.
-8. **The black hole.** Contact. It bends the city's light around it. Fall in to reach email and socials, then get spat out at the start.
-9. **Secret.** Seven hidden bars complete your "A" mark. Finding them all inverts the entire world.
+8. **The black hole.** Contact. It bends the city's light around it. Fall in to reach the contact form, email and socials, then get spat out at the start.
+9. **The finale.** The seventh bar completes your "A", the entire world inverts, and the contact form opens.
 
 Light theme is the exact inversion: white void, black lines.
 
@@ -131,6 +154,7 @@ Work happens on a `feat/barcode-city` branch. Each phase ends with a working sit
 **Phase 1: Foundation**
 - Set up the Velo sub-issues first.
 - Build the consent gatekeeper, banner and `/privacy` page, and limit Clerk to `/dashboard`, so everything later is built on them.
+- **Get the contact form working first (CORE-115):** backend, dashboard inbox and normal-page form. It is useful with or without the game.
 - Install the libraries; add a `test` script.
 - Lazy-load the world with `next/dynamic` (`ssr: false`), so the normal page never waits for 3D code.
 - Build tier detection, the state store, pause rules, the still-image fallback and an error boundary.
@@ -142,12 +166,13 @@ Work happens on a `feat/barcode-city` branch. Each phase ends with a working sit
 - **I stop here for you to try it.** Driving feel is the biggest risk, so it gets settled before I build on it.
 
 **Phase 3: Your content in the world**
-- Contact form: backend, dashboard inbox and normal-page version, then its black hole version.
+- The seven-bar goal, its progress display, and the skill-to-project links.
+- The working contact form at the black hole, with explored projects filled in.
 - All five districts, project fly-through, detail sheet, HUD and mini-map.
 - Every stop is also a real button for keyboard and screen-reader users.
 
 **Phase 4: Spectacle**
-- Logo-to-city intro, black hole lensing, smashable skill towers, pixel burst, secret inversion.
+- Logo-to-city intro, black hole lensing, smashable skill towers, pixel burst, and the finale inversion.
 - Web Audio sound: speed-reactive drone, ticks, boost. Header toggle, off by default.
 
 **Phase 5: The normal page**
@@ -163,7 +188,7 @@ Work happens on a `feat/barcode-city` branch. Each phase ends with a working sit
 
 **New**
 - `components/world/`: `WorldGate.tsx` (lazy entry and fallback), `World.tsx` (canvas), `City`, `Craft`, `CameraRig`, `districts/*`, `effects/*`, `hud/*`
-- `lib/world/`: `layout.ts`, `craft.ts`, `collision.ts`, `input.ts`, `quality.ts`, `store.ts`, `audio.ts`, with tests beside them
+- `lib/world/`: `layout.ts`, `craft.ts`, `collision.ts`, `input.ts`, `quality.ts`, `store.ts`, `goal.ts`, `audio.ts`, with tests beside them
 
 - `lib/consent.ts`, `components/portfolio/ConsentBanner.tsx`, `app/privacy/page.tsx`
 - `convex/messages.ts`, `components/portfolio/ContactForm.tsx`, `app/dashboard/_components/sections/MessagesSection.tsx`
@@ -181,7 +206,7 @@ Work happens on a `feat/barcode-city` branch. Each phase ends with a working sit
 - `lib/portfolio.ts`, `app/layout.tsx`, `app/robots.ts`, `app/sitemap.ts`, `proxy.ts`: domain readiness
 - `.claude/plans/design-direction.md`: it bans parallax, glow and springs, so I'll add a written exception for the public site. Colour, type and square-corner rules stay
 
-**Reused:** `BRAND_BARS` in `Marks.tsx` (needs exporting) for the craft, intro and secret; `openTwinDrawer()`; `ThemeToggle`'s theme source; types from `lib/content.ts`; the owner check in `convex/lib/owner.ts` for the message inbox.
+**Reused:** `BRAND_BARS` in `Marks.tsx` (needs exporting) for the craft, intro and goal; `openTwinDrawer()`; `ThemeToggle`'s theme source; types from `lib/content.ts`; the owner check in `convex/lib/owner.ts` for the message inbox.
 
 **Untouched:** existing Convex content and functions, existing dashboard sections, and who is allowed to sign in.
 
@@ -196,10 +221,11 @@ Work happens on a `feat/barcode-city` branch. Each phase ends with a working sit
 
 ## Verification
 
-- **Automated:** `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build` after each phase. Tests cover city layout, driving, collisions, input and tier choice.
+- **Automated:** `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build` after each phase. Tests cover city layout, driving, collisions, input, tier choice, and the goal (any order, repeat visits, missing content).
 - **In the browser:** full run at 360, 390, 768, 1024 and 1440px wide, portrait and landscape, both themes, reduced motion, and WebGL disabled. No console errors or horizontal scroll.
 - **Consent:** in a fresh browser, inspect cookies, local, session and IndexedDB storage before a choice, after Reject, after Accept and after withdrawing, including while using the world and the Twin. The first two and the last must be completely empty.
-- **Contact form:** valid, invalid, spam-trap and rate-limited submissions. A signed-out visitor must not be able to read messages.
+- **Goal:** finish it by driving, by Tour alone, by keyboard alone and by touch. Aim for about two minutes by driving. Leaving partway never blocks anything.
+- **Contact form:** send a test message end to end and see it in the dashboard. Also valid, invalid, spam-trap and rate-limited submissions. A signed-out visitor must not be able to read messages.
 - **Domain:** production build run with a sample `.in` address; canonical tag, sitemap, robots and share image must all use it. Public page must load with no Clerk redirect, and `/dashboard` must still require sign-in.
 - **iPhone Simulator:** Safari layout, safe areas, touch and Back.
 - **Targets:** largest text visible within 2.5s on a throttled phone profile; no 3D code in the initial page load; world code at most 400KB compressed; 60fps on desktop, at least 45fps on a mid-range phone.
