@@ -6,6 +6,7 @@ import type { Profile, Project } from "@/lib/content";
 import { Mark } from "@/components/datamatics/Marks";
 import { CommandPalette } from "@/components/datamatics/CommandPalette";
 import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
+import { EnterWorldButton } from "@/components/world/EnterWorldButton";
 import { openTwinDrawer } from "@/components/portfolio/TwinDrawer";
 
 interface HeaderProps {
@@ -69,6 +70,10 @@ export function Header({ profile, projects }: HeaderProps) {
 
           {/* Right: Theme segmented toggle + Commands + Primary CTA */}
           <div className="flex items-center gap-2">
+            <EnterWorldButton
+              variant="compact"
+              onEnter={() => setMobileMenuOpen(false)}
+            />
             <ThemeToggle className="max-sm:hidden" />
 
             <button

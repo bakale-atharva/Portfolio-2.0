@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ArrowUpRight,
   Bot,
+  Box,
   Copy,
   FileText,
   FolderKanban,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import type { Project } from "@/lib/content";
 import { applyTheme } from "@/lib/theme";
+import { enterWorld, exitWorld, useWorld } from "@/lib/world/store";
 import { openTwinDrawer } from "@/components/portfolio/TwinDrawer";
 
 interface CommandItem {
@@ -48,6 +50,10 @@ export function CommandPalette({
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const inWorld = useWorld((state) => state.mode === "world");
+  const hasWorld = useWorld(
+    (state) => state.support === "live" || state.support === "still",
+  );
 
   const items = useMemo<CommandItem[]>(() => {
     const navItems: CommandItem[] = [
@@ -120,7 +126,21 @@ export function CommandPalette({
       },
     }));
 
+    const worldItem: CommandItem = {
+      id: "act-world",
+      group: "ACTIONS",
+      label: inWorld ? "Exit world" : "Enter world",
+      hint: "3D",
+      icon: <Box className="size-4" />,
+      onSelect: () => {
+        onOpenChange(false);
+        if (inWorld) exitWorld();
+        else enterWorld();
+      },
+    };
+
     const actionItems: CommandItem[] = [
+      ...(hasWorld ? [worldItem] : []),
       {
         id: "act-ai-twin",
         group: "ACTIONS",
@@ -193,8 +213,9 @@ export function CommandPalette({
       },
     ];
 
-    return [...navItems, ...projectItems, ...actionItems];
-  }, [projects, email, resumeUrl, copied, onOpenChange]);
+    // Page sections are out of reach behind the world.
+    return [...(inWorld ? [] : navItems), ...projectItems, ...actionItems];
+  }, [projects, email, resumeUrl, copied, onOpenChange, inWorld, hasWorld]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -280,7 +301,7 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[12vh]"
+      className="fixed inset-0 z-[70] flex items-start justify-center bg-black/60 px-4 pt-[12vh]"
       role="dialog"
       aria-modal="true"
       aria-label="Command palette"

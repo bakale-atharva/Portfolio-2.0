@@ -383,3 +383,33 @@
     width: 360px;
   }
 }
+
+/* Barcode City. The mask keeps the headline readable over the backdrop. */
+.world-backdrop {
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.2) 60%, #000 84%);
+}
+
+.world-full {
+  height: 100dvh;
+}
+
+.world-hud {
+  padding: calc(12px + env(safe-area-inset-top))
+    calc(12px + env(safe-area-inset-right))
+    calc(12px + env(safe-area-inset-bottom))
+    calc(12px + env(safe-area-inset-left));
+}
+
+html[data-world] {
+  overflow: hidden;
+}
+
+html[data-world] .twin-trigger {
+  display: none;
+}
+
+/* Clear of the exit button above and the driving controls below. */
+html[data-world] .consent-banner {
+  top: calc(68px + env(safe-area-inset-top));
+  bottom: auto;
+}
