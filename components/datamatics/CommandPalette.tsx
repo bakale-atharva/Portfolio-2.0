@@ -17,6 +17,7 @@ import {
   Wrench,
 } from "lucide-react";
 import type { Project } from "@/lib/content";
+import { applyTheme } from "@/lib/theme";
 import { openTwinDrawer } from "@/components/portfolio/TwinDrawer";
 
 interface CommandItem {
@@ -165,12 +166,7 @@ export function CommandPalette({
         hint: "DARK",
         icon: <Moon className="size-4" />,
         onSelect: () => {
-          document.documentElement.classList.add("dark");
-          try {
-            localStorage.setItem("theme", "dark");
-          } catch {
-            // ignore
-          }
+          applyTheme("dark");
           onOpenChange(false);
         },
       },
@@ -181,12 +177,7 @@ export function CommandPalette({
         hint: "LIGHT",
         icon: <Sun className="size-4" />,
         onSelect: () => {
-          document.documentElement.classList.remove("dark");
-          try {
-            localStorage.setItem("theme", "light");
-          } catch {
-            // ignore
-          }
+          applyTheme("light");
           onOpenChange(false);
         },
       },

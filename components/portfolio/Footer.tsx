@@ -1,6 +1,7 @@
 import { ArrowUp } from "lucide-react";
 import type { Profile } from "@/lib/content";
 import { Mark } from "@/components/datamatics/Marks";
+import { PrivacyChoicesButton } from "@/components/portfolio/ConsentBanner";
 import { Container } from "@/components/portfolio/Container";
 
 interface FooterProps {
@@ -31,7 +32,8 @@ export function Footer({ profile }: FooterProps) {
             </span>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <PrivacyChoicesButton />
             <span className="inline-flex items-center gap-2 data text-[11px] text-muted-foreground uppercase">
               <span
                 aria-hidden="true"

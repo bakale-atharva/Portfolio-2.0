@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { api } from "@/convex/_generated/api";
+import { recall, remember } from "@/lib/consent";
 
 const VISITOR_STORAGE_KEY = "portfolio_twin_visitor_id";
 
@@ -19,18 +20,14 @@ const STARTER_PROMPTS = [
 
 function getOrCreateVisitorId(): string {
   if (typeof window === "undefined") return "anonymous";
-  try {
-    const existing = window.localStorage.getItem(VISITOR_STORAGE_KEY);
-    if (existing) return existing;
-    const generated =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `v_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-    window.localStorage.setItem(VISITOR_STORAGE_KEY, generated);
-    return generated;
-  } catch {
-    return `v_${Date.now()}`;
-  }
+  const existing = recall(VISITOR_STORAGE_KEY);
+  if (existing) return existing;
+  const generated =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `v_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  remember(VISITOR_STORAGE_KEY, generated);
+  return generated;
 }
 
 export function openTwinDrawer() {
@@ -345,7 +342,7 @@ export function TwinDrawer({ ownerName }: { ownerName: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 h-9 px-3.5 border border-foreground bg-background text-foreground hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
+        className="twin-trigger fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 h-9 px-3.5 border border-foreground bg-background text-foreground hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
         aria-label="Ask Atharva's AI Twin"
       >
         <Bot className="size-3.5" aria-hidden="true" />

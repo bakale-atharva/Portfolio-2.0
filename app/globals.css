@@ -234,7 +234,7 @@
     font-feature-settings: "tnum" 1, "ss01" 1;
     caret-color: var(--foreground);
     margin: 0;
-    padding: 0;
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
   }
 
   h1,
@@ -366,5 +366,20 @@
   }
   .scroll-progress {
     display: none !important;
+  }
+}
+
+/* Sits above the AI Twin button on phones, opposite it on wider screens. */
+.consent-banner {
+  left: calc(12px + env(safe-area-inset-left));
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(68px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 40rem) {
+  .consent-banner {
+    right: auto;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    width: 360px;
   }
 }

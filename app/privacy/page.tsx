@@ -1,0 +1,141 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import {
+  ConsentBanner,
+  PrivacyChoicesButton,
+} from "@/components/portfolio/ConsentBanner";
+import { Container } from "@/components/portfolio/Container";
+import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
+import { getPortfolioContent } from "@/lib/portfolio";
+
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "What this site stores on your device, and what it does not.",
+  alternates: { canonical: "/privacy" },
+};
+
+const STORED = [
+  {
+    key: "consent",
+    purpose: "Remembers that you accepted.",
+  },
+  {
+    key: "theme",
+    purpose: "Remembers light or dark.",
+  },
+  {
+    key: "portfolio_twin_visitor_id",
+    purpose:
+      "A random ID that reopens your AI Twin chat when you come back. It is not linked to your name.",
+  },
+];
+
+export default async function PrivacyPage() {
+  const content = await getPortfolioContent();
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-rule">
+        <Container>
+          <div className="flex h-12 items-center justify-between">
+            <Link
+              href="/"
+              className="inline-flex h-11 items-center gap-2 text-[13.5px] text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              Back to the portfolio
+            </Link>
+            <ThemeToggle />
+          </div>
+        </Container>
+      </header>
+
+      <main className="py-12 sm:py-16">
+        <Container>
+          <div className="max-w-[65ch] space-y-10 text-[14.5px] leading-[1.7] text-muted-foreground">
+            <div className="space-y-4">
+              <h1 className="text-[44px] sm:text-[64px] leading-[0.95] font-semibold tracking-[-0.04em] text-foreground">
+                Privacy
+              </h1>
+              <p>
+                This site saves nothing on your device until you press Accept.
+                If you reject, everything still works, but your theme and AI
+                Twin chat reset when you reload. The site has no analytics and
+                no advertising.
+              </p>
+            </div>
+
+            <section className="space-y-4">
+              <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-foreground">
+                Stored on your device after you accept
+              </h2>
+              <dl className="border-y border-rule divide-y divide-border">
+                {STORED.map((item) => (
+                  <div key={item.key} className="py-3 space-y-1">
+                    <dt className="data text-[12px] text-foreground break-all">
+                      {item.key}
+                    </dt>
+                    <dd>{item.purpose}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p>
+                These stay in your browser&apos;s local storage until you reject
+                or clear your browser data. The public site sets no cookies.
+              </p>
+              <PrivacyChoicesButton />
+              <p>
+                A rejection is not saved either, because saving it would mean
+                storing something. That is why the question returns on your next
+                visit.
+              </p>
+            </section>
+
+            <section className="space-y-4">
+              <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-foreground">
+                AI Twin messages
+              </h2>
+              <p>
+                If you open the AI Twin, your random ID and the messages you
+                send are stored in this site&apos;s database and passed to an AI
+                provider to write the reply. Please don&apos;t send anything
+                sensitive.
+              </p>
+            </section>
+
+            <section className="space-y-4">
+              <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-foreground">
+                Dashboard
+              </h2>
+              <p>
+                The owner&apos;s sign-in page at /dashboard uses cookies from
+                Clerk, the sign-in service. They are needed to sign in and are
+                never set by the public pages.
+              </p>
+            </section>
+
+            {content && (
+              <section className="space-y-4">
+                <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-foreground">
+                  Questions
+                </h2>
+                <p>
+                  Email{" "}
+                  <a
+                    href={`mailto:${content.profile.email}`}
+                    className="text-foreground underline break-all"
+                  >
+                    {content.profile.email}
+                  </a>
+                  .
+                </p>
+              </section>
+            )}
+          </div>
+        </Container>
+      </main>
+      <ConsentBanner />
+    </div>
+  );
+}

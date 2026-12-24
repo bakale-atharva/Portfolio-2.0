@@ -8,6 +8,7 @@ import { Services } from "@/components/portfolio/Services";
 import { Skills } from "@/components/portfolio/Skills";
 import { About } from "@/components/portfolio/About";
 import { Contact } from "@/components/portfolio/Contact";
+import { ConsentBanner } from "@/components/portfolio/ConsentBanner";
 import { Footer } from "@/components/portfolio/Footer";
 import { TwinDrawer } from "@/components/portfolio/TwinDrawer";
 
@@ -78,6 +79,7 @@ export default async function Home() {
       </main>
       <Footer profile={profile} />
       <TwinDrawer ownerName={profile.name} />
+      <ConsentBanner />
     </div>
   );
 }

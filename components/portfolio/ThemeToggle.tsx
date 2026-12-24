@@ -1,39 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-
-type Theme = "light" | "dark";
-
-let listeners: Array<() => void> = [];
-
-function subscribe(onChange: () => void) {
-  listeners.push(onChange);
-  return () => {
-    listeners = listeners.filter((listener) => listener !== onChange);
-  };
-}
-
-function getSnapshot(): Theme {
-  return document.documentElement.classList.contains("dark") ? "dark" : "light";
-}
-
-function getServerSnapshot(): Theme {
-  return "dark";
-}
-
-function applyTheme(next: Theme) {
-  if (next === "dark") {
-    document.documentElement.classList.add("dark");
-  } else {
-    document.documentElement.classList.remove("dark");
-  }
-  try {
-    localStorage.setItem("theme", next);
-  } catch {
-    // Private mode / storage disabled.
-  }
-  listeners.forEach((listener) => listener());
-}
+import {
+  applyTheme,
+  getServerTheme,
+  getTheme,
+  subscribeTheme,
+} from "@/lib/theme";
 
 interface ThemeToggleProps {
   className?: string;
@@ -43,7 +16,11 @@ interface ThemeToggleProps {
  * Two-cell segmented control for Light / Dark theme (Section 9.7).
  */
 export function ThemeToggle({ className = "" }: ThemeToggleProps) {
-  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getTheme,
+    getServerTheme,
+  );
 
   return (
     <div
