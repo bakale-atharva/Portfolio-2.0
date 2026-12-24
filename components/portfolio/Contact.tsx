@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
 import type { Profile, SocialLink } from "@/lib/content";
 import { Reveal } from "@/components/motion/Reveal";
+import { ContactForm } from "@/components/portfolio/ContactForm";
 import { Container } from "@/components/portfolio/Container";
 import { SectionHeader } from "@/components/portfolio/SectionHeader";
 
@@ -39,8 +40,20 @@ export function Contact({ profile, socialLinks }: ContactProps) {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Direct Email Block */}
-          <div className="lg:col-span-8">
+          <div className="lg:col-span-8 space-y-8">
+            <Reveal yOffset={4}>
+              <div className="border border-rule bg-background">
+                <div className="flex items-center border-b border-rule px-5 h-10">
+                  <h3 className="signal-label text-foreground">
+                    SEND A MESSAGE
+                  </h3>
+                </div>
+                <div className="p-5 sm:p-6">
+                  <ContactForm email={profile.email} />
+                </div>
+              </div>
+            </Reveal>
+
             <Reveal yOffset={4}>
               <div className="border border-rule bg-background">
                 <div className="flex items-center justify-between border-b border-rule px-5 h-10">
@@ -66,7 +79,7 @@ export function Contact({ profile, socialLinks }: ContactProps) {
                     <button
                       type="button"
                       onClick={handleCopyEmail}
-                      className="inline-flex items-center gap-2 h-9 px-3.5 bg-primary text-primary-foreground hover:bg-primary/85 text-[13px] font-medium transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 h-9 px-3.5 border border-rule text-foreground hover:border-foreground text-[13px] font-medium transition-colors cursor-pointer"
                       aria-label="Copy email address"
                     >
                       {copied ? (

@@ -15,4 +15,16 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     rate: 300,
     period: HOUR,
   },
+  /** Per sender address. */
+  contactSender: {
+    kind: "fixed window",
+    rate: 3,
+    period: HOUR,
+  },
+  /** Everyone together, so a flood of made-up addresses cannot fill the inbox. */
+  contactGlobal: {
+    kind: "fixed window",
+    rate: 40,
+    period: HOUR,
+  },
 });

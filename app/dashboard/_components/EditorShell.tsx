@@ -9,6 +9,7 @@ import {
   ExternalLink,
   FolderKanban,
   Globe,
+  Inbox,
   Layers,
   LayoutTemplate,
   LogOut,
@@ -22,6 +23,7 @@ import { Mark } from "@/components/datamatics/Marks";
 import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
 import { AboutSection } from "./sections/AboutSection";
 import { HeroSection } from "./sections/HeroSection";
+import { MessagesSection } from "./sections/MessagesSection";
 import { MetricsSection } from "./sections/MetricsSection";
 import { ProfileSection } from "./sections/ProfileSection";
 import { ProjectsSection } from "./sections/ProjectsSection";
@@ -42,6 +44,7 @@ const TABS = [
   { key: "social", label: "Social", shortcut: "8", icon: Share2, Component: SocialLinksSection },
   { key: "seo", label: "SEO", shortcut: "9", icon: Globe, Component: SeoSection },
   { key: "knowledge", label: "AI Twin", shortcut: "0", icon: Bot, Component: KnowledgeSection },
+  { key: "messages", label: "Messages", shortcut: "m", icon: Inbox, Component: MessagesSection },
 ] as const;
 
 export function EditorShell() {
@@ -62,7 +65,7 @@ export function EditorShell() {
         (e.target as HTMLElement | null)?.isContentEditable;
       if (isInput) return;
 
-      const match = TABS.find((t) => t.shortcut === e.key);
+      const match = TABS.find((t) => t.shortcut === e.key.toLowerCase());
       if (match) {
         e.preventDefault();
         setActive(match.key);
@@ -125,7 +128,7 @@ export function EditorShell() {
                     isActive ? "opacity-80" : "opacity-50"
                   }`}
                 >
-                  {tab.shortcut}
+                  {tab.shortcut.toUpperCase()}
                 </kbd>
               </button>
             );
@@ -216,7 +219,8 @@ export function EditorShell() {
                 </span>
               </div>
               <div className="data text-[11px] leading-5 tracking-[0.14em] text-muted-foreground uppercase @3xl/main:text-right">
-                <div>SECTION {activeTab.shortcut.padStart(2, "0")} / 09</div>
+                <div>SECTION {String(TABS.indexOf(activeTab) + 1).padStart(2, "0")} /{" "}
+                  {String(TABS.length).padStart(2, "0")}</div>
                 <div>LIVE CONVEX SYNC</div>
               </div>
             </div>

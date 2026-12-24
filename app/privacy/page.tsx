@@ -94,6 +94,19 @@ export default async function PrivacyPage() {
 
             <section className="space-y-4">
               <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-foreground">
+                Contact form
+              </h2>
+              <p>
+                When you send a message, your name, email and message are stored
+                in this site&apos;s database so I can reply. Only the site owner
+                can read them, and they are kept until deleted. Your email is
+                also used to limit repeated sending. Ask by email and I will
+                delete your message.
+              </p>
+            </section>
+
+            <section className="space-y-4">
+              <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-foreground">
                 AI Twin messages
               </h2>
               <p>

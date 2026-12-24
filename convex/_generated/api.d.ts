@@ -11,8 +11,10 @@
 import type * as admin from "../admin.js";
 import type * as files from "../files.js";
 import type * as lib_aiProviders from "../lib/aiProviders.js";
+import type * as lib_contact from "../lib/contact.js";
 import type * as lib_owner from "../lib/owner.js";
 import type * as lib_rateLimits from "../lib/rateLimits.js";
+import type * as messages from "../messages.js";
 import type * as portfolio from "../portfolio.js";
 import type * as rag from "../rag.js";
 import type * as seed from "../seed.js";
@@ -32,8 +34,10 @@ declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   files: typeof files;
   "lib/aiProviders": typeof lib_aiProviders;
+  "lib/contact": typeof lib_contact;
   "lib/owner": typeof lib_owner;
   "lib/rateLimits": typeof lib_rateLimits;
+  messages: typeof messages;
   portfolio: typeof portfolio;
   rag: typeof rag;
   seed: typeof seed;

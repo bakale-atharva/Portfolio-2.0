@@ -96,6 +96,14 @@ export default defineSchema({
     .index("by_visitor", ["visitorId"])
     .index("by_thread", ["threadId"]),
 
+  /** Contact form submissions. Only the owner can read them. */
+  contactMessages: defineTable({
+    name: v.string(),
+    email: v.string(),
+    message: v.string(),
+    read: v.boolean(),
+  }),
+
   /** Singleton tracking the last RAG sync status for the dashboard. */
   twinSyncState: defineTable({
     lastSyncedAt: v.number(),
