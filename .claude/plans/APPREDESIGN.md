@@ -448,7 +448,7 @@ Already committed. The remaining domain work is in Phase 7.
   Subtle on desktop, lighter on phones, off for reduced motion.
 - [x] **6.6** `feat: draw case study diagrams while reading`
   Complete and readable without scripts.
-- [ ] **6.7** `feat: sweep the page when the theme changes`
+- [x] **6.7** `feat: sweep the page when the theme changes`
   Rapid switching never leaves it half-finished.
 - [ ] **6.8** `feat: bend the city around the black hole`
   Lensing on High and Medium, plus bloom and grain on High. Low keeps the disc. Shaders compile before they're needed.

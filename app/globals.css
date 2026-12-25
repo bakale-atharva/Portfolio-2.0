@@ -386,6 +386,38 @@
   }
 }
 
+/* Changing theme: the same scan line, going right for light and left for dark. */
+[data-sweep]::view-transition-old(root) {
+  animation: page-hold 500ms both;
+}
+
+[data-sweep]::view-transition-new(root) {
+  animation: page-scan 500ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+[data-sweep="dark"]::view-transition-new(root) {
+  animation-name: page-scan-left;
+}
+
+/* The browser adds the two pages together by default. Here one covers the other. */
+[data-sweep]::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+[data-sweep]::view-transition-old(root),
+[data-sweep]::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+@keyframes page-scan-left {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*) {
     animation: none;
