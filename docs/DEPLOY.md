@@ -6,7 +6,9 @@ a commit.
 
 ## 1. Decide first
 
-**The host.** Vercel's [terms](https://vercel.com/legal/terms) limit its free Hobby plan to
+**The host.** Chosen on 25 December 2026: Vercel's free Hobby plan. The terms below still apply to it.
+
+Vercel's [terms](https://vercel.com/legal/terms) limit its free Hobby plan to
 personal or non-commercial use, and this site offers paid services. Read the
 [fair use guidelines](https://vercel.com/docs/limits/fair-use-guidelines) before choosing.
 
