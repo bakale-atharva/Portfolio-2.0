@@ -436,10 +436,10 @@ Already committed. The remaining domain work is in Phase 7.
 
 **Goal:** the surprise lives on the page, where everyone sees it, and the city becomes the opening.
 
-- [ ] **6.1** `docs: allow page motion in the design direction`
+- [x] **6.1** `docs: allow page motion in the design direction`
   A written exception for the public site. Colour, type and square corners stay.
 - [ ] **6.2** `feat: add shared motion settings`
-  One place for timing, easing and reduced motion. Lenis and ScrollTrigger stay in step.
+  One place for timing, easing and reduced motion. Scroll effects use CSS timelines or the page's real scroll position, so they stay in step with Lenis without ScrollTrigger.
 - [ ] **6.3** `feat: decode section titles as they arrive`
   The real text is always present for screen readers and search, and never shifts the layout.
 - [ ] **6.4** `feat: wipe between pages like a scanner`

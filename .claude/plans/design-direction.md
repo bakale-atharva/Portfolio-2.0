@@ -910,6 +910,16 @@ export const DURATION = {
 - **Banned:** bounces, springs with overshoot, parallax, scroll-jacking, scale-up modals, shimmer gradients, animated gradients.
 - `prefers-reduced-motion`: every animation and transition collapses to 0.01ms (global rule in section 5); Motion components check `useReducedMotion()` and skip `initial`/`layout`.
 
+### Exception: the public portfolio
+
+Approved in `APPREDESIGN.md`. The public pages may be louder than the grammar above. The dashboard may not.
+
+- **Allowed:** titles that decode as they arrive, a barcode wipe between pages, a screenshot that becomes the next page's header, screenshots that lean slightly with scroll speed, diagrams that draw while being read, a scanner sweep on theme change, and the 3D city.
+- **Up to 600ms**, except the logo's arrival, which stays under two seconds and can be skipped.
+- **Still banned:** bounces, scroll-jacking, shimmer and animated gradients.
+- **Always:** text is in the page and readable before any script runs, nothing shifts the layout, and reduced motion gets the finished state or a plain fade.
+- **Unchanged:** colour, type, hairlines and square corners.
+
 ---
 
 ## 12. Interaction and keyboard
