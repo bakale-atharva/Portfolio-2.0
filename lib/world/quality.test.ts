@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { chooseMode, chooseTier, stepDown, type DeviceHints } from "./quality";
+import {
+  chooseMode,
+  chooseTier,
+  stepDown,
+  TIERS,
+  type DeviceHints,
+} from "./quality";
 
 const desktop: DeviceHints = {
   webgl2: true,
@@ -30,6 +36,12 @@ describe("chooseTier", () => {
     expect(stepDown("medium")).toBe("low");
     expect(stepDown("low")).toBe("low");
   });
+});
+
+it("keeps the costly effects to devices that can carry them", () => {
+  expect(TIERS.high).toMatchObject({ lens: true, finish: true });
+  expect(TIERS.medium).toMatchObject({ lens: true, finish: false });
+  expect(TIERS.low).toMatchObject({ lens: false, finish: false });
 });
 
 describe("chooseMode", () => {

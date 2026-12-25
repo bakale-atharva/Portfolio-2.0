@@ -450,7 +450,7 @@ Already committed. The remaining domain work is in Phase 7.
   Complete and readable without scripts.
 - [x] **6.7** `feat: sweep the page when the theme changes`
   Rapid switching never leaves it half-finished.
-- [ ] **6.8** `feat: bend the city around the black hole`
+- [x] **6.8** `feat: bend the city around the black hole`
   Lensing on High and Medium, plus bloom and grain on High. Low keeps the disc. Shaders compile before they're needed.
 - [ ] **6.9** `feat: link billboards to case studies`
   Uses the four published case studies, topped up with featured projects if there are fewer. The panel's main button opens the project page.

@@ -8,20 +8,39 @@ import {
   createRandom,
   type CityLayout,
 } from "@/lib/world/layout";
-import { createBoxes, solidMaterial, type Box } from "./materials";
+import { createBoxes, frontMaterial, solidMaterial, type Box } from "./materials";
 
 /** Short enough to follow the curve when the street folds. */
 const RAIL_LENGTH = 9;
 
 /** Kerb rails, billboard frames and the bars round the black hole. */
 export function StreetFurniture({ layout }: { layout: CityLayout }) {
-  const geometry = useMemo(() => {
-    const boxes = [...rails(layout), ...frames(layout), ...ring(layout)];
-    return createBoxes(boxes.length, (i) => boxes[i]);
-  }, [layout]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
+  const [behind, inFront] = useMemo(
+    () =>
+      [[...rails(layout), ...ring(layout)], frames(layout)].map((boxes) =>
+        createBoxes(boxes.length, (i) => boxes[i]),
+      ),
+    [layout],
+  );
+  useEffect(
+    () => () => {
+      behind.dispose();
+      inFront.dispose();
+    },
+    [behind, inFront],
+  );
 
-  return <mesh geometry={geometry} material={solidMaterial} frustumCulled={false} />;
+  return (
+    <>
+      <mesh geometry={behind} material={solidMaterial} frustumCulled={false} />
+      <mesh
+        geometry={inFront}
+        material={frontMaterial}
+        frustumCulled={false}
+        renderOrder={1}
+      />
+    </>
+  );
 }
 
 /** The craft cannot cross the kerb, so there has to be something to see. */

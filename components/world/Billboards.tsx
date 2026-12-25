@@ -1,6 +1,6 @@
 "use client";
 
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import {
   CanvasTexture,
@@ -92,7 +92,10 @@ function createSigns(billboards: Billboard[]) {
       label.position.y = BILLBOARD_BASE + BILLBOARD_HEIGHT + 0.3 + LABEL_HEIGHT / 2;
       group.add(label);
     }
-    group.children.forEach((child) => (child.frustumCulled = false));
+    group.children.forEach((child) => {
+      child.frustumCulled = false;
+      child.renderOrder = 1;
+    });
     return { board, group, material, picture: image ? "waiting" : "done" };
   });
 
@@ -117,6 +120,9 @@ function createSigns(billboards: Billboard[]) {
 export function Billboards({ layout }: { layout: CityLayout }) {
   const root = useRef<Group>(null);
   const latest = useRef<Sign[]>([]);
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
 
   useEffect(() => {
     const parent = root.current;
@@ -127,7 +133,14 @@ export function Billboards({ layout }: { layout: CityLayout }) {
       if (cancelled || !parent) return;
       built = createSigns(layout.billboards);
       latest.current = built.signs;
-      built.signs.forEach(({ group }) => parent.add(group));
+      const groups = built.signs.map(({ group }) => group);
+      groups.forEach((group) => {
+        group.visible = false;
+        parent.add(group);
+      });
+      void gl.compileAsync(parent, camera, scene).then(() => {
+        groups.forEach((group) => (group.visible = true));
+      });
     });
     return () => {
       cancelled = true;
@@ -135,7 +148,7 @@ export function Billboards({ layout }: { layout: CityLayout }) {
       parent?.clear();
       built?.dispose();
     };
-  }, [layout]);
+  }, [layout, gl, scene, camera]);
 
   useFrame((_, delta) => updateSigns(latest.current, delta));
 

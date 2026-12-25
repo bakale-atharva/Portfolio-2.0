@@ -6,12 +6,16 @@ export interface TierSettings {
   maxPixelRatio: number;
   towers: number;
   antialias: boolean;
+  /** The black hole bends what is behind it. */
+  lens: boolean;
+  /** Bloom and grain. */
+  finish: boolean;
 }
 
 export const TIERS: Record<Tier, TierSettings> = {
-  high: { maxPixelRatio: 2, towers: 4000, antialias: true },
-  medium: { maxPixelRatio: 1.5, towers: 1500, antialias: true },
-  low: { maxPixelRatio: 1, towers: 600, antialias: false },
+  high: { maxPixelRatio: 2, towers: 4000, antialias: true, lens: true, finish: true },
+  medium: { maxPixelRatio: 1.5, towers: 1500, antialias: true, lens: true, finish: false },
+  low: { maxPixelRatio: 1, towers: 600, antialias: false, lens: false, finish: false },
 };
 
 export interface DeviceHints {

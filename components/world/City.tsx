@@ -23,7 +23,15 @@ const GROUND_SIZE = 1500;
 const GROUND_SEGMENTS = 150;
 const GROUND_STEP = GROUND_SIZE / GROUND_SEGMENTS;
 
-export function City({ layout, towers }: { layout: CityLayout; towers: number }) {
+export function City({
+  layout,
+  towers,
+  lens,
+}: {
+  layout: CityLayout;
+  towers: number;
+  lens: boolean;
+}) {
   const towerGeometry = useMemo(
     () =>
       createBoxes(layout.towerCount, (i) => {
@@ -52,7 +60,7 @@ export function City({ layout, towers }: { layout: CityLayout; towers: number })
         />
       </mesh>
       <Billboards layout={layout} />
-      <BlackHole layout={layout} />
+      <BlackHole layout={layout} lens={lens} />
       <StreetFurniture layout={layout} />
     </>
   );

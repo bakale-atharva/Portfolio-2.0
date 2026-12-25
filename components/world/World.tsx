@@ -2,7 +2,8 @@
 
 import { PerformanceMonitor } from "@react-three/drei/core/PerformanceMonitor";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { Group } from "three";
 import { getTheme } from "@/lib/theme";
 import { damp } from "@/lib/world/math";
 import { buildCity, type CityContent } from "@/lib/world/layout";
@@ -12,6 +13,7 @@ import { failWorld, lowerTier, useWorld } from "@/lib/world/store";
 import { CameraRig } from "./CameraRig";
 import { City } from "./City";
 import { Craft } from "./Craft";
+import { Finish } from "./Finish";
 import { Hud } from "./hud/Hud";
 import { uniforms } from "./materials";
 
@@ -29,7 +31,7 @@ export default function World({
   const reducedMotion = useWorld((state) => state.reducedMotion);
   // Fixed when the context is created, so it cannot follow the tier down.
   const [antialias] = useState(TIERS[tier].antialias);
-  const { maxPixelRatio, towers } = TIERS[tier];
+  const { maxPixelRatio, towers, lens, finish } = TIERS[tier];
 
   useEffect(() => loadCity(layout), [layout]);
 
@@ -47,8 +49,11 @@ export default function World({
         <PerformanceMonitor bounds={() => [42, 60]} onDecline={lowerTier}>
           <Driver reducedMotion={reducedMotion} />
           <CameraRig reducedMotion={reducedMotion} />
-          <City layout={layout} towers={towers} />
-          <Craft reducedMotion={reducedMotion} />
+          <Compiled>
+            <City layout={layout} towers={towers} lens={lens} />
+            <Craft reducedMotion={reducedMotion} />
+            {finish && <Finish reducedMotion={reducedMotion} />}
+          </Compiled>
         </PerformanceMonitor>
       </Canvas>
       {mode === "world" && <Hud layout={layout} content={content} />}
@@ -56,11 +61,45 @@ export default function World({
   );
 }
 
+/**
+ * Builds every shader before anything is drawn, the black hole's included, so
+ * nothing stutters when it first comes into view.
+ */
+function Compiled({ children }: { children: ReactNode }) {
+  const group = useRef<Group>(null);
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
+  const drawn = useRef(0);
+
+  useEffect(() => {
+    const parts = group.current;
+    let cancelled = false;
+    void gl.compileAsync(scene, camera).then(() => {
+      if (!cancelled && parts) parts.visible = true;
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [gl, scene, camera]);
+
+  useFrame(() => {
+    if (!group.current?.visible || drawn.current > 2) return;
+    // Show the canvas once it has something on it.
+    if (++drawn.current === 3) useWorld.setState({ ready: true });
+  });
+
+  return (
+    <group ref={group} visible={false}>
+      {children}
+    </group>
+  );
+}
+
 /** Moves the simulation on, then copies it into the shared uniforms. */
 function Driver({ reducedMotion }: { reducedMotion: boolean }) {
   const gl = useThree((state) => state.gl);
   const light = useRef<number | null>(null);
-  const frames = useRef(0);
 
   useEffect(() => {
     const canvas = gl.domElement;
@@ -86,11 +125,6 @@ function Driver({ reducedMotion }: { reducedMotion: boolean }) {
       Math.sin(sim.foldHeading),
       -Math.cos(sim.foldHeading),
     );
-
-    // The first frame compiles the shaders. Show the canvas after it.
-    if (frames.current < 3 && ++frames.current === 3) {
-      useWorld.setState({ ready: true });
-    }
   });
 
   return null;

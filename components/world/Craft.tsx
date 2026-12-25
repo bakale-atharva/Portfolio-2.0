@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { BufferAttribute, BufferGeometry, type Group, type Mesh } from "three";
 import { BRAND_BARS } from "@/components/datamatics/Marks";
 import { sim } from "@/lib/world/sim";
-import { createBoxes, solidMaterial, trailMaterial, trailUniforms } from "./materials";
+import { createBoxes, frontMaterial, trailMaterial, trailUniforms } from "./materials";
 
 const SCALE = 0.22;
 const HOVER = 0.9;
@@ -51,7 +51,12 @@ export function Craft({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <>
       <group ref={group}>
-        <mesh geometry={geometry} material={solidMaterial} frustumCulled={false} />
+        <mesh
+          geometry={geometry}
+          material={frontMaterial}
+          frustumCulled={false}
+          renderOrder={3}
+        />
       </group>
       {!reducedMotion && <Trail />}
     </>
@@ -145,6 +150,7 @@ function Trail() {
       geometry={geometry}
       material={trailMaterial}
       frustumCulled={false}
+      renderOrder={2}
     />
   );
 }

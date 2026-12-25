@@ -51,7 +51,7 @@ const FOLD = /* glsl */ `
   }
 `;
 
-const SHADE = /* glsl */ `
+export const SHADE = /* glsl */ `
   uniform vec3 uBackground;
   uniform vec3 uInk;
   uniform float uFog;
@@ -233,7 +233,7 @@ const TRAIL_FRAGMENT = /* glsl */ `
   }
 `;
 
-const SIGN_VERTEX = /* glsl */ `
+export const SIGN_VERTEX = /* glsl */ `
   varying vec2 vUv;
   varying float vDepth;
   ${FOLD}
@@ -301,15 +301,10 @@ const LABEL_FRAGMENT = /* glsl */ `
 /** Width of the drawing, in radii of the shadow. */
 export const HOLE_SPAN = 5;
 
-const HOLE_FRAGMENT = /* glsl */ `
-  varying vec2 vUv;
-  uniform float uTime;
-  ${SHADE}
-
-  void main() {
-    // 1 is the edge of the shadow.
-    vec2 p = (vUv - 0.5) * HOLE_SPAN;
-    float r = length(p);
+/** Needs `uTime` and `hash`. Returns how solid and how bright a point is. */
+export const HOLE = /* glsl */ `
+  // At r = 1 is the edge of the shadow.
+  vec2 blackHole(vec2 p, float r) {
     float shadow = 1.0 - smoothstep(1.0, 1.0 + fwidth(r), r);
 
     // Light bent into a ring just outside the shadow.
@@ -326,8 +321,20 @@ const HOLE_FRAGMENT = /* glsl */ `
     disc *= 0.2 + 0.8 * step(0.4, hash(lane));
     if (p.y > -0.12 && r < 1.0) disc = 0.0;
 
-    float light = max(max(ring, halo * 0.75), disc);
-    gl_FragColor = vec4(shade(light).rgb, max(shadow, light));
+    return vec2(shadow, max(max(ring, halo * 0.75), disc));
+  }
+`;
+
+const HOLE_FRAGMENT = /* glsl */ `
+  varying vec2 vUv;
+  uniform float uTime;
+  ${SHADE}
+  ${HOLE}
+
+  void main() {
+    vec2 p = (vUv - 0.5) * HOLE_SPAN;
+    vec2 hole = blackHole(p, length(p));
+    gl_FragColor = vec4(shade(hole.y).rgb, max(hole.x, hole.y));
   }
 `;
 
@@ -352,6 +359,17 @@ export const solidMaterial = new ShaderMaterial({
   uniforms,
   vertexShader: BOX_VERTEX,
   fragmentShader: SOLID_FRAGMENT,
+});
+
+/**
+ * For the craft and the billboards. They always stand in front of the black
+ * hole, so they are drawn after it and never appear a second time in its ring.
+ */
+export const frontMaterial = new ShaderMaterial({
+  uniforms,
+  vertexShader: BOX_VERTEX,
+  fragmentShader: SOLID_FRAGMENT,
+  transparent: true,
 });
 
 export const groundUniforms = {
@@ -391,6 +409,7 @@ export function createBoardMaterial(text: Texture, seed: number) {
     vertexShader: SIGN_VERTEX,
     fragmentShader: BOARD_FRAGMENT,
     side: DoubleSide,
+    transparent: true,
   });
 }
 
@@ -400,6 +419,7 @@ export function createLabelMaterial(text: Texture) {
     vertexShader: SIGN_VERTEX,
     fragmentShader: LABEL_FRAGMENT,
     side: DoubleSide,
+    transparent: true,
   });
 }
 
