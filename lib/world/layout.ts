@@ -11,6 +11,8 @@ import type { PortfolioContent, Project } from "@/lib/content";
 export interface CityContent {
   /** Shown in the contact form when sending fails. */
   email: string;
+  /** Titles, for the contact form. */
+  services: string[];
   projects: Pick<
     Project,
     "slug" | "title" | "image" | "summary" | "role" | "year" | "liveUrl" | "githubUrl"
@@ -21,8 +23,10 @@ export interface CityContent {
 export function pickCityContent({
   profile,
   projects,
-}: Pick<PortfolioContent, "profile" | "projects">): CityContent {
+  services,
+}: Pick<PortfolioContent, "profile" | "projects" | "services">): CityContent {
   return {
+    services: services.map(({ title }) => title),
     email: profile.email,
     projects: projects
       .slice(0, MAX_BILLBOARDS)

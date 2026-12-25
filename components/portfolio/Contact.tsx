@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
-import type { Profile, SocialLink } from "@/lib/content";
+import type { Profile, Service, SocialLink } from "@/lib/content";
 import { Reveal } from "@/components/motion/Reveal";
 import { ContactForm } from "@/components/portfolio/ContactForm";
 import { Container } from "@/components/portfolio/Container";
@@ -11,10 +11,11 @@ import { SectionHeader } from "@/components/portfolio/SectionHeader";
 interface ContactProps {
   profile: Profile;
   socialLinks: SocialLink[];
+  services: Service[];
   step: string;
 }
 
-export function Contact({ profile, socialLinks, step }: ContactProps) {
+export function Contact({ profile, socialLinks, services, step }: ContactProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -51,7 +52,10 @@ export function Contact({ profile, socialLinks, step }: ContactProps) {
                   </h3>
                 </div>
                 <div className="p-5 sm:p-6">
-                  <ContactForm email={profile.email} />
+                  <ContactForm
+                    email={profile.email}
+                    services={services.map(({ title }) => title)}
+                  />
                 </div>
               </div>
             </Reveal>

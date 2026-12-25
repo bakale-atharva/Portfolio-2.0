@@ -366,7 +366,7 @@ Already committed. The remaining domain work is in Phase 7.
   New order: Hero, metrics, Services, Selected work, How I work, About, Skills, Contact. Section numbers, header, footer and command palette follow it.
 - [x] **4.4** `feat: add a How I work section`
   Scope, build, review and handover, stored in the database and editable. Hidden until it has content.
-- [ ] **4.5** `feat: record the service on an enquiry`
+- [x] **4.5** `feat: record the service on an enquiry`
   Optional field from the form to the database and inbox. The server accepts only services that exist.
 - [ ] **4.6** `feat: prefill the contact form from services and projects`
   Service buttons choose the service; project pages mention the project. Everything stays editable, and text the visitor has typed is never overwritten.

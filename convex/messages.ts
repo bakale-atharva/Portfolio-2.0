@@ -1,10 +1,20 @@
 import { paginationOptsValidator, paginationResultValidator } from "convex/server";
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { mutation, query, type QueryCtx } from "./_generated/server";
 import { checkContact, cleanContact } from "./lib/contact";
 import { assertOwner } from "./lib/owner";
 import { rateLimiter } from "./lib/rateLimits";
 import schema from "./schema";
+
+/**
+ * A page loaded before a service was renamed can still send its old name. The
+ * message matters more, so an unknown name is left out rather than refused.
+ */
+async function knownService(ctx: QueryCtx, title: string | undefined) {
+  if (!title) return undefined;
+  const services = await ctx.db.query("services").withIndex("by_order").take(200);
+  return services.find((service) => service.title === title)?.title;
+}
 
 /**
  * Public. Expected problems come back as a status rather than an error, because
@@ -15,13 +25,15 @@ export const send = mutation({
     name: v.string(),
     email: v.string(),
     message: v.string(),
+    /** The title of the service they are asking about. */
+    service: v.optional(v.string()),
     /** Hidden from people. Only bots fill it in. */
     website: v.string(),
   },
   returns: v.object({
     status: v.union(v.literal("sent"), v.literal("invalid"), v.literal("limited")),
   }),
-  handler: async (ctx, { website, ...fields }) => {
+  handler: async (ctx, { website, service, ...fields }) => {
     // Looks like success, so a bot has nothing to adapt to.
     if (website) return { status: "sent" as const };
 
@@ -37,7 +49,11 @@ export const send = mutation({
     const everyone = await rateLimiter.limit(ctx, "contactGlobal");
     if (!everyone.ok) return { status: "limited" as const };
 
-    await ctx.db.insert("contactMessages", { ...contact, read: false });
+    await ctx.db.insert("contactMessages", {
+      ...contact,
+      service: await knownService(ctx, service),
+      read: false,
+    });
     return { status: "sent" as const };
   },
 });

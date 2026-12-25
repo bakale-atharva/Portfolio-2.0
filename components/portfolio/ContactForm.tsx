@@ -24,11 +24,14 @@ const INPUT =
 
 export function ContactForm({
   email,
+  services,
   initialMessage = "",
   onSent,
 }: {
   /** Shown as a fallback when sending fails. */
   email: string;
+  /** Titles to choose from. */
+  services: string[];
   initialMessage?: string;
   onSent?: () => void;
 }) {
@@ -39,6 +42,7 @@ export function ContactForm({
     email: "",
     message: initialMessage,
   });
+  const [service, setService] = useState("");
   const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<ContactErrors>({});
   const [state, setState] = useState<SendState>("idle");
@@ -70,11 +74,12 @@ export function ContactForm({
       if (!url) throw new Error("NEXT_PUBLIC_CONVEX_URL is not set.");
       const { status } = await new ConvexHttpClient(url).mutation(
         api.messages.send,
-        { ...contact, website },
+        { ...contact, website, service: service || undefined },
       );
       if (status === "sent") {
         setState("sent");
         setFields({ name: "", email: "", message: "" });
+        setService("");
         onSent?.();
       } else {
         setState(status === "limited" ? "limited" : "failed");
@@ -131,6 +136,28 @@ export function ContactForm({
           </div>
         ))}
       </div>
+
+      {services.length > 0 && (
+        <div className="space-y-2">
+          <label htmlFor={`${id}-service`} className="signal-label block">
+            Service (optional)
+          </label>
+          <select
+            id={`${id}-service`}
+            name="service"
+            value={service}
+            onChange={(event) => setService(event.target.value)}
+            className={`${INPUT} h-11`}
+          >
+            <option value="">Something else, or not sure</option>
+            {services.map((title, index) => (
+              <option key={index} value={title}>
+                {title}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <div className="space-y-2">
         <label htmlFor={`${id}-message`} className="signal-label block">

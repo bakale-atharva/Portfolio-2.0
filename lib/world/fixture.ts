@@ -4,6 +4,7 @@ import type { CityContent } from "./layout";
 export function sampleContent(projects: number): CityContent {
   return {
     email: "hello@example.com",
+    services: [],
     projects: Array.from({ length: projects }, (_, i) => ({
       slug: `p${i}`,
       title: `Project ${i}`,

@@ -49,7 +49,7 @@ export function Panel({
   } else if (id === "contact") {
     label = "End of the street";
     title = "Tell me what you need";
-    body = <ContactForm email={content.email} />;
+    body = <ContactForm email={content.email} services={content.services} />;
   } else if (project) {
     label = [project.role, project.year].filter(Boolean).join(" / ");
     title = project.title;

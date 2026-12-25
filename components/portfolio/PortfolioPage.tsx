@@ -82,7 +82,12 @@ export async function PortfolioPage({
     about: (step) => <About profile={profile} about={about} step={step} />,
     skills: (step) => <Skills skillGroups={skillGroups} step={step} />,
     contact: (step) => (
-      <Contact profile={profile} socialLinks={socialLinks} step={step} />
+      <Contact
+        profile={profile}
+        socialLinks={socialLinks}
+        services={services}
+        step={step}
+      />
     ),
   };
 

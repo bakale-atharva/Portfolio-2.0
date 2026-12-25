@@ -124,6 +124,8 @@ export default defineSchema({
     name: v.string(),
     email: v.string(),
     message: v.string(),
+    /** The service's title when it was sent, so later renames don't change it. */
+    service: v.optional(v.string()),
     read: v.boolean(),
   }),
 

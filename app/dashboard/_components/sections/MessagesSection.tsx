@@ -89,6 +89,13 @@ function MessageRow({ message }: { message: Doc<"contactMessages"> }) {
         </time>
       </div>
 
+      {message.service && (
+        <p className="text-[13px] text-muted-foreground">
+          About{" "}
+          <span className="text-foreground">{message.service}</span>
+        </p>
+      )}
+
       <p className="whitespace-pre-wrap break-words text-[14px] leading-6">
         {message.message}
       </p>

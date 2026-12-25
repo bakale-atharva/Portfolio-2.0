@@ -55,9 +55,9 @@ export function Header({ profile, projects, sections }: HeaderProps) {
               <a
                 key={link.id}
                 href={`#${link.id}`}
-                className="group inline-flex items-center gap-1.5 text-[13.5px] text-muted-foreground hover:text-foreground transition-colors"
+                className="group inline-flex items-center gap-1.5 whitespace-nowrap text-[13.5px] text-muted-foreground hover:text-foreground transition-colors"
               >
-                <span className="data text-[11px] text-faint group-hover:text-foreground transition-colors">
+                <span className="data hidden text-[11px] text-faint xl:inline group-hover:text-foreground transition-colors">
                   {link.step}
                 </span>
                 <span>{link.name}</span>

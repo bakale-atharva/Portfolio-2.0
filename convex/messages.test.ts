@@ -2,7 +2,7 @@
 import rateLimiter from "@convex-dev/rate-limiter/test";
 import { convexTest } from "convex-test";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { api } from "./_generated/api";
+import { api, internal } from "./_generated/api";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -68,6 +68,24 @@ describe("contact messages", () => {
     });
     expect(result).toEqual({ status: "sent" });
     expect((await owner.query(api.messages.list, page)).page).toEqual([]);
+  });
+
+  it("records the service only when it exists, and never loses the message", async () => {
+    const { t, owner } = setup();
+    await t.mutation(internal.seed.seedPortfolio, {});
+    const [service] = await owner.query(api.admin.listServicesAdmin, {});
+    for (const name of [service.title, "Never offered"]) {
+      const result = await t.mutation(api.messages.send, {
+        ...valid,
+        service: name,
+      });
+      expect(result).toEqual({ status: "sent" });
+    }
+    const { page: saved } = await owner.query(api.messages.list, page);
+    expect(saved.map((message) => message.service)).toEqual([
+      undefined,
+      service.title,
+    ]);
   });
 
   it("limits repeat senders, whatever the letter case", async () => {
