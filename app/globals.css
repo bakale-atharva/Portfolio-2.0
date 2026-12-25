@@ -418,6 +418,27 @@
   }
 }
 
+/* A diagram's lines follow the reader down the page. Its boxes never wait. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .diagram-lines {
+      animation: diagram-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 55%;
+    }
+  }
+}
+
+/* The negative sides leave room for lines and arrows that reach outside. */
+@keyframes diagram-draw {
+  from {
+    clip-path: inset(-20px 100% -20px -20px);
+  }
+  to {
+    clip-path: inset(-20px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;

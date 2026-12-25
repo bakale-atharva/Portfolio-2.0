@@ -5,7 +5,8 @@ import { cleanDiagram, layoutDiagram, type DiagramLayout } from "@/lib/diagram";
 const MAX_COLUMNS = 5;
 
 /**
- * Boxes and lines on wide screens, a list on phones. The list is what screen
+ * Boxes and lines on wide screens, a list on phones. The lines are drawn as the
+ * visitor scrolls, in CSS alone; without support for that they are just there. The list is what screen
  * readers get at every size, so the drawing itself is hidden from them.
  */
 export function ArchitectureDiagram({ diagram }: { diagram: CaseStudyDiagram }) {
@@ -25,7 +26,7 @@ export function ArchitectureDiagram({ diagram }: { diagram: CaseStudyDiagram }) 
         {nodes.map((node, i) => {
           const out = links.filter(({ from }) => from === node.id);
           return (
-            <li key={node.id}>
+            <li key={node.id} className="reveal">
               <div className="border border-foreground px-4 py-3">
                 <p className="text-[15px] font-semibold leading-6 wrap-break-word">
                   {node.label}
@@ -74,7 +75,7 @@ function Drawing({
         <svg
           viewBox={`0 0 100 ${height}`}
           preserveAspectRatio="none"
-          className="absolute inset-0 size-full overflow-visible"
+          className="diagram-lines absolute inset-0 size-full overflow-visible"
         >
           {lines.map(({ number, points }) => (
             <polyline
@@ -107,29 +108,31 @@ function Drawing({
             )}
           </div>
         ))}
-        {lines.map(({ number, points, arrow }) => {
-          const [startX, startY] = points[0];
-          const [endX, endY] = points[points.length - 1];
-          const right = arrow === "right";
-          return (
-            <span key={number}>
-              <svg
-                viewBox="0 0 6 8"
-                width="6"
-                height="8"
-                className={`absolute -translate-y-1/2 ${right ? "-translate-x-full" : "rotate-180"}`}
-                style={{ left: `${endX}%`, top: endY }}
-              >
-                <path d="M0 0 6 4 0 8Z" fill="currentColor" />
-              </svg>
-              <Number
-                value={number}
-                className={`absolute -translate-y-1/2 ${right ? "translate-x-1" : "-translate-x-[calc(100%+4px)]"}`}
-                style={{ left: `${startX}%`, top: startY }}
-              />
-            </span>
-          );
-        })}
+        <div className="diagram-lines absolute inset-0">
+          {lines.map(({ number, points, arrow }) => {
+            const [startX, startY] = points[0];
+            const [endX, endY] = points[points.length - 1];
+            const right = arrow === "right";
+            return (
+              <span key={number}>
+                <svg
+                  viewBox="0 0 6 8"
+                  width="6"
+                  height="8"
+                  className={`absolute -translate-y-1/2 ${right ? "-translate-x-full" : "rotate-180"}`}
+                  style={{ left: `${endX}%`, top: endY }}
+                >
+                  <path d="M0 0 6 4 0 8Z" fill="currentColor" />
+                </svg>
+                <Number
+                  value={number}
+                  className={`absolute -translate-y-1/2 ${right ? "translate-x-1" : "-translate-x-[calc(100%+4px)]"}`}
+                  style={{ left: `${startX}%`, top: startY }}
+                />
+              </span>
+            );
+          })}
+        </div>
       </div>
       {lines.length > 0 && (
         <ol className="mt-8 grid grid-cols-2 gap-x-10 border-t border-border text-[14px] leading-5">

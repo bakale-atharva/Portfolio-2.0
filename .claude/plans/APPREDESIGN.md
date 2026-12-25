@@ -446,7 +446,7 @@ Already committed. The remaining domain work is in Phase 7.
   A project's screenshot becomes its page header. Use what the bundled Next.js docs support, with ordinary navigation as the fallback.
 - [x] **6.5** `feat: distort screenshots with scroll speed`
   Subtle on desktop, lighter on phones, off for reduced motion.
-- [ ] **6.6** `feat: draw case study diagrams while reading`
+- [x] **6.6** `feat: draw case study diagrams while reading`
   Complete and readable without scripts.
 - [ ] **6.7** `feat: sweep the page when the theme changes`
   Rapid switching never leaves it half-finished.
