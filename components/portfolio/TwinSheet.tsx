@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import type { TwinChatProps } from "@/components/portfolio/TwinChat";
 import { askAbout, type Enquiry } from "@/lib/enquiry";
+import { markPlace, returnToPlace } from "@/lib/keepPlace";
 import { OPEN_TWIN_EVENT, openTwinDrawer } from "@/lib/openTwin";
 import type { TwinSite } from "@/lib/twinActions";
 
@@ -29,14 +30,21 @@ export function TwinSheet({ name, site }: { name: string; site: TwinSite }) {
   useEffect(() => {
     const onOpen = () => {
       if (isOpenEntry(window.history.state)) return;
+      markPlace();
       window.history.pushState(
         { ...window.history.state, [HISTORY_FLAG]: true },
         "",
       );
       setOpen(true);
     };
-    const onPopState = (event: PopStateEvent) =>
-      setOpen(isOpenEntry(event.state));
+    const onPopState = (event: PopStateEvent) => {
+      const stillOpen = isOpenEntry(event.state);
+      // Unless the chat is sending them to another section.
+      if (dialogRef.current?.open && !stillOpen && !nextRef.current) {
+        returnToPlace();
+      }
+      setOpen(stillOpen);
+    };
 
     // A reload starts with the sheet closed, so drop the old marker.
     if (isOpenEntry(window.history.state)) {

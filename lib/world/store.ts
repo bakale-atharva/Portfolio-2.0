@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { markPlace, returnToPlace } from "../keepPlace";
 import { stepDown, type Tier, type WorldSupport } from "./quality";
 
 /**
@@ -48,6 +49,7 @@ function historyFlag(state: unknown) {
 export function enterWorld() {
   const { mode, support } = useWorld.getState();
   if (mode === "world" || support === "unknown" || support === "off") return;
+  markPlace();
   window.history.pushState({ ...window.history.state, [HISTORY_FLAG]: true }, "");
   useWorld.setState({ mode: "world" });
 }
@@ -68,8 +70,9 @@ export function followHistory() {
     );
   }
   const onPopState = (event: PopStateEvent) => {
-    const { support } = useWorld.getState();
+    const { mode, support } = useWorld.getState();
     const inside = historyFlag(event.state) && support !== "off";
+    if (mode === "world" && !inside) returnToPlace();
     useWorld.setState({ mode: inside ? "world" : "page" });
   };
   window.addEventListener("popstate", onPopState);

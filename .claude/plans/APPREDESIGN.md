@@ -476,7 +476,7 @@ Already committed. The remaining domain work is in Phase 7.
   Measured 2026-12-25: every target was already met, so nothing changed. Throttled phone (slow 4G, CPU slowed 4×): main text at 1.0–1.6s on `/`, 1.3–1.7s on a project page. City code 252KB compressed, loaded after the page. City at 60fps on desktop and with the CPU slowed 6×. No real mid-range phone was available.
 - [x] **7.4** `fix: complete the accessibility pass`
   Keyboard, focus, contrast, screen reader, 200% zoom and reduced motion on every page.
-- [ ] **7.5** `fix: resolve browser and phone issues`
+- [x] **7.5** `fix: resolve browser and phone issues`
   Safari, Chrome and Firefox, plus the iPhone Simulator.
 - [ ] **7.6** `test: check that nothing is saved without consent`
   Covers the homepage, project pages, résumé, Twin and city.
