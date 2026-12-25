@@ -482,7 +482,7 @@ Already committed. The remaining domain work is in Phase 7.
   Covers the homepage, project pages, résumé, Twin and city.
 - [x] **7.7** `test: cover the path from landing to enquiry`
   From a service, a project, the Twin and the black hole.
-- [ ] **7.8** `docs: add the deployment guide`
+- [x] **7.8** `docs: add the deployment guide`
   `docs/DEPLOY.md`: domain, DNS, every variable by name only, Clerk, Convex, alerts, caps, the payment-method check, how to undo a release, and a final checklist.
 - [ ] **7.9** `chore: remove unused code and packages`
   Anything the old Twin, demo page or first city left behind.

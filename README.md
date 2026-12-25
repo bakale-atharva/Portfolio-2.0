@@ -130,6 +130,8 @@ npx convex env set DISCORD_WEBHOOK_URL <channel settings, Integrations, Webhooks
 Without a domain verified in Resend, it only delivers to your own account's address. Once you have
 one, set `ALERT_EMAIL_FROM` to send from it.
 
+See [docs/DEPLOY.md](docs/DEPLOY.md) for putting the site live.
+
 ## Scripts
 
 | Command          | Description                          |
