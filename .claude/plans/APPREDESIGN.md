@@ -331,7 +331,7 @@ Already committed. The remaining domain work is in Phase 7.
   Index rows, cards and the command palette open the page. Live and source links stay available as separate buttons. *Done when* Pipo AI no longer leads nowhere.
 - [x] **3.4** `feat: add next and previous project links`
   Follows the dashboard order. Also adds a clear way back to the project list that keeps the visitor's place.
-- [ ] **3.5** `feat: add the case study layout`
+- [x] **3.5** `feat: add the case study layout`
   Problem, role, decisions, outcome and what would change, with a contents list on wide screens. A project without a published case study keeps the short page.
 - [ ] **3.6** `feat: add accessible architecture diagrams`
   `ArchitectureDiagram.tsx` draws boxes and connections from saved data, in the site's style. It stacks vertically on phones and has a text version for screen readers.

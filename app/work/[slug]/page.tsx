@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BackToProjects } from "@/components/portfolio/BackToProjects";
+import { CaseStudy } from "@/components/portfolio/CaseStudy";
 import { ConsentBanner } from "@/components/portfolio/ConsentBanner";
 import { Footer } from "@/components/portfolio/Footer";
 import { PageHeader } from "@/components/portfolio/PageHeader";
-import { ProjectOverview, ProjectPager } from "@/components/portfolio/ProjectPage";
-import { getPortfolioContent } from "@/lib/portfolio";
+import {
+  ProjectEnquiry,
+  ProjectOverview,
+  ProjectPager,
+} from "@/components/portfolio/ProjectPage";
+import { getCaseStudy, getPortfolioContent } from "@/lib/portfolio";
 import { findProject, neighbours } from "@/lib/project";
 
 interface Props {
@@ -30,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function WorkPage({ params }: Props) {
   const { content, project } = await loadProject(params);
+  const study = await getCaseStudy(project.slug);
 
   return (
     <div
@@ -39,6 +45,8 @@ export default async function WorkPage({ params }: Props) {
       <PageHeader back={<BackToProjects />} />
       <main className="grow border-b border-rule">
         <ProjectOverview project={project} />
+        {study && <CaseStudy study={study} />}
+        <ProjectEnquiry />
         <ProjectPager {...neighbours(content.projects, project.slug)} />
       </main>
       <Footer profile={content.profile} />

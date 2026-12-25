@@ -13,7 +13,11 @@ export function ProjectOverview({ project }: { project: Project }) {
   const liveUrl = outsideUrl(project.liveUrl);
   const githubUrl = outsideUrl(project.githubUrl);
   const image = imageUrl(project.image);
-  const technologies = project.technologies.filter((name) => name.trim());
+  const facts = [
+    ["Role", project.role],
+    ["Year", project.year],
+    ["Built with", project.technologies.filter((name) => name.trim()).join(", ")],
+  ].filter(([, value]) => value.trim());
 
   return (
     <article className="py-12 sm:py-16">
@@ -23,7 +27,7 @@ export function ProjectOverview({ project }: { project: Project }) {
         </h1>
 
         <div className="mt-8 grid gap-x-12 gap-y-8 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-7">
+          <div className="min-w-0 space-y-6 lg:col-span-7">
             {project.summary && (
               <p className="max-w-[60ch] text-[17px] sm:text-[19px] leading-[1.55] wrap-break-word">
                 {project.summary}
@@ -59,11 +63,19 @@ export function ProjectOverview({ project }: { project: Project }) {
             )}
           </div>
 
-          <dl className="self-start border-t border-rule text-[14px] leading-6 lg:col-span-5">
-            <Fact name="Role" value={project.role} />
-            <Fact name="Year" value={project.year} />
-            <Fact name="Built with" value={technologies.join(", ")} />
-          </dl>
+          {facts.length > 0 && (
+            <dl className="min-w-0 self-start border-t border-rule text-[14px] leading-6 lg:col-span-5">
+              {facts.map(([name, value]) => (
+                <div
+                  key={name}
+                  className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 border-b border-border py-2.5"
+                >
+                  <dt className="text-muted-foreground">{name}</dt>
+                  <dd className="wrap-break-word">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
 
         {image && (
@@ -82,13 +94,28 @@ export function ProjectOverview({ project }: { project: Project }) {
   );
 }
 
-function Fact({ name, value }: { name: string; value: string }) {
-  if (!value.trim()) return null;
+export function ProjectEnquiry() {
   return (
-    <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 border-b border-border py-2.5">
-      <dt className="text-muted-foreground">{name}</dt>
-      <dd className="wrap-break-word">{value}</dd>
-    </div>
+    <section
+      aria-labelledby="enquiry"
+      className="border-t border-rule py-12 sm:py-16"
+    >
+      <Container className="flex flex-wrap items-end justify-between gap-6">
+        <h2
+          id="enquiry"
+          className="max-w-[18ch] text-[30px] sm:text-[44px] leading-none font-semibold tracking-[-0.04em]"
+        >
+          Need something like this?
+        </h2>
+        <Link
+          href="/#contact"
+          className={`${BUTTON} bg-primary text-primary-foreground hover:bg-primary/85`}
+        >
+          Start a project
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      </Container>
+    </section>
   );
 }
 

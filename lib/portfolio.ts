@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
-import type { PortfolioContent, SeoMetadata } from "@/lib/content";
+import type { CaseStudy, PortfolioContent, SeoMetadata } from "@/lib/content";
 
 /**
  * Server-side access to the portfolio content.
@@ -40,6 +40,21 @@ export const getPortfolioContent = cache(
           "Is NEXT_PUBLIC_CONVEX_URL set and the deployment running?",
         error,
       );
+      return null;
+    }
+  },
+);
+
+/**
+ * `null` when there is no published case study, or when it can't be read. The
+ * page falls back to its short form either way.
+ */
+export const getCaseStudy = cache(
+  async (slug: string): Promise<CaseStudy | null> => {
+    try {
+      return await fetchQuery(api.caseStudies.getPublished, { slug });
+    } catch (error) {
+      console.error("[portfolio] Could not read the case study.", error);
       return null;
     }
   },
