@@ -1,6 +1,7 @@
 import { httpRouter } from "convex/server";
 import { internal } from "./_generated/api";
 import { httpAction } from "./_generated/server";
+import { searchPublished } from "./twinSearch";
 
 /**
  * Requests from the eve Twin's server, which proves itself with `TWIN_SECRET`.
@@ -39,6 +40,20 @@ http.route({
         stop,
       }),
     );
+  }),
+});
+
+http.route({
+  path: "/twin/search",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    if (!fromAgent(request)) return new Response(null, { status: 401 });
+    const body = (await request.json()) as Record<string, unknown> | null;
+    const query = body?.query;
+    if (typeof query !== "string" || !query.trim() || query.length > 1000) {
+      return new Response(null, { status: 400 });
+    }
+    return Response.json(await searchPublished(ctx, query));
   }),
 });
 

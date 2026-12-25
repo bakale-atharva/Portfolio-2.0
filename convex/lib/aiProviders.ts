@@ -19,14 +19,11 @@ export function getTwinChatModel(): LanguageModelV4 {
   );
 }
 
+/** Without a key, searching by meaning fails and the word search takes over. */
 export function getTwinEmbeddingModel(): EmbeddingModel {
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) {
-    throw new Error(
-      "OPENROUTER_API_KEY is not configured on this Convex deployment.",
-    );
-  }
-  return openRouter(apiKey).textEmbeddingModel(
+  return openRouter(
+    process.env.OPENROUTER_API_KEY ?? "missing",
+  ).textEmbeddingModel(
     assertOpenRouterFree(OPENROUTER_EMBEDDING_MODEL),
   ) as unknown as EmbeddingModel;
 }

@@ -3,7 +3,7 @@ import { v } from "convex/values";
 import { components } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 import { getTwinChatModel } from "./lib/aiProviders";
-import { rag, type RagEntryMetadata, TWIN_NAMESPACE } from "./rag";
+import { searchPublished } from "./twinSearch";
 
 function buildTwinSystemPrompt(contextText: string): string {
   return [
@@ -33,22 +33,12 @@ export const generateTwinReply = internalAction({
     prompt: v.string(),
   },
   handler: async (ctx, args) => {
-    const { results, entries } = await rag.search(ctx, {
-      namespace: TWIN_NAMESPACE,
-      query: args.prompt,
-      limit: 6,
-    });
-
-    const entryMap = new Map(entries.map((entry) => [entry.entryId, entry]));
+    const results = await searchPublished(ctx, args.prompt);
     const contextText = results
-      .map((res, index) => {
-        const entry = entryMap.get(res.entryId);
-        const meta = entry?.metadata as RagEntryMetadata | undefined;
-        const title = entry?.title ?? meta?.title ?? "Portfolio Context";
-        const sourceType = meta?.sourceType ?? "note";
-        const text = res.content.map((c) => c.text).join("\n");
-        return `[${index + 1}] ${title} (${sourceType})\n${text}`;
-      })
+      .map(
+        ({ title, sourceType, text }, index) =>
+          `[${index + 1}] ${title} (${sourceType})\n${text}`,
+      )
       .join("\n\n");
 
     const agent = new Agent(components.agent, {
