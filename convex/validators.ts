@@ -131,6 +131,13 @@ export const serviceFields = {
   description: v.string(),
   deliverables: v.array(v.string()),
   ctaText: v.string(),
+  /** What the client is stuck on, in their words. */
+  problem: v.optional(v.string()),
+  /** Projects that prove it. Visitors only ever see the published ones. */
+  projectSlugs: v.optional(v.array(v.string())),
+  questions: v.optional(
+    v.array(v.object({ question: v.string(), answer: v.string() })),
+  ),
 };
 
 export const skillGroupFields = {

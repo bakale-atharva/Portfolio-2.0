@@ -43,13 +43,19 @@ function toMetric(doc: Doc<"metrics">): Metric {
   };
 }
 
-function toService(doc: Doc<"services">): Service {
+function toService(
+  doc: Doc<"services">,
+  publishedSlugs: ReadonlySet<string>,
+): Service {
   return {
     id: doc.id,
     title: doc.title,
     description: doc.description,
     deliverables: doc.deliverables,
     ctaText: doc.ctaText,
+    problem: doc.problem,
+    projectSlugs: doc.projectSlugs?.filter((slug) => publishedSlugs.has(slug)),
+    questions: doc.questions,
   };
 }
 
@@ -116,6 +122,8 @@ export const getPublishedContent = query({
         .take(MAX_SECTION_ITEMS),
     ]);
 
+    const publishedSlugs = new Set(projectDocs.map(({ slug }) => slug));
+
     return {
       profile: {
         name: profileDoc.name,
@@ -157,7 +165,7 @@ export const getPublishedContent = query({
       metrics: metricDocs.map(toMetric),
       projects: await Promise.all(projectDocs.map((doc) => toProject(ctx, doc))),
       projectCategories: categoryDocs.map((c) => ({ name: c.name })),
-      services: serviceDocs.map(toService),
+      services: serviceDocs.map((doc) => toService(doc, publishedSlugs)),
       skillGroups: skillGroupDocs.map(toSkillGroup),
       socialLinks: socialDocs.map(toSocialLink),
       seo: {

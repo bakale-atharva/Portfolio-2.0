@@ -358,7 +358,7 @@ Already committed. The remaining domain work is in Phase 7.
 
 **Goal:** a client recognises their problem, sees proof and sends an enquiry you actually notice.
 
-- [ ] **4.1** `feat: add problem, proof and questions to services`
+- [x] **4.1** `feat: add problem, proof and questions to services`
   Optional fields: the client's problem, related project slugs, and question-and-answer pairs. Includes the dashboard editor. Unknown or unpublished slugs are ignored on the site.
 - [ ] **4.2** `feat: show proof and common questions in services`
   Six services have to scan easily: compact rows that expand, single column on phones. A service with no proof shows none, with no placeholder.

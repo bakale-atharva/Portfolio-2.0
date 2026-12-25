@@ -1,6 +1,6 @@
 "use client";
 
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useId, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 export function Field({
   label,
@@ -210,5 +210,84 @@ export function ListRowControls({
         ✕
       </Button>
     </div>
+  );
+}
+
+/** An editable list inside a form: nothing is saved until the form is. */
+export function Rows<T extends object>({
+  name,
+  items,
+  onChange,
+  render,
+}: {
+  name: string;
+  items: T[];
+  onChange: (items: T[]) => void;
+  render: (item: T, change: (fields: Partial<T>) => void) => ReactNode;
+}) {
+  const id = useId();
+  if (items.length === 0) return null;
+
+  function move(from: number, to: number) {
+    const next = [...items];
+    next.splice(to, 0, ...next.splice(from, 1));
+    onChange(next);
+  }
+
+  return (
+    <ol className="space-y-4">
+      {items.map((item, i) => (
+        <li
+          key={i}
+          aria-labelledby={`${id}-${i}`}
+          className="space-y-3 border border-rule p-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              id={`${id}-${i}`}
+              className="text-[13px] text-muted-foreground first-letter:uppercase"
+            >
+              {name} {i + 1}
+            </span>
+            <span className="flex gap-1">
+              <Button
+                type="button"
+                className="size-11 sm:size-8 px-0"
+                disabled={i === 0}
+                aria-label={`Move ${name} ${i + 1} up`}
+                onClick={() => move(i, i - 1)}
+              >
+                ↑
+              </Button>
+              <Button
+                type="button"
+                className="size-11 sm:size-8 px-0"
+                disabled={i === items.length - 1}
+                aria-label={`Move ${name} ${i + 1} down`}
+                onClick={() => move(i, i + 1)}
+              >
+                ↓
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                className="size-11 sm:size-8 px-0"
+                aria-label={`Remove ${name} ${i + 1}`}
+                onClick={() => onChange(items.filter((_, at) => at !== i))}
+              >
+                ✕
+              </Button>
+            </span>
+          </div>
+          {render(item, (fields) =>
+            onChange(
+              items.map((other, at) =>
+                at === i ? { ...other, ...fields } : other,
+              ),
+            ),
+          )}
+        </li>
+      ))}
+    </ol>
   );
 }
