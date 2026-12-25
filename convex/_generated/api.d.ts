@@ -9,6 +9,7 @@
  */
 
 import type * as admin from "../admin.js";
+import type * as caseStudies from "../caseStudies.js";
 import type * as files from "../files.js";
 import type * as lib_aiProviders from "../lib/aiProviders.js";
 import type * as lib_contact from "../lib/contact.js";
@@ -32,6 +33,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
+  caseStudies: typeof caseStudies;
   files: typeof files;
   "lib/aiProviders": typeof lib_aiProviders;
   "lib/contact": typeof lib_contact;

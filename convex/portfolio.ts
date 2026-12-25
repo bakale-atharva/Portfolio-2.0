@@ -387,6 +387,11 @@ export const removeProject = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     await assertOwner(ctx);
+    const caseStudies = await ctx.db
+      .query("caseStudies")
+      .withIndex("by_project", (q) => q.eq("projectId", args.id))
+      .take(MAX_SECTION_ITEMS);
+    await Promise.all(caseStudies.map((doc) => ctx.db.delete(doc._id)));
     await ctx.db.delete(args.id);
     return null;
   },

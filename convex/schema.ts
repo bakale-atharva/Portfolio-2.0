@@ -2,6 +2,9 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import {
   aboutFields,
+  caseStudyScreenshotFields,
+  caseStudySourceValidator,
+  caseStudyTextFields,
   heroFields,
   metricFields,
   profileFields,
@@ -55,6 +58,23 @@ export default defineSchema({
     .index("by_order", ["order"])
     .index("by_published_and_order", ["published", "order"])
     .index("by_slug", ["slug"]),
+
+  /** The full write-up behind a project. At most one row per project. */
+  caseStudies: defineTable({
+    ...caseStudyTextFields,
+    projectId: v.id("projects"),
+    screenshots: v.array(
+      v.object({
+        ...caseStudyScreenshotFields,
+        storageId: v.optional(v.id("_storage")),
+      }),
+    ),
+    /** Drafts are readable by the owner only. */
+    published: v.boolean(),
+    sources: v.optional(v.array(caseStudySourceValidator)),
+    /** Set once the owner saves, so loading drafts again can't undo their work. */
+    editedAt: v.optional(v.number()),
+  }).index("by_project", ["projectId"]),
 
   projectCategories: defineTable({
     ...projectCategoryFields,

@@ -143,6 +143,68 @@ export const socialLinkFields = {
   url: v.string(),
 };
 
+/** A picture in a case study, with the words that stand in for it. */
+export const caseStudyScreenshotFields = {
+  /** Public URL: a path under `public/`, or a resolved upload. */
+  image: v.string(),
+  alt: v.string(),
+  caption: v.string(),
+};
+
+export const diagramValidator = v.object({
+  /** One sentence saying what the diagram shows. */
+  caption: v.string(),
+  nodes: v.array(
+    v.object({
+      /** Referenced by `links`; never shown. */
+      id: v.string(),
+      label: v.string(),
+      detail: v.string(),
+    }),
+  ),
+  links: v.array(
+    v.object({
+      from: v.string(),
+      to: v.string(),
+      /** What travels along the line, or what it does. */
+      label: v.string(),
+    }),
+  ),
+});
+
+export const decisionValidator = v.object({
+  title: v.string(),
+  choice: v.string(),
+  /** What was given up. */
+  tradeoff: v.string(),
+});
+
+/** Everything in a case study except its pictures, which the table extends. */
+export const caseStudyTextFields = {
+  problem: v.string(),
+  audience: v.string(),
+  role: v.string(),
+  constraints: v.array(v.string()),
+  diagram: diagramValidator,
+  decisions: v.array(decisionValidator),
+  outcome: v.string(),
+  nextSteps: v.string(),
+};
+
+export const caseStudyFields = {
+  ...caseStudyTextFields,
+  screenshots: v.array(v.object(caseStudyScreenshotFields)),
+};
+
+/**
+ * Which file in the project's repository supports a claim. For the owner's
+ * review only: the public query never returns these.
+ */
+export const caseStudySourceValidator = v.object({
+  claim: v.string(),
+  file: v.string(),
+});
+
 // --- Public object validators ----------------------------------------------
 
 export const profileValidator = v.object(profileFields);
@@ -151,6 +213,7 @@ export const aboutValidator = v.object(aboutFields);
 export const seoValidator = v.object(seoFields);
 export const metricValidator = v.object(metricFields);
 export const projectValidator = v.object(projectFields);
+export const caseStudyValidator = v.object(caseStudyFields);
 export const projectCategoryValidator = v.object(projectCategoryFields);
 export const serviceValidator = v.object(serviceFields);
 export const skillGroupValidator = v.object(skillGroupFields);
@@ -181,6 +244,11 @@ export type AboutContent = Infer<typeof aboutValidator>;
 export type Strength = AboutContent["strengths"][number];
 export type Metric = Infer<typeof metricValidator>;
 export type Project = Infer<typeof projectValidator>;
+export type CaseStudy = Infer<typeof caseStudyValidator>;
+export type CaseStudyDecision = Infer<typeof decisionValidator>;
+export type CaseStudyDiagram = Infer<typeof diagramValidator>;
+export type CaseStudyScreenshot = CaseStudy["screenshots"][number];
+export type CaseStudySource = Infer<typeof caseStudySourceValidator>;
 export type ProjectCategory = Infer<typeof projectCategoryValidator>;
 export type ProjectLayout = Infer<typeof projectLayoutValidator>;
 export type Service = Infer<typeof serviceValidator>;

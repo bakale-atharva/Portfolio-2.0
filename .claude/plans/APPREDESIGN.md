@@ -323,7 +323,7 @@ Already committed. The remaining domain work is in Phase 7.
 
 **Goal:** nobody has to leave the site to understand what was built.
 
-- [ ] **3.1** `feat: add case studies to the database`
+- [x] **3.1** `feat: add case studies to the database`
   New `caseStudies` table linked to a project: problem, audience, role, constraints, diagram, decisions, screenshots, outcome, next steps, and a published switch. Public query returns published ones only; owner queries and edits use the existing owner check. *Done when* tests show a signed-out visitor can't read a draft.
 - [ ] **3.2** `feat: add a page for every project`
   `/work/[slug]`, server-rendered, with title, summary, role, year, stack, screenshot and links. Links and images appear only when they exist. Unknown and unpublished slugs give a 404.
