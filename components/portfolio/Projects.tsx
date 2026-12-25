@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Code, ExternalLink, type LucideIcon } from "lucide-react";
 import type { Project, ProjectCategory } from "@/lib/content";
@@ -8,6 +8,12 @@ import { SignalBand, StageGauge } from "@/components/datamatics/Marks";
 import { Container } from "@/components/portfolio/Container";
 import { SectionHeader } from "@/components/portfolio/SectionHeader";
 import { ProjectCard } from "@/components/portfolio/ProjectCard";
+import {
+  arriveAtList,
+  leaveList,
+  recallView,
+  rememberView,
+} from "@/lib/projectList";
 import { outsideUrl, projectPath } from "@/lib/project";
 
 interface ProjectsProps {
@@ -59,11 +65,25 @@ export function Projects({ projects, categories }: ProjectsProps) {
     return list;
   }, [projects, categories]);
 
-  const [view, setView] = useState<"plates" | "index">("index");
-  const [categoryFilter, setCategoryFilter] = useState<string>(() =>
-    hasFeatured ? "Featured" : "All",
+  // Only set when coming back from a project's page.
+  const [view, setView] = useState(() => recallView()?.view ?? "index");
+  const [categoryFilter, setCategoryFilter] = useState<string>(() => {
+    const recalled = recallView()?.category;
+    if (recalled && categoryOptions.includes(recalled)) return recalled;
+    return hasFeatured ? "Featured" : "All";
+  });
+  const [extraCount, setExtraCount] = useState(
+    () => recallView()?.extraCount ?? 0,
   );
-  const [extraCount, setExtraCount] = useState(0);
+
+  useEffect(() => {
+    rememberView({ view, category: categoryFilter, extraCount });
+  }, [view, categoryFilter, extraCount]);
+
+  useLayoutEffect(() => {
+    const scrollY = arriveAtList();
+    if (scrollY !== null) window.scrollTo({ top: scrollY, behavior: "instant" });
+  }, []);
 
   const initialLimit = view === "plates" ? INITIAL_PLATES : INITIAL_INDEX;
 
@@ -106,6 +126,12 @@ export function Projects({ projects, categories }: ProjectsProps) {
   return (
     <section
       id="work"
+      onClickCapture={(event) => {
+        const link = (event.target as Element).closest("a");
+        if (link && !link.target) {
+          leaveList(window.location.pathname, window.scrollY);
+        }
+      }}
       className="py-16 sm:py-24 border-b border-rule bg-background"
     >
       <Container>

@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { BackToProjects } from "@/components/portfolio/BackToProjects";
 import { ConsentBanner } from "@/components/portfolio/ConsentBanner";
 import { Footer } from "@/components/portfolio/Footer";
-import { BACK_LINK, PageHeader } from "@/components/portfolio/PageHeader";
-import { ProjectOverview } from "@/components/portfolio/ProjectPage";
+import { PageHeader } from "@/components/portfolio/PageHeader";
+import { ProjectOverview, ProjectPager } from "@/components/portfolio/ProjectPage";
 import { getPortfolioContent } from "@/lib/portfolio";
-import { findProject } from "@/lib/project";
+import { findProject, neighbours } from "@/lib/project";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -37,16 +36,10 @@ export default async function WorkPage({ params }: Props) {
       id="top"
       className="flex min-h-screen flex-col bg-background text-foreground"
     >
-      <PageHeader
-        back={
-          <Link href="/#work" className={BACK_LINK}>
-            <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-            All projects
-          </Link>
-        }
-      />
+      <PageHeader back={<BackToProjects />} />
       <main className="grow border-b border-rule">
         <ProjectOverview project={project} />
+        <ProjectPager {...neighbours(content.projects, project.slug)} />
       </main>
       <Footer profile={content.profile} />
       <ConsentBanner />

@@ -329,7 +329,7 @@ Already committed. The remaining domain work is in Phase 7.
   `/work/[slug]`, server-rendered, with title, summary, role, year, stack, screenshot and links. Links and images appear only when they exist. Unknown and unpublished slugs give a 404.
 - [x] **3.3** `feat: link homepage projects to their pages`
   Index rows, cards and the command palette open the page. Live and source links stay available as separate buttons. *Done when* Pipo AI no longer leads nowhere.
-- [ ] **3.4** `feat: add next and previous project links`
+- [x] **3.4** `feat: add next and previous project links`
   Follows the dashboard order. Also adds a clear way back to the project list that keeps the visitor's place.
 - [ ] **3.5** `feat: add the case study layout`
   Problem, role, decisions, outcome and what would change, with a contents list on wide screens. A project without a published case study keeps the short page.

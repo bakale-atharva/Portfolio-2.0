@@ -31,3 +31,15 @@ export function canResize(image: string) {
 export function findProject(projects: Project[], slug: string) {
   return projects.find((project) => project.slug === slug) ?? null;
 }
+
+/**
+ * The projects either side, in dashboard order. The list is a loop, so nobody
+ * runs out of road. With two projects, both sides are the same one.
+ */
+export function neighbours(projects: Project[], slug: string) {
+  const index = projects.findIndex((project) => project.slug === slug);
+  if (index < 0 || projects.length < 2) return { previous: null, next: null };
+  const next = projects[(index + 1) % projects.length];
+  const previous = projects[(index - 1 + projects.length) % projects.length];
+  return { previous: previous === next ? null : previous, next };
+}
