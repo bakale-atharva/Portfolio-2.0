@@ -103,6 +103,13 @@ export const metricFields = {
   description: v.string(),
 };
 
+/** What the owner edits. Visitors only ever get the resulting `value`. */
+export const metricInputFields = {
+  ...metricFields,
+  /** Show the number of published projects instead of the typed value. */
+  countsProjects: v.optional(v.boolean()),
+};
+
 export const projectFields = {
   slug: v.string(),
   title: v.string(),

@@ -39,7 +39,11 @@ export const getPortfolioSyncPayload = internalQuery({
       profile,
       hero,
       about,
-      metrics,
+      metrics: metrics.map((metric) =>
+        metric.countsProjects
+          ? { ...metric, value: String(projects.length) }
+          : metric,
+      ),
       projects,
       services,
       skillGroups,

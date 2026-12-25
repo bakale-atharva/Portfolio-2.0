@@ -9,7 +9,7 @@ import {
   caseStudyTextFields,
   heroFields,
   howIWorkFields,
-  metricFields,
+  metricInputFields,
   profileFields,
   projectCategoryFields,
   projectFields,
@@ -47,7 +47,7 @@ export default defineSchema({
   seo: defineTable(seoFields),
 
   metrics: defineTable({
-    ...metricFields,
+    ...metricInputFields,
     order: v.number(),
   }).index("by_order", ["order"]),
 

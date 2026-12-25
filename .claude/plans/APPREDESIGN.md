@@ -380,7 +380,7 @@ Already committed. The remaining domain work is in Phase 7.
   A notice and a dashboard link only, with mentions disabled.
 - [x] **4.11** `docs: explain enquiry alerts on the privacy page`
   What's sent, where, and why. Alerts aren't turned on for the live site until this is in place.
-- [ ] **4.12** `feat: count published projects automatically`
+- [x] **4.12** `feat: count published projects automatically`
   A metric can be marked as "published projects", so the number is never out of date.
 - [ ] **4.13** `feat: apply the approved headline and wording`
   An internal command that updates only approved text, and refuses if the live text has changed since approval. The headline is approved. Everything else in the "Trust and content fixes" table waits for the user.

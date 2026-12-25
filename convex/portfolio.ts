@@ -8,7 +8,7 @@ import { resolveStorageUrl, toProject } from "./lib/projects";
 import {
   aboutFields,
   heroFields,
-  metricFields,
+  metricInputFields,
   portfolioContentValidator,
   profileFields,
   projectCategoryFields,
@@ -35,9 +35,9 @@ const MAX_SECTION_ITEMS = 200;
  * `_id`, `_creationTime` and `order` that the public shape does not. These
  * mappers pick the public fields explicitly rather than spreading the doc.
  */
-function toMetric(doc: Doc<"metrics">): Metric {
+function toMetric(doc: Doc<"metrics">, projectCount: number): Metric {
   return {
-    value: doc.value,
+    value: doc.countsProjects ? String(projectCount) : doc.value,
     label: doc.label,
     description: doc.description,
   };
@@ -167,7 +167,7 @@ export const getPublishedContent = query({
         resumeCtaLabel: aboutDoc.resumeCtaLabel,
         resumeNote: aboutDoc.resumeNote,
       },
-      metrics: metricDocs.map(toMetric),
+      metrics: metricDocs.map((doc) => toMetric(doc, projectDocs.length)),
       projects: await Promise.all(projectDocs.map((doc) => toProject(ctx, doc))),
       projectCategories: categoryDocs.map((c) => ({ name: c.name })),
       services: serviceDocs.map((doc) => toService(doc, publishedSlugs)),
@@ -283,7 +283,7 @@ async function nextOrder(ctx: MutationCtx, table: OrderedTable): Promise<number>
 }
 
 export const createMetric = mutation({
-  args: metricFields,
+  args: metricInputFields,
   returns: v.id("metrics"),
   handler: async (ctx, args) => {
     await assertOwner(ctx);
@@ -293,7 +293,7 @@ export const createMetric = mutation({
 });
 
 export const updateMetric = mutation({
-  args: { id: v.id("metrics"), ...metricFields },
+  args: { id: v.id("metrics"), ...metricInputFields },
   returns: v.null(),
   handler: async (ctx, args) => {
     await assertOwner(ctx);

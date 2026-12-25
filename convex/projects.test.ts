@@ -46,6 +46,31 @@ describe("project slugs", () => {
   });
 });
 
+it("counts published projects for a metric that asks for it", async () => {
+  const t = convexTest(schema, modules);
+  await t.mutation(internal.seed.seedPortfolio, {});
+  const owner = t.withIdentity({ email: "owner@example.com" });
+  await owner.mutation(api.portfolio.createMetric, {
+    value: "old",
+    label: "Projects",
+    description: "",
+    countsProjects: true,
+  });
+  const read = async () => {
+    const content = await t.query(api.portfolio.getPublishedContent, {});
+    return { metric: content?.metrics.at(-1), count: content?.projects.length };
+  };
+  const before = await read();
+  expect(before.metric).toEqual({
+    value: String(before.count),
+    label: "Projects",
+    description: "",
+  });
+  const id = await owner.mutation(api.portfolio.createProject, project);
+  await t.run((ctx) => ctx.db.patch("projects", id, { published: true }));
+  expect((await read()).metric?.value).toBe(String(before.count! + 1));
+});
+
 describe("unpublished projects", () => {
   it("never reach visitors, whichever way they ask", async () => {
     const t = convexTest(schema, modules);
