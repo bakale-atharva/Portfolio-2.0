@@ -326,6 +326,76 @@
   }
 }
 
+/* Changing page: a scan line crosses from the left and draws the next one,
+   while a project's screenshot travels to its place. */
+::view-transition-old(.page-out) {
+  animation: page-hold 500ms both;
+}
+
+::view-transition-new(.page-in) {
+  animation: page-scan 500ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+/* The line itself. The page above it is clipped to the same place. */
+::view-transition-group(.page-in) {
+  background: linear-gradient(var(--foreground) 0 0) 0 0 / 2px 100% no-repeat;
+  animation: page-scan-line 500ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+::view-transition-group(.shot) {
+  z-index: 1;
+  animation-duration: 500ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+::view-transition-image-pair(.shot) {
+  overflow: hidden;
+}
+
+::view-transition-old(.shot),
+::view-transition-new(.shot) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+@keyframes page-hold {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes page-scan {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes page-scan-line {
+  to {
+    background-position-x: 100%;
+  }
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none;
+    background: none;
+  }
+  ::view-transition-new(.page-in) {
+    animation: page-fade 200ms both;
+  }
+}
+
 /* Per-section reveal: 60% -> 100%, 4px rise, never from 0%. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {

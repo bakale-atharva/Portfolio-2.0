@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { getPortfolioContent } from "@/lib/portfolio";
 import { pickCityContent } from "@/lib/world/layout";
 import { homeSections, type SectionId } from "@/lib/sections";
+import { PageWipe } from "@/components/motion/PageWipe";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { Header } from "@/components/portfolio/Header";
 import { Hero } from "@/components/portfolio/Hero";
@@ -87,31 +88,33 @@ export async function PortfolioPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <SmoothScroll />
-      <div className="scroll-progress" aria-hidden="true" />
+    <PageWipe>
+      <div className="min-h-screen flex flex-col bg-background text-foreground">
+        <SmoothScroll />
+        <div className="scroll-progress" aria-hidden="true" />
 
-      <Header profile={profile} projects={projects} sections={sections} />
-      <main id="top" className="grow">
-        <Hero profile={profile} hero={hero} backdrop={
-            <WorldGate content={pickCityContent(content)} still={<CityStill />} />
-          } />
-        <ProofRail metrics={metrics} />
-        {sections.map(({ id, step }) => (
-          <Fragment key={id}>{render[id](step)}</Fragment>
-        ))}
-      </main>
-      <Footer profile={profile} sections={sections} />
-      <TwinSheet
-        name={profile.name}
-        site={{
-          projects,
-          services,
-          hasHowIWork: !!howIWork,
-          links: socialLinks.map(({ url }) => url),
-        }}
-      />
-      <ConsentBanner />
-    </div>
+        <Header profile={profile} projects={projects} sections={sections} />
+        <main id="top" className="grow">
+          <Hero profile={profile} hero={hero} backdrop={
+              <WorldGate content={pickCityContent(content)} still={<CityStill />} />
+            } />
+          <ProofRail metrics={metrics} />
+          {sections.map(({ id, step }) => (
+            <Fragment key={id}>{render[id](step)}</Fragment>
+          ))}
+        </main>
+        <Footer profile={profile} sections={sections} />
+        <TwinSheet
+          name={profile.name}
+          site={{
+            projects,
+            services,
+            hasHowIWork: !!howIWork,
+            links: socialLinks.map(({ url }) => url),
+          }}
+        />
+        <ConsentBanner />
+      </div>
+    </PageWipe>
   );
 }

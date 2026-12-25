@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import type { Project } from "@/lib/content";
 import { StageGauge } from "@/components/datamatics/Marks";
+import { SharedShot } from "@/components/motion/PageWipe";
 import { Screenshot } from "@/components/portfolio/Screenshot";
 import { imageUrl, outsideUrl, projectPath } from "@/lib/project";
 
@@ -40,14 +41,16 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
                   }`
             }`}
           >
-            <div className="relative w-full h-64 sm:h-72 lg:h-80 overflow-hidden border border-rule bg-background">
-              <Screenshot
-                src={image}
-                alt=""
-                className="object-center"
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 40vw"
-              />
-            </div>
+            <SharedShot slug={project.slug}>
+              <div className="relative w-full h-64 sm:h-72 lg:h-80 overflow-hidden border border-rule bg-background">
+                <Screenshot
+                  src={image}
+                  alt=""
+                  className="object-center"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 40vw"
+                />
+              </div>
+            </SharedShot>
           </div>
         )}
 

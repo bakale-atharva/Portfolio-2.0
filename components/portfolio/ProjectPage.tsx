@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import type { Project } from "@/lib/content";
 import { EnquiryLink } from "@/components/portfolio/EnquiryLink";
 import { Container } from "@/components/portfolio/Container";
+import { SharedShot } from "@/components/motion/PageWipe";
 import { Screenshot } from "@/components/portfolio/Screenshot";
 import { imageUrl, outsideUrl, projectPath } from "@/lib/project";
 
@@ -21,8 +22,22 @@ export function ProjectOverview({ project }: { project: Project }) {
   ].filter(([, value]) => value.trim());
 
   return (
-    <article className="py-12 sm:py-16">
+    <article className="pt-4 pb-12 sm:pt-8 sm:pb-16">
       <Container>
+        {image && (
+          <SharedShot slug={project.slug}>
+            <div className="relative mb-8 aspect-[16/10] max-h-[50svh] w-full overflow-hidden border border-rule bg-tile sm:mb-12">
+              <Screenshot
+                src={image}
+                alt={`Screenshot of ${project.title}`}
+                sizes="(max-width: 1280px) 100vw, 1216px"
+                eager
+                className="object-top"
+              />
+            </div>
+          </SharedShot>
+        )}
+
         <h1 className="max-w-[16ch] text-[44px] sm:text-[64px] lg:text-[88px] leading-[0.95] font-semibold tracking-[-0.04em] wrap-break-word">
           {project.title}
         </h1>
@@ -78,18 +93,6 @@ export function ProjectOverview({ project }: { project: Project }) {
             </dl>
           )}
         </div>
-
-        {image && (
-          <div className="relative mt-12 aspect-[16/10] overflow-hidden border border-rule bg-tile">
-            <Screenshot
-              src={image}
-              alt={`Screenshot of ${project.title}`}
-              sizes="(max-width: 1280px) 100vw, 1216px"
-              eager
-              className="object-top"
-            />
-          </div>
-        )}
       </Container>
     </article>
   );

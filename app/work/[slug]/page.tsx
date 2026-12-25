@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BackToProjects } from "@/components/portfolio/BackToProjects";
 import { CaseStudy } from "@/components/portfolio/CaseStudy";
+import { PageWipe } from "@/components/motion/PageWipe";
 import { ConsentBanner } from "@/components/portfolio/ConsentBanner";
 import { Footer } from "@/components/portfolio/Footer";
 import { PageHeader } from "@/components/portfolio/PageHeader";
@@ -57,19 +58,21 @@ export default async function WorkPage({ params }: Props) {
   const study = await getCaseStudy(project.slug);
 
   return (
-    <div
-      id="top"
-      className="flex min-h-screen flex-col bg-background text-foreground"
-    >
-      <PageHeader back={<BackToProjects />} />
-      <main className="grow border-b border-rule">
-        <ProjectOverview project={project} />
-        {study && <CaseStudy study={study} />}
-        <ProjectEnquiry project={project.title} />
-        <ProjectPager {...neighbours(content.projects, project.slug)} />
-      </main>
-      <Footer profile={content.profile} />
-      <ConsentBanner />
-    </div>
+    <PageWipe>
+      <div
+        id="top"
+        className="flex min-h-screen flex-col bg-background text-foreground"
+      >
+        <PageHeader back={<BackToProjects />} />
+        <main className="grow border-b border-rule">
+          <ProjectOverview project={project} />
+          {study && <CaseStudy study={study} />}
+          <ProjectEnquiry project={project.title} />
+          <ProjectPager {...neighbours(content.projects, project.slug)} />
+        </main>
+        <Footer profile={content.profile} />
+        <ConsentBanner />
+      </div>
+    </PageWipe>
   );
 }
