@@ -89,6 +89,7 @@ export default async function Image({
               lineHeight: 1.35,
               color: MUTED,
               maxWidth: 980,
+              wordBreak: "break-word",
             }}
           >
             {shorten(project.summary, 150)}

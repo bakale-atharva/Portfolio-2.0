@@ -349,7 +349,7 @@ Already committed. The remaining domain work is in Phase 7.
   Says plainly that it's modelled on Slack. Focus on real-time messaging, roles and plan limits.
 - [x] **3.13** `feat: draft the Pipo AI case study`
   Focus on running a large model on a small laptop. Performance figures only if the repo or the user supports them.
-- [ ] **3.14** `test: cover project page access and missing content`
+- [x] **3.14** `test: cover project page access and missing content`
   Drafts, unpublished projects, no image, no links, very long titles.
 
 **Stop:** the user checks the four drafts and publishes them. Phase 4 can continue meanwhile.

@@ -105,7 +105,7 @@ export const nook: CaseStudyDraft = {
     },
     {
       claim: "The session reloads after an upgrade",
-      file: "README.md (PlanSync)",
+      file: "hooks/use-workspace-sync.ts",
     },
     {
       claim: "Typing indicators and unread counts",

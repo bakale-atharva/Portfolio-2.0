@@ -7,7 +7,12 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["lib/**/*.test.ts", "convex/**/*.test.ts"],
+    include: [
+      "lib/**/*.test.ts",
+      "convex/**/*.test.ts",
+      "components/**/*.test.tsx",
+      "app/**/*.test.ts",
+    ],
     server: { deps: { inline: ["convex-test"] } },
   },
 });

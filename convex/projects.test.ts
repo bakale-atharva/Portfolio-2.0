@@ -1,7 +1,7 @@
 // @vitest-environment edge-runtime
 import { convexTest } from "convex-test";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { api } from "./_generated/api";
+import { api, internal } from "./_generated/api";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -43,5 +43,28 @@ describe("project slugs", () => {
         }),
       ).rejects.toThrow("small letters");
     }
+  });
+});
+
+describe("unpublished projects", () => {
+  it("never reach visitors, whichever way they ask", async () => {
+    const t = convexTest(schema, modules);
+    await t.mutation(internal.seed.seedPortfolio, {});
+    const slugs = async () => {
+      const content = await t.query(api.portfolio.getPublishedContent, {});
+      return content?.projects.map(({ slug }) => slug) ?? [];
+    };
+    const [first, ...others] = await slugs();
+    await t.run(async (ctx) => {
+      const row = await ctx.db
+        .query("projects")
+        .withIndex("by_slug", (q) => q.eq("slug", first))
+        .unique();
+      await ctx.db.patch("projects", row!._id, { published: false });
+    });
+    expect(await slugs()).toEqual(others);
+    expect(
+      await t.query(api.caseStudies.getPublished, { slug: first }),
+    ).toBeNull();
   });
 });
