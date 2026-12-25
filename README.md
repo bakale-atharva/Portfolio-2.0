@@ -103,6 +103,16 @@ pnpm frontend   # next dev — starts the Next.js dev server
 
 Run both in separate terminals, then open [http://localhost:3000](http://localhost:3000).
 
+Tests:
+
+```bash
+pnpm test       # quick checks of the code
+pnpm test:e2e   # a real browser: consent, and the path to an enquiry, on desktop and phone sizes
+```
+
+The second needs the site running, and `npx playwright install chromium webkit` once. Set `E2E_URL`
+to test a production build instead of port 3000. It never sends a real enquiry or uses the AI Twin.
+
 ### 5. Turn on enquiry alerts (optional)
 
 Every message is saved to the dashboard inbox. To hear about new ones sooner, set the values for

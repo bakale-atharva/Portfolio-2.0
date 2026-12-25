@@ -478,7 +478,7 @@ Already committed. The remaining domain work is in Phase 7.
   Keyboard, focus, contrast, screen reader, 200% zoom and reduced motion on every page.
 - [x] **7.5** `fix: resolve browser and phone issues`
   Safari, Chrome and Firefox, plus the iPhone Simulator.
-- [ ] **7.6** `test: check that nothing is saved without consent`
+- [x] **7.6** `test: check that nothing is saved without consent`
   Covers the homepage, project pages, résumé, Twin and city.
 - [ ] **7.7** `test: cover the path from landing to enquiry`
   From a service, a project, the Twin and the black hole.
