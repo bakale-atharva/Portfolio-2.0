@@ -23,6 +23,7 @@ beforeEach(() => {
 it("shows only published projects", async () => {
   expect(await run(showProjects, { slugs: ["vyx", "vyx", "draft"] })).toEqual({
     slugs: ["vyx"],
+    projectsInTotal: 2,
   });
   await expect(run(showProjects, { slugs: ["draft"] })).rejects.toThrow(
     "Choose from: nook, vyx",

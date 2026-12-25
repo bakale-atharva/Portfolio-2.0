@@ -18,6 +18,7 @@ export default defineTool({
     if (known.length === 0) {
       throw new Error(`No such project. Choose from: ${published.join(", ")}`);
     }
-    return { slugs: known };
+    // Or it calls the cards on show "all my projects".
+    return { slugs: known, projectsInTotal: published.length };
   },
 });

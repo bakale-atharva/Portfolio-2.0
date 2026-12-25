@@ -228,6 +228,18 @@ export async function readTwinDocs(ctx: QueryCtx): Promise<TwinDoc[]> {
   for (const doc of [howIWorkDoc(howIWork), historyDoc(history)]) {
     if (doc) docs.push(doc);
   }
+  if (services.length > 0) {
+    docs.push({
+      key: "portfolio:services",
+      title: "All services",
+      sourceType: "service",
+      sourceId: "services",
+      text: [
+        `${services.length} services in total.`,
+        ...services.map(({ title }) => title),
+      ].join("\n"),
+    });
+  }
   docs.push(...services.map((service) => serviceDoc(service, projects)));
   if (skillGroups.length > 0) {
     docs.push({
@@ -262,9 +274,12 @@ export async function readTwinDocs(ctx: QueryCtx): Promise<TwinDoc[]> {
       title: "All projects",
       sourceType: "project",
       sourceId: "projects",
-      text: projects
-        .map((p) => `${p.title} (${p.year}): ${p.technologies.join(", ")}`)
-        .join("\n"),
+      text: [
+        `${projects.length} projects in total.`,
+        ...projects.map(
+          (p) => `${p.title} (${p.year}): ${p.technologies.join(", ")}`,
+        ),
+      ].join("\n"),
     });
   }
   docs.push(...projects.map(projectDoc));
