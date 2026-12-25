@@ -1,7 +1,7 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
-import type { Doc } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { assertOwner } from "./lib/owner";
 import {
@@ -340,14 +340,34 @@ export const reorderMetrics = mutation({
   },
 });
 
+/** Slugs are web addresses (`/work/<slug>`), so two projects can't share one. */
+async function slugTaken(
+  ctx: MutationCtx,
+  slug: string,
+  except?: Id<"projects">,
+): Promise<boolean> {
+  const matches = await ctx.db
+    .query("projects")
+    .withIndex("by_slug", (q) => q.eq("slug", slug))
+    .take(2);
+  return matches.some((match) => match._id !== except);
+}
+
 export const createProject = mutation({
   args: projectFields,
   returns: v.id("projects"),
   handler: async (ctx, args) => {
     await assertOwner(ctx);
     const order = await nextOrder(ctx, "projects");
+    let slug = args.slug;
+    for (let n = 2; await slugTaken(ctx, slug); n++) slug = `${args.slug}-${n}`;
     // New projects start unpublished so they can be staged before going live.
-    return await ctx.db.insert("projects", { ...args, order, published: false });
+    return await ctx.db.insert("projects", {
+      ...args,
+      slug,
+      order,
+      published: false,
+    });
   },
 });
 
@@ -357,6 +377,14 @@ export const updateProject = mutation({
   handler: async (ctx, args) => {
     await assertOwner(ctx);
     const { id, ...fields } = args;
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(args.slug)) {
+      throw new ConvexError(
+        "The slug can only use small letters, numbers and single hyphens.",
+      );
+    }
+    if (await slugTaken(ctx, args.slug, id)) {
+      throw new ConvexError("Another project already uses that slug.");
+    }
     await ctx.db.patch(id, fields);
     return null;
   },

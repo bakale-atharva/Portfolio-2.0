@@ -6,7 +6,7 @@ import {
   PrivacyChoicesButton,
 } from "@/components/portfolio/ConsentBanner";
 import { Container } from "@/components/portfolio/Container";
-import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
+import { BACK_LINK, PageHeader } from "@/components/portfolio/PageHeader";
 import { getPortfolioContent } from "@/lib/portfolio";
 
 export const metadata: Metadata = {
@@ -36,20 +36,14 @@ export default async function PrivacyPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-rule">
-        <Container>
-          <div className="flex h-12 items-center justify-between">
-            <Link
-              href="/"
-              className="inline-flex h-11 items-center gap-2 text-[13.5px] text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              Back to the portfolio
-            </Link>
-            <ThemeToggle />
-          </div>
-        </Container>
-      </header>
+      <PageHeader
+        back={
+          <Link href="/" className={BACK_LINK}>
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Back to the portfolio
+          </Link>
+        }
+      />
 
       <main className="py-12 sm:py-16">
         <Container>

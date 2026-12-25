@@ -325,7 +325,7 @@ Already committed. The remaining domain work is in Phase 7.
 
 - [x] **3.1** `feat: add case studies to the database`
   New `caseStudies` table linked to a project: problem, audience, role, constraints, diagram, decisions, screenshots, outcome, next steps, and a published switch. Public query returns published ones only; owner queries and edits use the existing owner check. *Done when* tests show a signed-out visitor can't read a draft.
-- [ ] **3.2** `feat: add a page for every project`
+- [x] **3.2** `feat: add a page for every project`
   `/work/[slug]`, server-rendered, with title, summary, role, year, stack, screenshot and links. Links and images appear only when they exist. Unknown and unpublished slugs give a 404.
 - [ ] **3.3** `feat: link homepage projects to their pages`
   Index rows, cards and the command palette open the page. Live and source links stay available as separate buttons. *Done when* Pipo AI no longer leads nowhere.
