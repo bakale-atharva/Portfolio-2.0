@@ -347,7 +347,7 @@ Already committed. The remaining domain work is in Phase 7.
   Focus on job ranking and the agent that tailors résumés.
 - [x] **3.12** `feat: draft the Nook case study`
   Says plainly that it's modelled on Slack. Focus on real-time messaging, roles and plan limits.
-- [ ] **3.13** `feat: draft the Pipo AI case study`
+- [x] **3.13** `feat: draft the Pipo AI case study`
   Focus on running a large model on a small laptop. Performance figures only if the repo or the user supports them.
 - [ ] **3.14** `test: cover project page access and missing content`
   Drafts, unpublished projects, no image, no links, very long titles.
