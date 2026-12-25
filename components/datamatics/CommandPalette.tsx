@@ -25,7 +25,7 @@ import { projectPath } from "@/lib/project";
 import type { HomeSection, SectionId } from "@/lib/sections";
 import { applyTheme } from "@/lib/theme";
 import { enterWorld, exitWorld, useWorld } from "@/lib/world/store";
-import { openTwinDrawer } from "@/components/portfolio/TwinDrawer";
+import { openTwinDrawer } from "@/lib/openTwin";
 
 interface CommandItem {
   id: string;

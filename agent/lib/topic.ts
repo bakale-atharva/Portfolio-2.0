@@ -1,12 +1,9 @@
 import { generateText } from "ai";
 import { HttpError } from "eve/channels/auth";
+import { REFUSAL } from "../../lib/twinChat";
 import { firstAvailable, freeChatModels } from "../../convex/lib/freeModels";
 import { askSite } from "./convex";
 import { resting } from "./gate";
-
-/** Shown instead of a reply. The Twin never sees the message. */
-export const REFUSAL =
-  "I only talk about my work, my skills and working together. What would you like to know about those?";
 
 type Site = Awaited<ReturnType<typeof askSite>>;
 

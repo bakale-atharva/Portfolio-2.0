@@ -1,7 +1,7 @@
 import { CONTACT_LIMITS } from "@/convex/lib/contact";
 import type { PortfolioContent, Project } from "@/lib/content";
 import type { Enquiry } from "@/lib/enquiry";
-import { findProject } from "@/lib/project";
+import { findProject, outsideUrl, projectPath } from "@/lib/project";
 import { homeSections } from "@/lib/sections";
 
 /** Something the Twin shows beside its words. The visitor decides what to press. */
@@ -13,7 +13,28 @@ export type TwinAction =
 /** The part of the page's content that the chat needs. */
 export type TwinSite = Pick<PortfolioContent, "projects" | "services"> & {
   hasHowIWork: boolean;
+  /** Outside addresses shown on the page, such as social profiles. */
+  links: string[];
 };
+
+/**
+ * The model can write any address into a reply. Only ones the site already
+ * uses become links.
+ */
+export function isKnownLink(href: string | undefined, site: TwinSite): boolean {
+  if (!href) return false;
+  const same = (link?: string) => link?.replace(/\/$/, "") === href.replace(/\/$/, "");
+  return (
+    same("/resume") ||
+    site.links.some(same) ||
+    site.projects.some(
+      ({ slug, liveUrl, githubUrl }) =>
+        same(projectPath(slug)) ||
+        same(outsideUrl(liveUrl) ?? undefined) ||
+        same(outsideUrl(githubUrl) ?? undefined),
+    )
+  );
+}
 
 /**
  * Turns a tool's answer into something to show. The chat model had a hand in

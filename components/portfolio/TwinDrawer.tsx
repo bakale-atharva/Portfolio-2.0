@@ -9,6 +9,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { api } from "@/convex/_generated/api";
 import { recall, remember } from "@/lib/consent";
+import { OPEN_TWIN_EVENT } from "@/lib/openTwin";
 
 const VISITOR_STORAGE_KEY = "portfolio_twin_visitor_id";
 
@@ -29,12 +30,6 @@ function getOrCreateVisitorId(): string {
       : `v_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
   remember(VISITOR_STORAGE_KEY, generated);
   return generated;
-}
-
-export function openTwinDrawer() {
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("open-twin-drawer"));
-  }
 }
 
 function TwinMessageBubble({ message }: { message: UIMessage }) {
@@ -335,8 +330,8 @@ export function TwinDrawer({ ownerName }: { ownerName: string }) {
 
   useEffect(() => {
     const handler = () => setOpen(true);
-    window.addEventListener("open-twin-drawer", handler);
-    return () => window.removeEventListener("open-twin-drawer", handler);
+    window.addEventListener(OPEN_TWIN_EVENT, handler);
+    return () => window.removeEventListener(OPEN_TWIN_EVENT, handler);
   }, []);
 
   if (!convexClient) return null;

@@ -10,13 +10,15 @@ export type Consent = "unset" | "accepted" | "rejected";
 export type RememberedKey =
   | "theme"
   | "portfolio_twin_visitor_id"
-  | "twin_pass";
+  | "twin_pass"
+  | "twin_chat";
 
 const CONSENT_KEY = "consent";
 const REMEMBERED_KEYS: readonly RememberedKey[] = [
   "theme",
   "portfolio_twin_visitor_id",
   "twin_pass",
+  "twin_chat",
 ];
 
 /** Runs before first paint. Dark is the default; reads a theme only if allowed. */

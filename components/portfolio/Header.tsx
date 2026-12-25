@@ -8,7 +8,7 @@ import { Mark } from "@/components/datamatics/Marks";
 import { CommandPalette } from "@/components/datamatics/CommandPalette";
 import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
 import { EnterWorldButton } from "@/components/world/EnterWorldButton";
-import { openTwinDrawer } from "@/components/portfolio/TwinDrawer";
+import { openTwinDrawer } from "@/lib/openTwin";
 
 interface HeaderProps {
   profile: Profile;

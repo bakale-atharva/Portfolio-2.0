@@ -15,6 +15,7 @@ import { Contact } from "@/components/portfolio/Contact";
 import { ConsentBanner } from "@/components/portfolio/ConsentBanner";
 import { Footer } from "@/components/portfolio/Footer";
 import { TwinDrawer } from "@/components/portfolio/TwinDrawer";
+import { TwinSheet } from "@/components/portfolio/TwinSheet";
 
 /**
  * The whole portfolio. `/demo` passes a 3D backdrop as `world`, `/` does not,
@@ -105,7 +106,19 @@ export async function PortfolioPage({
         ))}
       </main>
       <Footer profile={profile} sections={sections} />
-      <TwinDrawer ownerName={profile.name} />
+      {process.env.TWIN_VERSION === "eve" ? (
+        <TwinSheet
+          name={profile.name}
+          site={{
+            projects,
+            services,
+            hasHowIWork: !!howIWork,
+            links: socialLinks.map(({ url }) => url),
+          }}
+        />
+      ) : (
+        <TwinDrawer ownerName={profile.name} />
+      )}
       <ConsentBanner />
     </div>
   );
