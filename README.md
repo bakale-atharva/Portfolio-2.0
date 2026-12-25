@@ -48,10 +48,15 @@ NEXT_PUBLIC_CONVEX_URL=
 NEXT_PUBLIC_CONVEX_SITE_URL=
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
 CLERK_SECRET_KEY=
+NVIDIA_API_KEY=
+OPENROUTER_API_KEY=
+TWIN_SECRET=
 ```
 
 - `CONVEX_DEPLOYMENT`, `NEXT_PUBLIC_CONVEX_URL`, and `NEXT_PUBLIC_CONVEX_SITE_URL` are populated automatically the first time you run `npx convex dev` against a deployment.
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` come from your Clerk application's API Keys page.
+- `NVIDIA_API_KEY` and `OPENROUTER_API_KEY` let the AI Twin reply. Use accounts with no payment method.
+- `TWIN_SECRET` signs each visitor's Twin pass. Make one with `openssl rand -hex 32`. The model keys and this secret must also be set on the Convex deployment, with the same values, using `npx convex env set`. Without them the Twin rests and the contact form still works.
 
 ### 3. Configure Clerk auth for the dashboard
 

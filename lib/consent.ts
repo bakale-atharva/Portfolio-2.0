@@ -7,12 +7,16 @@
  * Any future analytics must go through here too.
  */
 export type Consent = "unset" | "accepted" | "rejected";
-export type RememberedKey = "theme" | "portfolio_twin_visitor_id";
+export type RememberedKey =
+  | "theme"
+  | "portfolio_twin_visitor_id"
+  | "twin_pass";
 
 const CONSENT_KEY = "consent";
 const REMEMBERED_KEYS: readonly RememberedKey[] = [
   "theme",
   "portfolio_twin_visitor_id",
+  "twin_pass",
 ];
 
 /** Runs before first paint. Dark is the default; reads a theme only if allowed. */

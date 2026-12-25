@@ -1,5 +1,6 @@
 import { localDev } from "eve/channels/auth";
 import { eveChannel } from "eve/channels/eve";
+import { visitorPass } from "../lib/visitor";
 
-/** Local development only, so a deployed agent refuses everyone. */
-export default eveChannel({ auth: [localDev()] });
+/** Visitors need a pass. `localDev()` admits nobody on a deployed site. */
+export default eveChannel({ auth: [visitorPass, localDev()] });
