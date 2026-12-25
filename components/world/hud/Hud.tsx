@@ -14,6 +14,7 @@ import { nextStop } from "@/lib/world/autopilot";
 import { closePanel, sim, startTour } from "@/lib/world/sim";
 import { exitWorld, useWorld } from "@/lib/world/store";
 import { Panel } from "./Panel";
+import { SoundButton } from "./SoundButton";
 
 const SHOW_FPS = process.env.NODE_ENV === "development";
 
@@ -100,6 +101,7 @@ export function Hud({
       >
         <div className="flex justify-end gap-3">
           <Readout />
+          <SoundButton className={`${CONTROL} min-w-11 justify-center`} />
           <button
             type="button"
             className={`${CONTROL} text-[13px] font-medium`}
@@ -291,7 +293,7 @@ function Readout() {
   return (
     <p
       aria-hidden="true"
-      className="data flex min-h-11 flex-col items-end justify-center bg-background px-2 text-[12px]"
+      className="data flex min-h-11 flex-col items-end max-[359px]:hidden justify-center bg-background px-2 text-[12px]"
     >
       <span>
         <span ref={speed}>000</span> KM/H

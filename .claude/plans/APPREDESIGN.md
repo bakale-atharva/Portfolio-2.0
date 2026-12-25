@@ -456,7 +456,7 @@ Already committed. The remaining domain work is in Phase 7.
   Uses the four published case studies, topped up with featured projects if there are fewer. The panel's main button opens the project page.
 - [x] **6.10** `feat: turn the logo into the city on arrival`
   Under two seconds, skippable, and never delays the headline.
-- [ ] **6.11** `feat: add optional city sound`
+- [x] **6.11** `feat: add optional city sound`
   Made in code, with no audio files. Off until the visitor turns it on, and stops when they leave.
 - [x] **6.12** `feat: move the city to the homepage`
   Live behind the headline with **Take a drive**. `/demo` redirects home. No 3D code in the first page load, and a still image where 3D isn't suitable.
