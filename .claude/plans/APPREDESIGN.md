@@ -343,7 +343,7 @@ Already committed. The remaining domain work is in Phase 7.
   Published projects only.
 - [x] **3.10** `feat: draft the Resolvd case study`
   Drafts live in one file per project under `content/case-studies/`, loaded as **unpublished** by an internal command that never overwrites an edited one. Each claim notes the repo file that supports it, for the user's review. This commit also adds that command.
-- [ ] **3.11** `feat: draft the Pathwise case study`
+- [x] **3.11** `feat: draft the Pathwise case study`
   Focus on job ranking and the agent that tailors résumés.
 - [ ] **3.12** `feat: draft the Nook case study`
   Says plainly that it's modelled on Slack. Focus on real-time messaging, roles and plan limits.
