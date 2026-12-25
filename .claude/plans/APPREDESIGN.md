@@ -469,7 +469,7 @@ Already committed. The remaining domain work is in Phase 7.
 
 - [x] **7.1** `feat: use one setting for the site address`
   `NEXT_PUBLIC_SITE_URL` controls canonical tags, sitemap, robots, share images and alert links. The dashboard value is the backup.
-- [ ] **7.2** `feat: describe the site to search engines`
+- [x] **7.2** `feat: describe the site to search engines`
   Structured data for you, your services and projects, using only facts shown on the page.
 - [ ] **7.3** `perf: meet the loading and frame-rate targets`
   Measure first. Record before and after figures in Velo.

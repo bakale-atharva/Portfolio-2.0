@@ -1,3 +1,5 @@
+import { StructuredData } from "@/components/portfolio/StructuredData";
+import { projectData } from "@/lib/structuredData";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BackToProjects } from "@/components/portfolio/BackToProjects";
@@ -63,6 +65,7 @@ export default async function WorkPage({ params }: Props) {
         id="top"
         className="flex min-h-screen flex-col bg-background text-foreground"
       >
+        <StructuredData data={projectData(content, project)} />
         <PageHeader back={<BackToProjects />} />
         <main className="grow border-b border-rule">
           <ProjectOverview project={project} />

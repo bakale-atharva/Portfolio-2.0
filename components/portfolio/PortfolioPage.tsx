@@ -1,3 +1,5 @@
+import { StructuredData } from "@/components/portfolio/StructuredData";
+import { homeData } from "@/lib/structuredData";
 import { Fragment, type ReactNode } from "react";
 import { getPortfolioContent } from "@/lib/portfolio";
 import { pickCityContent } from "@/lib/world/layout";
@@ -90,6 +92,7 @@ export async function PortfolioPage() {
   return (
     <PageWipe>
       <div className="min-h-screen flex flex-col bg-background text-foreground">
+        <StructuredData data={homeData(content)} />
         <SmoothScroll />
         <div className="scroll-progress" aria-hidden="true" />
 
