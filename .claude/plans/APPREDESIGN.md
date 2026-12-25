@@ -415,7 +415,7 @@ Already committed. The remaining domain work is in Phase 7.
   Adds published case studies, service proof and answers to the index. Unpublishing removes them.
 - [x] **5.8** `feat: let the Twin show projects and guide visitors`
   Project cards, and buttons to a section or page. Only known slugs and section names work. The visitor chooses to move; the page never jumps by itself.
-- [ ] **5.9** `feat: let the Twin draft an enquiry`
+- [x] **5.9** `feat: let the Twin draft an enquiry`
   Fills the normal contact form for review. Nothing is sent until the visitor presses Send.
 - [ ] **5.9a** `feat: keep the Twin on topic`
   Asked for by the user on 25 December 2026. Strict instructions, plus a separate free check of every message before the Twin sees it. Anything not about Atharva, his work or hiring him gets a fixed, polite refusal. *Done when* tests cover coding help, trivia, "ignore your instructions" and normal questions about him.

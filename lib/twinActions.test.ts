@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
-import type { Project } from "@/lib/content";
+import type { Project, Service } from "@/lib/content";
 import { twinAction, type TwinSite } from "./twinActions";
 
 const site: TwinSite = {
   projects: ["nook", "vyx"].map((slug) => ({ slug }) as Project),
-  services: [],
+  services: [{ title: "Rescue" } as Service],
   hasHowIWork: false,
 };
 const show = (tool: string, output: unknown) => twinAction(tool, output, site);
@@ -30,6 +30,18 @@ it("offers only places that exist", () => {
   for (const place of ["how-i-work", "javascript:alert(1)", "//evil.example", 7]) {
     expect(show("offer_section", { place })).toBeNull();
   }
+});
+
+it("offers a draft, with a service only if it is on the page", () => {
+  expect(show("draft_enquiry", { message: " My app broke. ", service: "Rescue" })).toEqual({
+    kind: "draft",
+    enquiry: { draft: "My app broke.", service: "Rescue" },
+  });
+  expect(show("draft_enquiry", { message: "Hi", service: "Made up" })).toEqual({
+    kind: "draft",
+    enquiry: { draft: "Hi", service: undefined },
+  });
+  expect(show("draft_enquiry", { message: "  " })).toBeNull();
 });
 
 it("ignores anything else a reply contains", () => {

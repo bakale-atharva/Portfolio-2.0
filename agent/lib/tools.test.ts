@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import draftEnquiry from "../tools/draft_enquiry";
 import offerSection from "../tools/offer_section";
 import showProjects from "../tools/show_projects";
 
@@ -30,4 +31,16 @@ it("doesn't offer a section that is hidden", async () => {
     place: "services",
   });
   await expect(run(offerSection, { place: "how-i-work" })).rejects.toThrow();
+});
+
+it("drafts an enquiry without sending it, for a real service only", async () => {
+  const draft = { message: "My app broke.", service: "Rescue" };
+  expect(await run(draftEnquiry, draft)).toEqual(draft);
+  // The only request is for the list of services.
+  expect(vi.mocked(fetch).mock.calls.map(([url]) => String(url))).toEqual([
+    expect.stringContaining("/twin/site"),
+  ]);
+  await expect(
+    run(draftEnquiry, { message: "Hi", service: "Haircut" }),
+  ).rejects.toThrow("choose from: Rescue");
 });

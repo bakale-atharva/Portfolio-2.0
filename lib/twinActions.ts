@@ -1,11 +1,14 @@
+import { CONTACT_LIMITS } from "@/convex/lib/contact";
 import type { PortfolioContent, Project } from "@/lib/content";
+import type { Enquiry } from "@/lib/enquiry";
 import { findProject } from "@/lib/project";
 import { homeSections } from "@/lib/sections";
 
 /** Something the Twin shows beside its words. The visitor decides what to press. */
 export type TwinAction =
   | { kind: "projects"; projects: Project[] }
-  | { kind: "place"; label: string; href: string };
+  | { kind: "place"; label: string; href: string }
+  | { kind: "draft"; enquiry: Enquiry & { draft: string } };
 
 /** The part of the page's content that the chat needs. */
 export type TwinSite = Pick<PortfolioContent, "projects" | "services"> & {
@@ -43,6 +46,14 @@ export function twinAction(
     // From any page, not only the homepage.
     return section
       ? { kind: "place", label: `Go to ${section.name}`, href: `/#${section.id}` }
+      : null;
+  }
+
+  if (tool === "draft_enquiry" && typeof values.message === "string") {
+    const draft = values.message.trim().slice(0, CONTACT_LIMITS.message);
+    const service = site.services.find(({ title }) => title === values.service);
+    return draft
+      ? { kind: "draft", enquiry: { draft, service: service?.title } }
       : null;
   }
 
