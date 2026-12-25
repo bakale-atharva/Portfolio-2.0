@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { prefersReducedMotion } from '@/lib/motion';
 import { useWorld } from '@/lib/world/store';
 
 /**
@@ -18,9 +19,8 @@ import { useWorld } from '@/lib/world/store';
 export function SmoothScroll() {
   useEffect(() => {
     const finePointer = window.matchMedia('(pointer: fine)');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    if (!finePointer.matches || reducedMotion.matches) return;
+    if (!finePointer.matches || prefersReducedMotion()) return;
 
     let cancelled = false;
     // Typed as the class instance rather than `any` so `destroy()` is checked.

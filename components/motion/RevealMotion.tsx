@@ -2,8 +2,7 @@
 
 import React from "react";
 import { motion, useReducedMotion } from "motion/react";
-
-const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
+import { DURATION, EASE_OUT_EXPO } from "@/lib/motion";
 
 interface RevealMotionProps {
   children: React.ReactNode;
@@ -31,7 +30,7 @@ export function RevealMotion({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{
-        duration: 0.2,
+        duration: DURATION.enter / 1000,
         delay,
         ease: EASE_OUT_EXPO,
       }}

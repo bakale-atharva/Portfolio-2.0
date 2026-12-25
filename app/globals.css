@@ -310,7 +310,7 @@
 /* Datamatics entrance: starts at 60% opacity with a 4px rise, 200ms ease-out-expo. */
 @media (prefers-reduced-motion: no-preference) {
   .datamatics-enter {
-    animation: datamatics-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: datamatics-in 200ms var(--ease-out-expo) both;
     animation-delay: var(--enter-delay, 0ms);
   }
 }
