@@ -378,7 +378,7 @@ Already committed. The remaining domain work is in Phase 7.
   A notice and a dashboard link only.
 - [x] **4.10** `feat: add Discord alerts`
   A notice and a dashboard link only, with mentions disabled.
-- [ ] **4.11** `docs: explain enquiry alerts on the privacy page`
+- [x] **4.11** `docs: explain enquiry alerts on the privacy page`
   What's sent, where, and why. Alerts aren't turned on for the live site until this is in place.
 - [ ] **4.12** `feat: count published projects automatically`
   A metric can be marked as "published projects", so the number is never out of date.

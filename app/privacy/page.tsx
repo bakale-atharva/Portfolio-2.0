@@ -91,11 +91,17 @@ export default async function PrivacyPage() {
                 Contact form
               </h2>
               <p>
-                When you send a message, your name, email and message are stored
-                in this site&apos;s database so I can reply. Only the site owner
+                When you send a message, your name, email, message and the
+                service you chose are stored in this site&apos;s database so I can reply. Only the site owner
                 can read them, and they are kept until deleted. Your email is
                 also used to limit repeated sending. Ask by email and I will
                 delete your message.
+              </p>
+              <p>
+                So that I notice it soon, a new message can also alert me. An
+                email alert carries what you wrote, and passes through an email
+                delivery service to reach my inbox. Alerts on Telegram and
+                Discord say only that a message arrived, with nothing about you.
               </p>
             </section>
 

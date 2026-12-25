@@ -96,6 +96,18 @@ pnpm frontend   # next dev — starts the Next.js dev server
 
 Run both in separate terminals, then open [http://localhost:3000](http://localhost:3000).
 
+### 5. Turn on enquiry alerts (optional)
+
+Every message is saved to the dashboard inbox. To hear about new ones sooner, set the values for
+any channel on the Convex deployment. A channel without its settings is skipped.
+
+```bash
+npx convex env set SITE_URL https://<your-site>            # adds a dashboard link to alerts
+npx convex env set TELEGRAM_BOT_TOKEN <from @BotFather>
+npx convex env set TELEGRAM_CHAT_ID <your chat with the bot>
+npx convex env set DISCORD_WEBHOOK_URL <channel settings, Integrations, Webhooks>
+```
+
 ## Scripts
 
 | Command          | Description                          |
