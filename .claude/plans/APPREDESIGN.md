@@ -382,7 +382,7 @@ Already committed. The remaining domain work is in Phase 7.
   What's sent, where, and why. Alerts aren't turned on for the live site until this is in place.
 - [x] **4.12** `feat: count published projects automatically`
   A metric can be marked as "published projects", so the number is never out of date.
-- [ ] **4.13** `feat: apply the approved headline and wording`
+- [x] **4.13** `feat: apply the approved headline and wording`
   An internal command that updates only approved text, and refuses if the live text has changed since approval. The headline is approved. Everything else in the "Trust and content fixes" table waits for the user.
 - [ ] **4.14** `feat: add work history and education`
   Database and dashboard editor. Empty sections stay hidden.

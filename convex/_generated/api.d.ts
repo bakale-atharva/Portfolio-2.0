@@ -10,6 +10,7 @@
 
 import type * as admin from "../admin.js";
 import type * as alerts from "../alerts.js";
+import type * as approvedText from "../approvedText.js";
 import type * as caseStudies from "../caseStudies.js";
 import type * as caseStudyDrafts from "../caseStudyDrafts.js";
 import type * as files from "../files.js";
@@ -39,6 +40,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   alerts: typeof alerts;
+  approvedText: typeof approvedText;
   caseStudies: typeof caseStudies;
   caseStudyDrafts: typeof caseStudyDrafts;
   files: typeof files;
