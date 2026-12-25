@@ -386,7 +386,7 @@ Already committed. The remaining domain work is in Phase 7.
   An internal command that updates only approved text, and refuses if the live text has changed since approval. The headline is approved. Everything else in the "Trust and content fixes" table waits for the user.
 - [x] **4.14** `feat: add work history and education`
   Database and dashboard editor. Empty sections stay hidden.
-- [ ] **4.15** `feat: add a printable résumé page`
+- [x] **4.15** `feat: add a printable résumé page`
   `/resume`, clean on screen and on A4 paper. Linked from About and the footer, and listed in the sitemap.
 - [ ] **4.16** `fix: show the PDF button only when a résumé file exists`
   Applies to About, `/resume` and the command palette.

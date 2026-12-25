@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Download, ShieldCheck, Zap } from "lucide-react";
 import type { AboutContent, Profile } from "@/lib/content";
 import { Reveal } from "@/components/motion/Reveal";
@@ -135,6 +136,12 @@ export function About({ profile, about, step }: AboutProps) {
                   <p className="data text-[11px] text-center text-muted-foreground">
                     {about.resumeNote}
                   </p>
+                  <Link
+                    href="/resume"
+                    className="flex min-h-11 items-center justify-center border border-rule px-4 text-[13px] font-medium hover:border-foreground transition-colors"
+                  >
+                    View résumé
+                  </Link>
                 </div>
               </div>
             </Reveal>

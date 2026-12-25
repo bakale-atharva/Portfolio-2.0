@@ -140,44 +140,52 @@
   --sidebar-ring: #000000;
 }
 
-.dark {
-  --background: #000000;
-  --foreground: #ffffff;
-  --tile: #0d0d0d;
-  --tile-edge: #1a1a1a;
-  --chip: #1a1a1a;
-  --card: #000000;
-  --card-foreground: #ffffff;
-  --popover: #0a0a0a;
-  --popover-foreground: #ffffff;
-  --primary: #ffffff;
-  --primary-foreground: #000000;
-  --secondary: #141414;
-  --secondary-foreground: #ffffff;
-  --muted: #141414;
-  --muted-foreground: #a3a3a3;
-  --faint: #6b6b6b;
-  --accent: #141414;
-  --accent-foreground: #ffffff;
-  --destructive: #e07a6c;
-  --border: #1f1f1f;
-  --rule: #333333;
-  --input: #737373;
-  --ring: #ffffff;
-  --urgent: #e07a6c;
-  --state-backlog: #6b6b6b;
-  --state-unstarted: #b8a27a;
-  --state-started: #8aa3c7;
-  --state-completed: #86b29a;
-  --state-canceled: #4d4d4d;
-  --sidebar: #000000;
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #141414;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #333333;
-  --sidebar-ring: #ffffff;
+/* Screens only, so printing always comes out dark on white. */
+@media screen {
+  .dark {
+    --background: #000000;
+    --foreground: #ffffff;
+    --tile: #0d0d0d;
+    --tile-edge: #1a1a1a;
+    --chip: #1a1a1a;
+    --card: #000000;
+    --card-foreground: #ffffff;
+    --popover: #0a0a0a;
+    --popover-foreground: #ffffff;
+    --primary: #ffffff;
+    --primary-foreground: #000000;
+    --secondary: #141414;
+    --secondary-foreground: #ffffff;
+    --muted: #141414;
+    --muted-foreground: #a3a3a3;
+    --faint: #6b6b6b;
+    --accent: #141414;
+    --accent-foreground: #ffffff;
+    --destructive: #e07a6c;
+    --border: #1f1f1f;
+    --rule: #333333;
+    --input: #737373;
+    --ring: #ffffff;
+    --urgent: #e07a6c;
+    --state-backlog: #6b6b6b;
+    --state-unstarted: #b8a27a;
+    --state-started: #8aa3c7;
+    --state-completed: #86b29a;
+    --state-canceled: #4d4d4d;
+    --sidebar: #000000;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #ffffff;
+    --sidebar-primary-foreground: #000000;
+    --sidebar-accent: #141414;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #333333;
+    --sidebar-ring: #ffffff;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 14mm;
 }
 
 /* The active path: full inversion. */

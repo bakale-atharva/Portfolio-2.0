@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 import type { Profile } from "@/lib/content";
 import type { HomeSection } from "@/lib/sections";
@@ -52,6 +53,12 @@ export function Footer({ profile, sections }: FooterProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link
+              href="/resume"
+              className="inline-flex min-h-11 items-center text-[12px] text-muted-foreground underline hover:text-foreground transition-colors sm:min-h-8"
+            >
+              Résumé
+            </Link>
             <PrivacyChoicesButton />
             <span className="inline-flex items-center gap-2 data text-[11px] text-muted-foreground uppercase">
               <span

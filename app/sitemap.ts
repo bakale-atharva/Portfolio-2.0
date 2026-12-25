@@ -8,6 +8,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: seo.canonicalUrl, changeFrequency: "monthly", priority: 1 },
+    {
+      url: new URL("/resume", seo.canonicalUrl).href,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
     ...(content?.projects ?? []).map(({ slug }) => ({
       url: new URL(projectPath(slug), seo.canonicalUrl).href,
       changeFrequency: "monthly" as const,

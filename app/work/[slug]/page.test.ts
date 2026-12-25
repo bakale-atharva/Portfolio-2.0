@@ -52,9 +52,10 @@ describe("project page addresses", () => {
     expect((await metadata("bare")).description).toBe(seo.description);
   });
 
-  it("lists the home page and each published project in the sitemap", async () => {
+  it("lists the home page, résumé and published projects in the sitemap", async () => {
     expect((await sitemap()).map(({ url }) => url)).toEqual([
       "https://example.in",
+      "https://example.in/resume",
       "https://example.in/work/atlas",
       "https://example.in/work/bare",
     ]);
