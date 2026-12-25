@@ -4,6 +4,7 @@ import type { Project, Service } from "@/lib/content";
 import { projectPath } from "@/lib/project";
 import { Reveal } from "@/components/motion/Reveal";
 import { Container } from "@/components/portfolio/Container";
+import { EnquiryLink } from "@/components/portfolio/EnquiryLink";
 import { SectionHeader } from "@/components/portfolio/SectionHeader";
 
 interface ServicesProps {
@@ -153,13 +154,14 @@ function ServiceRow({
           )}
         </div>
 
-        <a
+        <EnquiryLink
           href="#contact"
+          enquiry={{ service: service.title }}
           className="mt-8 inline-flex min-h-11 items-center gap-3 bg-primary px-5 py-2 text-[14px] font-medium text-primary-foreground hover:bg-primary/85 transition-colors"
         >
           <span>{service.ctaText || "Start a project"}</span>
           <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
-        </a>
+        </EnquiryLink>
       </div>
     </details>
   );

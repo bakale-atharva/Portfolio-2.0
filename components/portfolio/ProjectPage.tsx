@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import type { Project } from "@/lib/content";
+import { EnquiryLink } from "@/components/portfolio/EnquiryLink";
 import { Container } from "@/components/portfolio/Container";
 import { Screenshot } from "@/components/portfolio/Screenshot";
 import { imageUrl, outsideUrl, projectPath } from "@/lib/project";
@@ -94,7 +95,7 @@ export function ProjectOverview({ project }: { project: Project }) {
   );
 }
 
-export function ProjectEnquiry() {
+export function ProjectEnquiry({ project }: { project: string }) {
   return (
     <section
       aria-labelledby="enquiry"
@@ -107,13 +108,14 @@ export function ProjectEnquiry() {
         >
           Need something like this?
         </h2>
-        <Link
+        <EnquiryLink
           href="/#contact"
+          enquiry={{ project }}
           className={`${BUTTON} bg-primary text-primary-foreground hover:bg-primary/85`}
         >
           Start a project
           <ArrowRight className="size-3.5" aria-hidden="true" />
-        </Link>
+        </EnquiryLink>
       </Container>
     </section>
   );

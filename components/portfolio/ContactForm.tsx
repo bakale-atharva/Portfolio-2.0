@@ -1,7 +1,7 @@
 "use client";
 
 import { ConvexHttpClient } from "convex/browser";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { api } from "@/convex/_generated/api";
 import {
   checkContact,
@@ -10,6 +10,7 @@ import {
   type ContactErrors,
   type ContactFields,
 } from "@/convex/lib/contact";
+import { applyEnquiry, clearEnquiry, useEnquiry } from "@/lib/enquiry";
 
 type SendState = "idle" | "sending" | "sent" | "limited" | "failed";
 
@@ -22,30 +23,40 @@ const FIELDS = [
 const INPUT =
   "w-full rounded-[2px] border border-input bg-popover px-3 text-[16px] sm:text-[14px] text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none aria-invalid:border-destructive transition-colors";
 
+const EMPTY = { name: "", email: "", message: "", service: "", suggested: "" };
+
 export function ContactForm({
   email,
   services,
-  initialMessage = "",
   onSent,
 }: {
   /** Shown as a fallback when sending fails. */
   email: string;
   /** Titles to choose from. */
   services: string[];
-  initialMessage?: string;
   onSent?: () => void;
 }) {
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
-  const [fields, setFields] = useState<ContactFields>({
-    name: "",
-    email: "",
-    message: initialMessage,
-  });
-  const [service, setService] = useState("");
+  const [fields, setFields] = useState(EMPTY);
   const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<ContactErrors>({});
   const [state, setState] = useState<SendState>("idle");
+
+  useEffect(() => {
+    const apply = () => {
+      const { enquiry } = useEnquiry.getState();
+      if (!enquiry) return;
+      setFields((previous) => ({
+        ...previous,
+        ...applyEnquiry(previous, enquiry),
+      }));
+      // The buttons still work after a message has been sent.
+      setState((previous) => (previous === "sent" ? "idle" : previous));
+    };
+    apply();
+    return useEnquiry.subscribe(apply);
+  }, []);
 
   const change = (key: keyof ContactFields, value: string) => {
     setFields((previous) => ({ ...previous, [key]: value }));
@@ -74,12 +85,12 @@ export function ContactForm({
       if (!url) throw new Error("NEXT_PUBLIC_CONVEX_URL is not set.");
       const { status } = await new ConvexHttpClient(url).mutation(
         api.messages.send,
-        { ...contact, website, service: service || undefined },
+        { ...contact, website, service: fields.service || undefined },
       );
       if (status === "sent") {
         setState("sent");
-        setFields({ name: "", email: "", message: "" });
-        setService("");
+        clearEnquiry();
+        setFields(EMPTY);
         onSent?.();
       } else {
         setState(status === "limited" ? "limited" : "failed");
@@ -145,8 +156,10 @@ export function ContactForm({
           <select
             id={`${id}-service`}
             name="service"
-            value={service}
-            onChange={(event) => setService(event.target.value)}
+            value={fields.service}
+            onChange={({ target }) =>
+              setFields((previous) => ({ ...previous, service: target.value }))
+            }
             className={`${INPUT} h-11`}
           >
             <option value="">Something else, or not sure</option>

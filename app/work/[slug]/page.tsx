@@ -65,7 +65,7 @@ export default async function WorkPage({ params }: Props) {
       <main className="grow border-b border-rule">
         <ProjectOverview project={project} />
         {study && <CaseStudy study={study} />}
-        <ProjectEnquiry />
+        <ProjectEnquiry project={project.title} />
         <ProjectPager {...neighbours(content.projects, project.slug)} />
       </main>
       <Footer profile={content.profile} />
