@@ -74,6 +74,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // Smooth scrolling is for links within a page, not for changing pages.
+      data-scroll-behavior="smooth"
       className={`dark ${geist.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >

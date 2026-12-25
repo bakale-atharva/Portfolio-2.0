@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
-  ArrowUpRight,
+  ArrowRight,
   Bot,
   Box,
   Copy,
@@ -18,6 +19,7 @@ import {
   Wrench,
 } from "lucide-react";
 import type { Project } from "@/lib/content";
+import { projectPath } from "@/lib/project";
 import { applyTheme } from "@/lib/theme";
 import { enterWorld, exitWorld, useWorld } from "@/lib/world/store";
 import { openTwinDrawer } from "@/components/portfolio/TwinDrawer";
@@ -46,6 +48,7 @@ export function CommandPalette({
   email,
   resumeUrl,
 }: CommandPaletteProps) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -119,10 +122,10 @@ export function CommandPalette({
       group: "PROJECTS",
       label: project.title,
       hint: `PRJ-${String(idx + 1).padStart(2, "0")}`,
-      icon: <ArrowUpRight className="size-4" />,
+      icon: <ArrowRight className="size-4" />,
       onSelect: () => {
-        window.open(project.liveUrl, "_blank", "noopener,noreferrer");
         onOpenChange(false);
+        router.push(projectPath(project.slug));
       },
     }));
 
@@ -215,7 +218,7 @@ export function CommandPalette({
 
     // Page sections are out of reach behind the world.
     return [...(inWorld ? [] : navItems), ...projectItems, ...actionItems];
-  }, [projects, email, resumeUrl, copied, onOpenChange, inWorld, hasWorld]);
+  }, [projects, email, resumeUrl, copied, onOpenChange, inWorld, hasWorld, router]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
