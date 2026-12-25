@@ -11,7 +11,7 @@ import {
   ProjectPager,
 } from "@/components/portfolio/ProjectPage";
 import { getCaseStudy, getPortfolioContent } from "@/lib/portfolio";
-import { findProject, neighbours } from "@/lib/project";
+import { findProject, neighbours, projectPath, shorten } from "@/lib/project";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -29,8 +29,27 @@ async function loadProject(params: Props["params"]) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { project } = await loadProject(params);
-  return { title: project.title };
+  const { content, project } = await loadProject(params);
+  const { profile, seo } = content;
+  const path = projectPath(project.slug);
+  const title = `${project.title} | ${profile.name}`;
+  const description = shorten(project.summary, 160) || seo.description;
+
+  return {
+    title: project.title,
+    description,
+    alternates: { canonical: path },
+    // The picture comes from opengraph-image.tsx beside this file.
+    openGraph: {
+      title,
+      description,
+      url: path,
+      siteName: `${profile.name} — Portfolio`,
+      locale: "en_US",
+      type: "article",
+    },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
 export default async function WorkPage({ params }: Props) {

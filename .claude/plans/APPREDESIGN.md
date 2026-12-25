@@ -337,7 +337,7 @@ Already committed. The remaining domain work is in Phase 7.
   `ArchitectureDiagram.tsx` draws boxes and connections from saved data, in the site's style. It stacks vertically on phones and has a text version for screen readers.
 - [x] **3.7** `feat: edit case studies in the dashboard`
   New section with every field, reordering of decisions, a private preview, and the publish switch.
-- [ ] **3.8** `feat: add search and share details to project pages`
+- [x] **3.8** `feat: add search and share details to project pages`
   Own title, description, canonical address and generated share image.
 - [ ] **3.9** `feat: list project pages in the sitemap`
   Published projects only.

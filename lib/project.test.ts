@@ -6,6 +6,7 @@ import {
   neighbours,
   outsideUrl,
   projectPath,
+  shorten,
 } from "./project";
 
 describe("project addresses", () => {
@@ -63,5 +64,19 @@ describe("neighbours", () => {
     expect(around(["a", "b"], "a")).toEqual([undefined, "b"]);
     expect(around(["a"], "a")).toEqual([undefined, undefined]);
     expect(around(["a", "b"], "z")).toEqual([undefined, undefined]);
+  });
+});
+
+describe("shorten", () => {
+  it("leaves short text alone, apart from stray spaces", () => {
+    expect(shorten("  one   two ", 20)).toBe("one two");
+  });
+
+  it("cuts at a word and drops the punctuation left behind", () => {
+    expect(shorten("alpha beta, gamma delta", 14)).toBe("alpha beta…");
+  });
+
+  it("never goes over the limit, even with one unbroken word", () => {
+    expect(shorten("x".repeat(50), 10)).toHaveLength(10);
   });
 });

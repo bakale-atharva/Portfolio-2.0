@@ -43,3 +43,14 @@ export function neighbours(projects: Project[], slug: string) {
   const previous = projects[(index - 1 + projects.length) % projects.length];
   return { previous: previous === next ? null : previous, next };
 }
+
+/** Cut to `limit` characters, at a word where possible, for search and shares. */
+export function shorten(text: string, limit: number) {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= limit) return clean;
+  // One character is kept back for the ellipsis.
+  const room = clean.slice(0, limit);
+  const space = room.lastIndexOf(" ");
+  const cut = space > limit / 2 ? room.slice(0, space) : room.slice(0, -1);
+  return `${cut.replace(/[\s.,;:–-]+$/, "")}…`;
+}
