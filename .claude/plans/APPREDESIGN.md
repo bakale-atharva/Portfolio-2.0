@@ -333,7 +333,7 @@ Already committed. The remaining domain work is in Phase 7.
   Follows the dashboard order. Also adds a clear way back to the project list that keeps the visitor's place.
 - [x] **3.5** `feat: add the case study layout`
   Problem, role, decisions, outcome and what would change, with a contents list on wide screens. A project without a published case study keeps the short page.
-- [ ] **3.6** `feat: add accessible architecture diagrams`
+- [x] **3.6** `feat: add accessible architecture diagrams`
   `ArchitectureDiagram.tsx` draws boxes and connections from saved data, in the site's style. It stacks vertically on phones and has a text version for screen readers.
 - [ ] **3.7** `feat: edit case studies in the dashboard`
   New section with every field, reordering of decisions, a private preview, and the publish switch.

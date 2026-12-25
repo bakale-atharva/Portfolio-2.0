@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import type { CaseStudy as CaseStudyContent } from "@/lib/content";
+import { ArchitectureDiagram } from "@/components/portfolio/ArchitectureDiagram";
 import { Container } from "@/components/portfolio/Container";
 import { Screenshot } from "@/components/portfolio/Screenshot";
+import { cleanDiagram } from "@/lib/diagram";
 import { imageUrl } from "@/lib/project";
 
 /**
@@ -47,6 +49,13 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
           )}
         </>
       ),
+    });
+  }
+  if (cleanDiagram(study.diagram).nodes.length > 0) {
+    sections.push({
+      id: "architecture",
+      title: "How it works",
+      body: <ArchitectureDiagram diagram={study.diagram} />,
     });
   }
   if (decisions.length > 0) {
