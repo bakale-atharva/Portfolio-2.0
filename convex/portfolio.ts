@@ -143,10 +143,12 @@ export const getPublishedContent = query({
         availability: profileDoc.availability,
         location: profileDoc.location,
         email: profileDoc.email,
+        // Only a file that can be opened: an upload, or a full address. A path
+        // such as "/resume.pdf" may point at nothing.
         resumeUrl: await resolveStorageUrl(
           ctx,
           profileDoc.resumeStorageId,
-          profileDoc.resumeUrl,
+          /^https?:\/\//.test(profileDoc.resumeUrl) ? profileDoc.resumeUrl : "",
         ),
       },
       hero: {

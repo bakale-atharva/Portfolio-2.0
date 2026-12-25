@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import { ConsentBanner } from "@/components/portfolio/ConsentBanner";
 import { Footer } from "@/components/portfolio/Footer";
 import { BACK_LINK, PageHeader } from "@/components/portfolio/PageHeader";
@@ -35,6 +35,17 @@ export default async function ResumePage() {
             </Link>
           }
         >
+          {content.profile.resumeUrl && (
+            <a
+              href={content.profile.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 sm:h-8 items-center gap-2 border border-rule px-3 text-[13px] font-medium hover:border-foreground transition-colors"
+            >
+              <Download className="size-3.5" aria-hidden="true" />
+              PDF
+            </a>
+          )}
           <PrintButton />
         </PageHeader>
       </div>

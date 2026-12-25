@@ -162,13 +162,18 @@ function ProfileForm({ doc }: { doc: Doc<"profile"> }) {
       <div className="flex flex-col gap-2">
         <span className="signal-label">Résumé</span>
         <div className="flex items-center gap-3 flex-wrap">
+          <span className="text-[13px] text-muted-foreground">
+            {doc.resumeStorageId
+              ? "A PDF is uploaded, and visitors can download it."
+              : "No PDF yet, so visitors see only the résumé page."}
+          </span>
           <a
-            href={doc.resumeUrl}
+            href="/resume"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-foreground underline decoration-1 underline-offset-4"
+            className="text-[13px] underline underline-offset-4"
           >
-            View current résumé
+            Open the résumé page
           </a>
           <UploadButton accept="application/pdf" onFile={handleResumeChange}>
             Upload PDF

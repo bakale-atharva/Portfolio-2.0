@@ -123,25 +123,29 @@ export function About({ profile, about, step }: AboutProps) {
                 </div>
 
                 <div className="border-t border-rule p-6 sm:p-8 space-y-3">
-                  <a
-                    href={profile.resumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-2.5 h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/85 text-[13px] font-medium transition-colors"
-                  >
-                    <Download className="size-4" aria-hidden="true" />
-                    <span>{about.resumeCtaLabel}</span>
-                  </a>
-
-                  <p className="data text-[11px] text-center text-muted-foreground">
-                    {about.resumeNote}
-                  </p>
                   <Link
                     href="/resume"
-                    className="flex min-h-11 items-center justify-center border border-rule px-4 text-[13px] font-medium hover:border-foreground transition-colors"
+                    className="flex min-h-11 items-center justify-center bg-primary px-4 text-[13px] font-medium text-primary-foreground hover:bg-primary/85 transition-colors"
                   >
                     View résumé
                   </Link>
+                  {profile.resumeUrl && (
+                    <>
+                      <a
+                        href={profile.resumeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full inline-flex items-center justify-center gap-2.5 min-h-11 px-4 border border-rule hover:border-foreground text-[13px] font-medium transition-colors"
+                      >
+                        <Download className="size-4" aria-hidden="true" />
+                        <span>{about.resumeCtaLabel}</span>
+                      </a>
+
+                      <p className="data text-[11px] text-center text-muted-foreground">
+                        {about.resumeNote}
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
             </Reveal>

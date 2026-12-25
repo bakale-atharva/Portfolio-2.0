@@ -33,6 +33,7 @@ export const profileFields = {
   availability: v.string(),
   location: v.string(),
   email: v.string(),
+  /** A PDF to download. Visitors get an empty string when there is no file. */
   resumeUrl: v.string(),
 };
 

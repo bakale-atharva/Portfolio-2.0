@@ -51,6 +51,7 @@ interface CommandPaletteProps {
   projects: Project[];
   sections: HomeSection[];
   email: string;
+  /** Empty when there is no PDF. */
   resumeUrl: string;
 }
 
@@ -145,14 +146,29 @@ export function CommandPalette({
       {
         id: "act-resume",
         group: "ACTIONS",
-        label: "Open resume / CV",
-        hint: "PDF",
+        label: "Open résumé",
+        hint: "CV",
         icon: <FileText className="size-4" />,
         onSelect: () => {
-          window.open(resumeUrl, "_blank", "noopener,noreferrer");
           onOpenChange(false);
+          router.push("/resume");
         },
       },
+      ...(resumeUrl
+        ? [
+            {
+              id: "act-resume-pdf",
+              group: "ACTIONS" as const,
+              label: "Open résumé (PDF)",
+              hint: "PDF",
+              icon: <FileText className="size-4" />,
+              onSelect: () => {
+                window.open(resumeUrl, "_blank", "noopener,noreferrer");
+                onOpenChange(false);
+              },
+            },
+          ]
+        : []),
       {
         id: "act-theme-dark",
         group: "ACTIONS",

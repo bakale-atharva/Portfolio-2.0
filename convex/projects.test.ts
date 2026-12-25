@@ -46,6 +46,26 @@ describe("project slugs", () => {
   });
 });
 
+it("offers a résumé file only when there is one", async () => {
+  const t = convexTest(schema, modules);
+  await t.mutation(internal.seed.seedPortfolio, {});
+  const url = async () =>
+    (await t.query(api.portfolio.getPublishedContent, {}))?.profile.resumeUrl;
+  const set = (fields: object) =>
+    t.run(async (ctx) => {
+      const profile = await ctx.db.query("profile").first();
+      await ctx.db.patch("profile", profile!._id, fields);
+    });
+
+  // Seeded with "/resume.pdf", a file nobody has added.
+  expect(await url()).toBe("");
+  await set({ resumeUrl: "https://example.com/cv.pdf" });
+  expect(await url()).toBe("https://example.com/cv.pdf");
+  const file = await t.run((ctx) => ctx.storage.store(new Blob(["pdf"])));
+  await set({ resumeUrl: "/resume.pdf", resumeStorageId: file });
+  expect(await url()).toMatch(/^https?:/);
+});
+
 it("counts published projects for a metric that asks for it", async () => {
   const t = convexTest(schema, modules);
   await t.mutation(internal.seed.seedPortfolio, {});

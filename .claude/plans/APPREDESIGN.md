@@ -388,7 +388,7 @@ Already committed. The remaining domain work is in Phase 7.
   Database and dashboard editor. Empty sections stay hidden.
 - [x] **4.15** `feat: add a printable résumé page`
   `/resume`, clean on screen and on A4 paper. Linked from About and the footer, and listed in the sitemap.
-- [ ] **4.16** `fix: show the PDF button only when a résumé file exists`
+- [x] **4.16** `fix: show the PDF button only when a résumé file exists`
   Applies to About, `/resume` and the command palette.
 
 **Stop:** the user approves the wording, creates the three alert accounts and supplies the résumé. The builder never creates accounts or handles their passwords. Sites without these settings keep working.
