@@ -2,8 +2,12 @@ import { defaultChunker, vEntryId } from "@convex-dev/rag";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { internalAction, internalMutation } from "./_generated/server";
-import { rag, TWIN_NAMESPACE } from "./rag";
+import {
+  type ActionCtx,
+  internalAction,
+  internalMutation,
+} from "./_generated/server";
+import { rag, RESUME_KEY, TWIN_NAMESPACE } from "./rag";
 
 export const updateSyncState = internalMutation({
   args: {
@@ -49,9 +53,19 @@ export const deleteRagEntry = internalAction({
   },
 });
 
-/** Tries again later, because the free search model is sometimes down. */
-const RETRY_MS = 6 * 60 * 60 * 1000;
-const MAX_ATTEMPTS = 5;
+/** Takes out whatever is no longer published. Doesn't need the search model. */
+async function removeOldEntries(ctx: ActionCtx, keep: ReadonlySet<string>) {
+  const namespace = await rag.getNamespace(ctx, { namespace: TWIN_NAMESPACE });
+  if (!namespace) return;
+  const { page } = await rag.list(ctx, {
+    namespaceId: namespace.namespaceId,
+    status: "ready",
+    limit: 1_000,
+  });
+  for (const { key, entryId } of page) {
+    if (!key || !keep.has(key)) await rag.delete(ctx, { entryId });
+  }
+}
 
 async function hash(text: string): Promise<string> {
   const bytes = await crypto.subtle.digest(
@@ -64,8 +78,8 @@ async function hash(text: string): Promise<string> {
 }
 
 export const syncPortfolioToRag = internalAction({
-  args: { attempt: v.optional(v.number()) },
-  handler: async (ctx, { attempt = 1 }) => {
+  args: {},
+  handler: async (ctx) => {
     await ctx.runMutation(internal.twinSync.updateSyncState, {
       status: "syncing",
     });
@@ -74,6 +88,13 @@ export const syncPortfolioToRag = internalAction({
       const { docs, resumeStorageId } = await ctx.runQuery(
         internal.twinSearch.published,
         {},
+      );
+      await removeOldEntries(
+        ctx,
+        new Set([
+          ...docs.map(({ key }) => key),
+          ...(resumeStorageId ? [RESUME_KEY] : []),
+        ]),
       );
       let totalChunks = 0;
 
@@ -118,13 +139,6 @@ export const syncPortfolioToRag = internalAction({
         status: "error",
         error: err instanceof Error ? err.message : "Unknown sync error",
       });
-      if (attempt < MAX_ATTEMPTS) {
-        await ctx.scheduler.runAfter(
-          RETRY_MS,
-          internal.twinSync.syncPortfolioToRag,
-          { attempt: attempt + 1 },
-        );
-      }
       throw err;
     }
   },

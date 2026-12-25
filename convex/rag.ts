@@ -9,11 +9,14 @@ import {
 import { assertOwner } from "./lib/owner";
 
 export const TWIN_NAMESPACE = "atharva_twin";
+export const RESUME_KEY = "portfolio:resume";
 
 export type RagSourceType =
   | "profile"
   | "about"
   | "project"
+  | "caseStudy"
+  | "history"
   | "service"
   | "skill"
   | "metric"
@@ -49,6 +52,8 @@ export const testRetrieval = action({
         v.literal("profile"),
         v.literal("about"),
         v.literal("project"),
+        v.literal("caseStudy"),
+        v.literal("history"),
         v.literal("service"),
         v.literal("skill"),
         v.literal("metric"),

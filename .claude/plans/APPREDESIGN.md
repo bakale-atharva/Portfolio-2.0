@@ -411,7 +411,7 @@ Already committed. The remaining domain work is in Phase 7.
   Checked on the server for new chats and follow-ups. Also limits message length, reply length and steps, ends idle chats after an hour, and asks for their contents to be deleted.
 - [x] **5.6** `feat: let the Twin search portfolio content`
   A secret-protected Convex search over the existing index. Returns published content only.
-- [ ] **5.7** `feat: teach the Twin about case studies and services`
+- [x] **5.7** `feat: teach the Twin about case studies and services`
   Adds published case studies, service proof and answers to the index. Unpublishing removes them.
 - [ ] **5.8** `feat: let the Twin show projects and guide visitors`
   Project cards, and buttons to a section or page. Only known slugs and section names work. The visitor chooses to move; the page never jumps by itself.

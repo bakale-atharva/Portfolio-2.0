@@ -1,6 +1,7 @@
 import type { Doc } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import type { RagSourceType } from "../rag";
+import { finishedSteps, titled } from "./published";
 
 /** One thing the Twin can look up. */
 export type TwinDoc = {
@@ -82,6 +83,108 @@ function projectDoc(project: Doc<"projects">): TwinDoc {
   };
 }
 
+/** Two documents, so a question finds the part that answers it. */
+function caseStudyDocs(
+  study: Doc<"caseStudies">,
+  project: Doc<"projects">,
+): TwinDoc[] {
+  const shared = {
+    sourceType: "caseStudy" as const,
+    sourceId: study._id,
+    projectSlug: project.slug,
+  };
+  return [
+    {
+      ...shared,
+      key: `case:${study._id}:story`,
+      title: `Case study: ${project.title}, the problem and result`,
+      text: lines(
+        `Problem: ${study.problem}`,
+        `Who it is for: ${study.audience}`,
+        `My role: ${study.role}`,
+        study.constraints.length > 0 && "Constraints:",
+        list(study.constraints),
+        `Outcome: ${study.outcome}`,
+        `What I would do next: ${study.nextSteps}`,
+      ),
+    },
+    {
+      ...shared,
+      key: `case:${study._id}:design`,
+      title: `Case study: ${project.title}, how it works and decisions`,
+      text: lines(
+        study.diagram.caption,
+        list(study.diagram.nodes.map((n) => `${n.label}: ${n.detail}`)),
+        ...study.decisions.map(
+          (d) => `Decision: ${d.title}. ${d.choice} Trade-off: ${d.tradeoff}`,
+        ),
+      ),
+    },
+  ];
+}
+
+function serviceDoc(
+  service: Doc<"services">,
+  projects: Doc<"projects">[],
+): TwinDoc {
+  const proof = projects
+    .filter(({ slug }) => service.projectSlugs?.includes(slug))
+    .map(({ title }) => title);
+  return {
+    key: `service:${service._id}`,
+    title: `Service: ${service.title}`,
+    sourceType: "service",
+    sourceId: service._id,
+    text: lines(
+      `# Service: ${service.title}`,
+      !!service.problem && `For someone who says: ${service.problem}`,
+      service.description,
+      list(service.deliverables),
+      proof.length > 0 && `Projects that show it: ${proof.join(", ")}`,
+      ...(service.questions ?? [])
+        .filter(({ question, answer }) => question.trim() && answer.trim())
+        .map(({ question, answer }) => `Q: ${question}\nA: ${answer}`),
+    ),
+  };
+}
+
+function historyDoc(history: Doc<"history"> | null): TwinDoc | null {
+  const work = titled(history?.work);
+  const education = titled(history?.education);
+  if (work.length + education.length === 0) return null;
+  const entries = (items: typeof work) =>
+    list(
+      items.map((e) =>
+        [e.title, e.place, e.period, e.details].filter(Boolean).join(", "),
+      ),
+    );
+  return {
+    key: "portfolio:history",
+    title: "Work experience and education",
+    sourceType: "history",
+    sourceId: "history",
+    text: lines(
+      work.length > 0 && `## Work experience\n${entries(work)}`,
+      education.length > 0 && `## Education\n${entries(education)}`,
+    ),
+  };
+}
+
+function howIWorkDoc(howIWork: Doc<"howIWork"> | null): TwinDoc | null {
+  const steps = finishedSteps(howIWork);
+  if (!howIWork || steps.length === 0) return null;
+  return {
+    key: "portfolio:how-i-work",
+    title: "How I work: the process and steps of a job",
+    sourceType: "about",
+    sourceId: "howIWork",
+    text: lines(
+      howIWork.intro,
+      ...steps.map((s, i) => `${i + 1}. ${s.title}: ${s.description}`),
+    ),
+  };
+}
+
 /**
  * Everything the Twin may talk about, read from what is published right now.
  * The search index only helps to rank these, so something unpublished or
@@ -98,6 +201,9 @@ export async function readTwinDocs(ctx: QueryCtx): Promise<TwinDoc[]> {
     skillGroups,
     socialLinks,
     notes,
+    caseStudies,
+    howIWork,
+    history,
   ] = await Promise.all([
     ctx.db.query("profile").first(),
     ctx.db.query("hero").first(),
@@ -111,22 +217,18 @@ export async function readTwinDocs(ctx: QueryCtx): Promise<TwinDoc[]> {
     ctx.db.query("skillGroups").withIndex("by_order").take(MAX_ITEMS),
     ctx.db.query("socialLinks").withIndex("by_order").take(MAX_ITEMS),
     ctx.db.query("knowledgeNotes").withIndex("by_updated_at").take(MAX_ITEMS),
+    ctx.db.query("caseStudies").take(MAX_ITEMS),
+    ctx.db.query("howIWork").first(),
+    ctx.db.query("history").first(),
   ]);
 
   const docs: TwinDoc[] = [];
   if (profile) docs.push(profileDoc(profile, hero, socialLinks));
   if (about) docs.push(aboutDoc(about));
-  if (services.length > 0) {
-    docs.push({
-      key: "portfolio:services",
-      title: "Services",
-      sourceType: "service",
-      sourceId: "services",
-      text: services
-        .map((s) => lines(`## ${s.title}`, s.description, list(s.deliverables)))
-        .join("\n"),
-    });
+  for (const doc of [howIWorkDoc(howIWork), historyDoc(history)]) {
+    if (doc) docs.push(doc);
   }
+  docs.push(...services.map((service) => serviceDoc(service, projects)));
   if (skillGroups.length > 0) {
     docs.push({
       key: "portfolio:skills",
@@ -166,6 +268,10 @@ export async function readTwinDocs(ctx: QueryCtx): Promise<TwinDoc[]> {
     });
   }
   docs.push(...projects.map(projectDoc));
+  for (const study of caseStudies) {
+    const project = projects.find(({ _id }) => _id === study.projectId);
+    if (study.published && project) docs.push(...caseStudyDocs(study, project));
+  }
   for (const note of notes) {
     if (!note.published) continue;
     docs.push({

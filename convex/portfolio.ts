@@ -5,6 +5,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
 import { assertOwner } from "./lib/owner";
 import { resolveStorageUrl, toProject } from "./lib/projects";
+import { finishedSteps, titled } from "./lib/published";
 import {
   aboutFields,
   heroFields,
@@ -17,7 +18,6 @@ import {
   serviceFields,
   skillGroupFields,
   socialLinkFields,
-  type HistoryEntry,
   type Metric,
   type Service,
   type SkillGroup,
@@ -125,12 +125,7 @@ export const getPublishedContent = query({
         .take(MAX_SECTION_ITEMS),
     ]);
 
-    const steps =
-      howIWorkDoc?.steps.filter(
-        ({ title, description }) => title.trim() && description.trim(),
-      ) ?? [];
-    const titled = (entries: HistoryEntry[] = []) =>
-      entries.filter(({ title }) => title.trim());
+    const steps = finishedSteps(howIWorkDoc);
     const publishedSlugs = new Set(projectDocs.map(({ slug }) => slug));
 
     return {
@@ -391,6 +386,7 @@ export const setProjectPublished = mutation({
   handler: async (ctx, args) => {
     await assertOwner(ctx);
     await ctx.db.patch(args.id, { published: args.published });
+    await ctx.scheduler.runAfter(0, internal.twinSync.syncPortfolioToRag, {});
     return null;
   },
 });

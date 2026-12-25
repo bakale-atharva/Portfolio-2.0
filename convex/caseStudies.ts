@@ -1,4 +1,5 @@
 import { ConvexError, v } from "convex/values";
+import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { assertOwner } from "./lib/owner";
@@ -153,6 +154,7 @@ export const setPublished = mutation({
       published: args.published,
       editedAt: Date.now(),
     });
+    await ctx.scheduler.runAfter(0, internal.twinSync.syncPortfolioToRag, {});
     return null;
   },
 });

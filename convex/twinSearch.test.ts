@@ -106,6 +106,84 @@ describe("the Twin's search", () => {
     expect(await search("customer support software")).toEqual([]);
   });
 
+  it("knows a case study only while it and its project are published", async () => {
+    const { t, ids, search } = await setup();
+    const study = (projectId: typeof ids.live, outcome: string) => ({
+      projectId,
+      problem: "Tickets got lost.",
+      audience: "Teams",
+      role: "Solo",
+      constraints: [],
+      diagram: { caption: "Flow", nodes: [], links: [] },
+      decisions: [],
+      outcome,
+      nextSteps: "",
+      screenshots: [],
+      sources: [{ claim: "private zebra", file: "x.ts" }],
+      published: false,
+    });
+    const id = await t.run(async (ctx) => {
+      await ctx.db.insert("caseStudies", {
+        ...study(ids.hidden, "Zebra launch"),
+        published: true,
+      });
+      return await ctx.db.insert("caseStudies", study(ids.live, "Zebra launch"));
+    });
+    expect(JSON.stringify(await search("zebra"))).not.toMatch(/zebra/i);
+    await t.run((ctx) => ctx.db.patch("caseStudies", id, { published: true }));
+    const [found, ...others] = await search("zebra");
+    expect(found).toMatchObject({ sourceType: "caseStudy", projectSlug: "resolvd" });
+    expect(found.text).not.toContain("private");
+    expect(others).toEqual([]);
+  });
+
+  it("knows a service's answers, but names only published projects", async () => {
+    const { t, search } = await setup();
+    await t.run((ctx) =>
+      ctx.db.insert("services", {
+        id: "rescue",
+        title: "Rescue",
+        description: "I fix broken apps.",
+        deliverables: ["A working app"],
+        ctaText: "Ask",
+        projectSlugs: ["resolvd", "secret"],
+        questions: [
+          { question: "How long?", answer: "About a fortnight." },
+          { question: "Unfinished?", answer: "" },
+        ],
+        order: 0,
+      }),
+    );
+    const [service] = await search("fortnight");
+    expect(service.text).toContain("Projects that show it: Resolvd");
+    expect(service.text).not.toMatch(/Secret|Unfinished/);
+  });
+
+  it("knows finished work history and steps, and leaves out blank ones", async () => {
+    const { t, search } = await setup();
+    const entry = { place: "Pune", period: "2025", details: "" };
+    await t.run(async (ctx) => {
+      await ctx.db.insert("history", {
+        work: [
+          { ...entry, title: "Intern" },
+          { ...entry, title: " ", place: "Blankville" },
+        ],
+        education: [],
+      });
+      await ctx.db.insert("howIWork", {
+        intro: "Simple steps.",
+        steps: [
+          { title: "Call", description: "We talk." },
+          { title: "Half-written", description: "" },
+        ],
+      });
+    });
+    expect((await search("work experience"))[0].text).toContain("Intern");
+    const steps = await search("what are your steps");
+    expect(steps[0].text).toContain("1. Call: We talk.");
+    expect(JSON.stringify(steps)).not.toMatch(/Blankville|Half-written/);
+  });
+
   it("keeps working when the search model fails", async () => {
     const { t, search } = await setup();
     await t.run((ctx) => ctx.db.insert("twinSyncState", ready));
