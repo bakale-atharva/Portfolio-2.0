@@ -20,6 +20,7 @@ import type * as howIWork from "../howIWork.js";
 import type * as http from "../http.js";
 import type * as lib_aiProviders from "../lib/aiProviders.js";
 import type * as lib_alertChannels from "../lib/alertChannels.js";
+import type * as lib_caseStudies from "../lib/caseStudies.js";
 import type * as lib_contact from "../lib/contact.js";
 import type * as lib_freeModels from "../lib/freeModels.js";
 import type * as lib_owner from "../lib/owner.js";
@@ -57,6 +58,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   "lib/aiProviders": typeof lib_aiProviders;
   "lib/alertChannels": typeof lib_alertChannels;
+  "lib/caseStudies": typeof lib_caseStudies;
   "lib/contact": typeof lib_contact;
   "lib/freeModels": typeof lib_freeModels;
   "lib/owner": typeof lib_owner;
