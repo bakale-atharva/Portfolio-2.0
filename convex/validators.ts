@@ -276,6 +276,8 @@ export const portfolioContentValidator = v.object({
   metrics: v.array(metricValidator),
   projects: v.array(projectValidator),
   projectCategories: v.optional(v.array(projectCategoryValidator)),
+  /** Slugs of the published projects that have a published case study. */
+  caseStudySlugs: v.optional(v.array(v.string())),
   services: v.array(serviceValidator),
   /** Missing until the owner has finished at least one step. */
   howIWork: v.optional(howIWorkValidator),

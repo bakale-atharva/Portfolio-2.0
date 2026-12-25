@@ -452,7 +452,7 @@ Already committed. The remaining domain work is in Phase 7.
   Rapid switching never leaves it half-finished.
 - [x] **6.8** `feat: bend the city around the black hole`
   Lensing on High and Medium, plus bloom and grain on High. Low keeps the disc. Shaders compile before they're needed.
-- [ ] **6.9** `feat: link billboards to case studies`
+- [x] **6.9** `feat: link billboards to case studies`
   Uses the four published case studies, topped up with featured projects if there are fewer. The panel's main button opens the project page.
 - [ ] **6.10** `feat: turn the logo into the city on arrival`
   Under two seconds, skippable, and never delays the headline.

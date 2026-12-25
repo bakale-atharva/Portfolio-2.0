@@ -1,7 +1,7 @@
 // @vitest-environment edge-runtime
 import { convexTest } from "convex-test";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { api } from "./_generated/api";
+import { api, internal } from "./_generated/api";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -106,6 +106,24 @@ describe("case studies", () => {
     expect(
       await t.query(api.caseStudies.getPublished, { slug: "atlas" }),
     ).toBeNull();
+  });
+
+  it("lists which projects have one, without giving away drafts", async () => {
+    const { t, owner } = await setup();
+    await t.mutation(internal.seed.seedPortfolio, {});
+    const [{ _id: projectId, slug }] = await owner.query(
+      api.admin.listProjectsAdmin,
+      {},
+    );
+    const slugs = async () =>
+      (await t.query(api.portfolio.getPublishedContent, {}))?.caseStudySlugs;
+    await owner.mutation(api.caseStudies.save, { projectId, ...study });
+    expect(await slugs()).toEqual([]);
+    await owner.mutation(api.caseStudies.setPublished, {
+      projectId,
+      published: true,
+    });
+    expect(await slugs()).toEqual([slug]);
   });
 
   it("refuses edits from anyone but the owner", async () => {

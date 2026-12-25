@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowRight, ExternalLink, X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { ContactForm } from "@/components/portfolio/ContactForm";
+import { outsideUrl, projectPath } from "@/lib/project";
 import type { CityContent, Stop } from "@/lib/world/layout";
 import { closePanel, startTour, visit } from "@/lib/world/sim";
 
@@ -111,24 +113,29 @@ export function Panel({
 }
 
 function ProjectDetails({ project }: { project: CityContent["projects"][number] }) {
-  const { title, summary, liveUrl, githubUrl } = project;
+  const { slug, title, summary } = project;
+  const liveUrl = outsideUrl(project.liveUrl);
+  const githubUrl = outsideUrl(project.githubUrl);
   return (
     <>
       <p className="text-[14px] leading-6 text-muted-foreground">{summary}</p>
-      {(liveUrl || githubUrl) && (
-        <div className="flex flex-wrap gap-2">
-          {liveUrl && (
-            <OutLink href={liveUrl} of={title} className={PRIMARY}>
-              Open live site
-            </OutLink>
-          )}
-          {githubUrl && (
-            <OutLink href={githubUrl} of={title} className={BUTTON}>
-              View source
-            </OutLink>
-          )}
-        </div>
-      )}
+      <div className="flex flex-wrap gap-2">
+        <Link href={projectPath(slug)} className={PRIMARY}>
+          View project
+          <span className="sr-only">: {title}</span>
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
+        {liveUrl && (
+          <OutLink href={liveUrl} of={title}>
+            Live site
+          </OutLink>
+        )}
+        {githubUrl && (
+          <OutLink href={githubUrl} of={title}>
+            Source
+          </OutLink>
+        )}
+      </div>
     </>
   );
 }
@@ -136,16 +143,14 @@ function ProjectDetails({ project }: { project: CityContent["projects"][number] 
 function OutLink({
   href,
   of,
-  className,
   children,
 }: {
   href: string;
   of: string;
-  className: string;
   children: ReactNode;
 }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={BUTTON}>
       <span>
         {children}
         <span className="sr-only"> of {of}, opens in a new tab</span>

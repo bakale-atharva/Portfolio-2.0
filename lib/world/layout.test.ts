@@ -5,6 +5,7 @@ import {
   buildCity,
   MAX_BILLBOARDS,
   MAX_TOWERS,
+  pickCityContent,
   ROAD_HALF_WIDTH,
   TOWER_STRIDE,
 } from "./layout";
@@ -67,6 +68,36 @@ describe.each([0, 1, 4, 50])("buildCity with %i projects", (count) => {
     expect(near.left).toBeGreaterThan(100);
     expect(near.right).toBeGreaterThan(100);
     expect(furthest).toBeLessThan(city.blackHole.z + 60);
+  });
+});
+
+describe("pickCityContent", () => {
+  const pick = (projects: [string, string[]?][], caseStudySlugs?: string[]) =>
+    pickCityContent({
+      profile: { email: "" },
+      services: [],
+      caseStudySlugs,
+      projects: projects.map(([slug, categories]) => ({ slug, categories })),
+    } as unknown as Parameters<typeof pickCityContent>[0]).projects.map(
+      ({ slug }) => slug,
+    );
+
+  it("shows case studies, topped up with featured projects", () => {
+    const projects: [string, string[]?][] = [
+      ["a"],
+      ["b", ["Featured"]],
+      ["c"],
+      ["d", ["Convex", "featured"]],
+      ["e", ["Featured"]],
+      ["f", ["Featured"]],
+    ];
+    expect(pick(projects, ["c", "f"])).toEqual(["c", "f", "b", "d"]);
+    expect(pick(projects)).toEqual(["b", "d", "e", "f"]);
+    expect(pick(projects, ["a", "b", "c", "d", "e"])).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("uses any project rather than leave the street empty", () => {
+    expect(pick([["a"], ["b", ["Featured"]]])).toEqual(["b", "a"]);
   });
 });
 

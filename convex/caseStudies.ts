@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
+import { findCaseStudy } from "./lib/caseStudies";
 import { assertOwner } from "./lib/owner";
 import { resolveStorageUrl, toProject } from "./lib/projects";
 import schema from "./schema";
@@ -27,13 +28,6 @@ async function findBySlug(ctx: QueryCtx, slug: string) {
     .query("projects")
     .withIndex("by_slug", (q) => q.eq("slug", slug))
     .take(MAX_SLUG_MATCHES);
-}
-
-async function findByProject(ctx: QueryCtx, projectId: Id<"projects">) {
-  return await ctx.db
-    .query("caseStudies")
-    .withIndex("by_project", (q) => q.eq("projectId", projectId))
-    .unique();
 }
 
 /**
@@ -76,7 +70,7 @@ export const getPublished = query({
     const matches = await findBySlug(ctx, args.slug);
     const project = matches.find((match) => match.published);
     if (!project) return null;
-    const doc = await findByProject(ctx, project._id);
+    const doc = await findCaseStudy(ctx, project._id);
     return doc?.published ? await toCaseStudy(ctx, doc) : null;
   },
 });
@@ -105,7 +99,7 @@ export const getPreview = query({
     await assertOwner(ctx);
     const [project] = await findBySlug(ctx, args.slug);
     if (!project) return null;
-    const doc = await findByProject(ctx, project._id);
+    const doc = await findCaseStudy(ctx, project._id);
     return {
       project: await toProject(ctx, project),
       study: doc ? await toCaseStudy(ctx, doc) : null,
@@ -126,7 +120,7 @@ export const save = mutation({
     if (!(await ctx.db.get("projects", args.projectId))) {
       throw new ConvexError("That project no longer exists.");
     }
-    const existing = await findByProject(ctx, args.projectId);
+    const existing = await findCaseStudy(ctx, args.projectId);
     const editedAt = Date.now();
     if (existing) {
       await ctx.db.patch("caseStudies", existing._id, { ...args, editedAt });
@@ -145,7 +139,7 @@ export const setPublished = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     await assertOwner(ctx);
-    const doc = await findByProject(ctx, args.projectId);
+    const doc = await findCaseStudy(ctx, args.projectId);
     if (!doc) throw new ConvexError("Save the case study before publishing it.");
     if (args.published && !doc.problem.trim()) {
       throw new ConvexError("Describe the problem before publishing.");

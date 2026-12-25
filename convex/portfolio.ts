@@ -3,6 +3,7 @@ import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
+import { findCaseStudy } from "./lib/caseStudies";
 import { assertOwner } from "./lib/owner";
 import { resolveStorageUrl, toProject } from "./lib/projects";
 import { finishedSteps, titled } from "./lib/published";
@@ -125,6 +126,9 @@ export const getPublishedContent = query({
         .take(MAX_SECTION_ITEMS),
     ]);
 
+    const studyDocs = await Promise.all(
+      projectDocs.map(({ _id }) => findCaseStudy(ctx, _id)),
+    );
     const steps = finishedSteps(howIWorkDoc);
     const publishedSlugs = new Set(projectDocs.map(({ slug }) => slug));
 
@@ -171,6 +175,9 @@ export const getPublishedContent = query({
       metrics: metricDocs.map((doc) => toMetric(doc, projectDocs.length)),
       projects: await Promise.all(projectDocs.map((doc) => toProject(ctx, doc))),
       projectCategories: categoryDocs.map((c) => ({ name: c.name })),
+      caseStudySlugs: projectDocs
+        .filter((_, i) => studyDocs[i]?.published)
+        .map(({ slug }) => slug),
       services: serviceDocs.map((doc) => toService(doc, publishedSlugs)),
       howIWork:
         howIWorkDoc && steps.length > 0

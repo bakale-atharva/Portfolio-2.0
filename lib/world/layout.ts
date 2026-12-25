@@ -19,17 +19,31 @@ export interface CityContent {
   >[];
 }
 
+/** Case studies first, then featured projects, then the rest, each in order. */
+function pickProjects(projects: Project[], caseStudySlugs: string[]) {
+  const rank = ({ slug, categories = [] }: Project) => {
+    if (caseStudySlugs.includes(slug)) return 0;
+    return categories.some((name) => name.toLowerCase() === "featured") ? 1 : 2;
+  };
+  return [...projects]
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, MAX_BILLBOARDS);
+}
+
 /** Only what the city shows, so the page stays light. */
 export function pickCityContent({
   profile,
   projects,
+  caseStudySlugs = [],
   services,
-}: Pick<PortfolioContent, "profile" | "projects" | "services">): CityContent {
+}: Pick<
+  PortfolioContent,
+  "profile" | "projects" | "caseStudySlugs" | "services"
+>): CityContent {
   return {
     services: services.map(({ title }) => title),
     email: profile.email,
-    projects: projects
-      .slice(0, MAX_BILLBOARDS)
+    projects: pickProjects(projects, caseStudySlugs)
       .map(({ slug, title, image, summary, role, year, liveUrl, githubUrl }) => ({
         slug,
         title,
