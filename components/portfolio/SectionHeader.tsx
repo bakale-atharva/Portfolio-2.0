@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Decode } from "@/components/motion/Decode";
 import { Reveal } from "@/components/motion/Reveal";
 
 interface SectionHeaderProps {
@@ -42,7 +43,7 @@ export function SectionHeader({
           <div className="min-w-0 flex-1">
             {title && (
               <h2 className="text-[36px] sm:text-[44px] lg:text-[64px] leading-[0.95] font-semibold tracking-[-0.04em] text-foreground">
-                {title}
+                <Decode>{title}</Decode>
               </h2>
             )}
             {blurb && (

@@ -440,7 +440,7 @@ Already committed. The remaining domain work is in Phase 7.
   A written exception for the public site. Colour, type and square corners stay.
 - [x] **6.2** `feat: add shared motion settings`
   One place for timing, easing and reduced motion. Scroll effects use CSS timelines or the page's real scroll position, so they stay in step with Lenis without ScrollTrigger.
-- [ ] **6.3** `feat: decode section titles as they arrive`
+- [x] **6.3** `feat: decode section titles as they arrive`
   The real text is always present for screen readers and search, and never shifts the layout.
 - [ ] **6.4** `feat: wipe between pages like a scanner`
   A project's screenshot becomes its page header. Use what the bundled Next.js docs support, with ordinary navigation as the fallback.
