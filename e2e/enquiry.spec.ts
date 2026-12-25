@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { askTwin, catchEnquiries, enterCity, restTwin, sendForm, visitStop } from "./site";
+import { askTwin, catchEnquiries, enterCity, restTwin, sendForm, thanked, visitStop } from "./site";
 
 const FROM = { name: "Test Visitor", email: "visitor@example.com" };
 
@@ -16,7 +16,7 @@ test("from a service", async ({ page }) => {
   const contact = page.locator("#contact");
   await expect(contact.locator("[name=name]")).toBeInViewport();
   await sendForm(contact);
-  await expect(contact).toContainText("Message sent.");
+  await thanked(page);
   expect(sent).toEqual([expect.objectContaining({ ...FROM, service: "AI App Rescue" })]);
 });
 
@@ -28,7 +28,7 @@ test("from a project", async ({ page }) => {
   const contact = page.locator("#contact");
   await expect(contact.locator("[name=name]")).toBeInViewport();
   await sendForm(contact);
-  await expect(contact).toContainText("Message sent.");
+  await thanked(page);
   expect(sent).toHaveLength(1);
   expect(sent[0].message).toContain("I saw Nook");
 });
@@ -40,7 +40,7 @@ test("from the Twin, even when it can't reply", async ({ page }) => {
   const contact = page.locator("#contact");
   await expect(contact.locator("[name=name]")).toBeInViewport();
   await sendForm(contact);
-  await expect(contact).toContainText("Message sent.");
+  await thanked(page);
   expect(sent).toHaveLength(1);
 });
 
@@ -80,6 +80,27 @@ test("by keyboard alone", async ({ page }, { project }) => {
   }
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
-  await expect(page.locator("#contact")).toContainText("Message sent.");
+  await thanked(page);
   expect(sent).toEqual([expect.objectContaining(FROM)]);
+});
+
+test("from the button that stays on screen on phones", async ({ page }, { project }) => {
+  test.skip(project.name === "desktop", "Only phones have it.");
+  const sent = await catchEnquiries(page);
+  const button = page.locator(".sticky-cta");
+  // The top of the homepage has its own button.
+  await expect(page.locator("main [data-cta]").first()).toBeInViewport();
+  await expect(button).toHaveCount(0);
+  await page.goto("/");
+  // Until the visitor chooses, the privacy banner covers that button.
+  await expect(button).toBeVisible();
+  await page.goto("/work/nook");
+  await page.getByRole("button", { name: "Reject" }).click();
+  await button.click();
+  const contact = page.locator("#contact");
+  await expect(contact.locator("[name=name]")).toBeInViewport();
+  await expect(button).toHaveCount(0);
+  await sendForm(contact);
+  await thanked(page);
+  expect(sent[0].message).toContain("I saw Nook");
 });

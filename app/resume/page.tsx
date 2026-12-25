@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Download } from "lucide-react";
+import { LinkPending } from "@/components/motion/LinkPending";
 import { PageWipe } from "@/components/motion/PageWipe";
 import { ConsentBanner } from "@/components/portfolio/ConsentBanner";
 import { Footer } from "@/components/portfolio/Footer";
@@ -34,6 +35,7 @@ export default async function ResumePage() {
               <Link href="/" className={BACK_LINK}>
                 <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
                 Portfolio
+                <LinkPending />
               </Link>
             }
           >

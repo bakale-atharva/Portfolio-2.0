@@ -6,7 +6,9 @@ a commit.
 
 ## 1. Decide first
 
-**The host.** Vercel's [terms](https://vercel.com/legal/terms) limit its free Hobby plan to
+**The host.** Chosen on 25 December 2026: Vercel's free Hobby plan. The terms below still apply to it.
+
+Vercel's [terms](https://vercel.com/legal/terms) limit its free Hobby plan to
 personal or non-commercial use, and this site offers paid services. Read the
 [fair use guidelines](https://vercel.com/docs/limits/fair-use-guidelines) before choosing.
 
@@ -20,6 +22,15 @@ personal or non-commercial use, and this site offers paid services. Read the
 Vercel Pro, check that the plan's included usage covers it: up to 1,000 messages a month at about
 25 workflow events each, plus function time. Set a spend limit in Vercel. If you can't be sure,
 launch with the Twin switched off (Dashboard → AI Twin). The site works without it.
+
+**Visit counts.** The site has Vercel Web Analytics built in. It only runs on Vercel, and only for
+visitors who press Accept, so it counts fewer people than really visit. Nothing is counted until you
+turn on Analytics in the Vercel project. [Limits and prices](https://vercel.com/docs/analytics/limits-and-pricing):
+
+- Hobby includes 50,000 events a month and never charges for more; it pauses instead.
+- Pro includes none, so every event is billed. Leave it off there, or set a spend limit first.
+
+On another host, choose a different tool and update `SiteAnalytics.tsx` and `/privacy`.
 
 **Payment methods.** Check that none of these accounts has one, right before launch:
 
@@ -122,14 +133,15 @@ At a limit the Twin says it's resting and shows the contact form. The numbers ar
 
 ## 9. Check the live site
 
-- [ ] The homepage, every project, `/resume` and `/privacy` open on a real phone and a computer
+- [ ] The homepage, every project, `/resume`, `/privacy` and `/terms` open on a real phone and a computer
 - [ ] An unknown project address shows "not found"
 - [ ] `/sitemap.xml` and `/robots.txt` show the new domain
 - [ ] A link shared in a chat app shows a picture and the right title
 - [ ] In a private window, no cookies or saved data appear before pressing Accept
 - [ ] Take a drive, visit a stop, press the phone's Back button
-- [ ] Send yourself an enquiry. It reaches the inbox and each alert channel, and the dashboard link in it works
+- [ ] Send yourself an enquiry. The thank-you page opens, and it reaches the inbox and each alert channel, and the dashboard link in it works
 - [ ] Ask the Twin about a project, then something unrelated. It answers the first and declines the second
+- [ ] If you turned Analytics on: press Accept, open two pages, and see them counted in Vercel
 - [ ] Switch the Twin off and on in the dashboard
 - [ ] Sign in to `/dashboard` with your address, and confirm another address is refused
 - [ ] Look again for payment methods (step 1)

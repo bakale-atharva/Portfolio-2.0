@@ -2,9 +2,13 @@ import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 import type { Profile } from "@/lib/content";
 import type { HomeSection } from "@/lib/sections";
+import { LinkPending } from "@/components/motion/LinkPending";
 import { Mark } from "@/components/datamatics/Marks";
 import { PrivacyChoicesButton } from "@/components/portfolio/ConsentBanner";
 import { Container } from "@/components/portfolio/Container";
+
+const LINK =
+  "tap inline-flex min-h-11 items-center text-[12px] text-muted-foreground underline hover:text-foreground transition-colors sm:min-h-8";
 
 interface FooterProps {
   profile: Profile;
@@ -16,7 +20,7 @@ export function Footer({ profile, sections }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-background py-8">
+    <footer data-cta className="bg-background py-8">
       <Container>
         {sections && (
           <nav
@@ -53,12 +57,21 @@ export function Footer({ profile, sections }: FooterProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link
-              href="/resume"
-              className="inline-flex min-h-11 items-center text-[12px] text-muted-foreground underline hover:text-foreground transition-colors sm:min-h-8"
-            >
-              Résumé
-            </Link>
+            <a href={`mailto:${profile.email}`} className={`${LINK} wrap-anywhere`}>
+              {profile.email}
+            </a>
+            {(
+              [
+                ["Résumé", "/resume"],
+                ["Privacy", "/privacy"],
+                ["Terms", "/terms"],
+              ] as const
+            ).map(([name, href]) => (
+              <Link key={href} href={href} className={LINK}>
+                {name}
+                <LinkPending />
+              </Link>
+            ))}
             <PrivacyChoicesButton />
             <span className="inline-flex items-center gap-2 data text-[11px] text-muted-foreground uppercase">
               <span

@@ -25,9 +25,9 @@ export function PrivacyChoicesButton() {
 }
 
 const STATUS: Record<Consent, string> = {
-  unset: "Nothing is saved unless you accept.",
+  unset: "Nothing is saved or counted unless you accept.",
   accepted: "You accepted. Reject to delete what was saved.",
-  rejected: "You rejected. Nothing is saved.",
+  rejected: "You rejected. Nothing is saved or counted.",
 };
 
 /**
@@ -75,10 +75,11 @@ export function ConsentBanner() {
       className="consent-banner fixed z-[60] border border-foreground bg-background p-4 text-foreground"
     >
       <p className="text-[13px] leading-5">
-        Remember your theme and AI Twin chat on this device?{" "}
+        Remember your theme and AI Twin chat on this device, and count your
+        visit?{" "}
         <span className="text-muted-foreground">{STATUS[consent]}</span>{" "}
         <Link href="/privacy" className="underline">
-          What is stored
+          Privacy details
         </Link>
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2">

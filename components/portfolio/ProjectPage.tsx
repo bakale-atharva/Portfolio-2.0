@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import type { Project } from "@/lib/content";
 import { EnquiryLink } from "@/components/portfolio/EnquiryLink";
 import { Container } from "@/components/portfolio/Container";
+import { LinkPending } from "@/components/motion/LinkPending";
 import { SharedShot } from "@/components/motion/PageWipe";
 import { Screenshot } from "@/components/portfolio/Screenshot";
 import { imageUrl, outsideUrl, projectPath } from "@/lib/project";
@@ -112,6 +113,7 @@ export function ProjectEnquiry({ project }: { project: string }) {
           Need something like this?
         </h2>
         <EnquiryLink
+          data-cta
           href="/#contact"
           enquiry={{ project }}
           className={`${BUTTON} bg-primary text-primary-foreground hover:bg-primary/85`}
@@ -148,6 +150,7 @@ export function ProjectPager({
                 <span className="mt-1 block truncate text-[24px] sm:text-[32px] font-semibold leading-[1.2] tracking-[-0.03em] group-hover:underline">
                   {next.title}
                 </span>
+                <LinkPending />
               </span>
               <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
             </Link>
@@ -165,6 +168,7 @@ export function ProjectPager({
                 <span className="mt-1 block truncate text-[24px] sm:text-[32px] font-semibold leading-[1.2] tracking-[-0.03em] group-hover:underline">
                   {previous.title}
                 </span>
+                <LinkPending />
               </span>
             </Link>
           )}

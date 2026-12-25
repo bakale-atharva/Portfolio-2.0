@@ -13,6 +13,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    ...["/privacy", "/terms"].map((path) => ({
+      url: new URL(path, seo.canonicalUrl).href,
+      changeFrequency: "yearly" as const,
+      priority: 0.2,
+    })),
     ...(content?.projects ?? []).map(({ slug }) => ({
       url: new URL(projectPath(slug), seo.canonicalUrl).href,
       changeFrequency: "monthly" as const,

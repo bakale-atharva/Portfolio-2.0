@@ -13,6 +13,7 @@ import {
   ProjectOverview,
   ProjectPager,
 } from "@/components/portfolio/ProjectPage";
+import { StickyCta } from "@/components/portfolio/StickyCta";
 import { getCaseStudy, getPortfolioContent } from "@/lib/portfolio";
 import { findProject, neighbours, projectPath, shorten } from "@/lib/project";
 
@@ -74,6 +75,7 @@ export default async function WorkPage({ params }: Props) {
           <ProjectPager {...neighbours(content.projects, project.slug)} />
         </main>
         <Footer profile={content.profile} />
+        <StickyCta href="/#contact" enquiry={{ project: project.title }} />
         <ConsentBanner />
       </div>
     </PageWipe>

@@ -21,6 +21,7 @@
     "@openrouter/ai-sdk-provider": "^3.1.0",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
+    "@vercel/analytics": "2.0.1",
     "ai": "^7.1.14",
     "convex": "1.45.0",
     "eve": "1.27.0",

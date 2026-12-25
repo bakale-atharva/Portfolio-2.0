@@ -440,7 +440,7 @@ function CaseStudyEditor({
                   // eslint-disable-next-line @next/next/no-img-element -- a small preview of a file of unknown size
                   <img
                     src={src}
-                    alt=""
+                    alt={shot.alt || "Screenshot with no description yet"}
                     className="h-24 w-[154px] shrink-0 border border-rule object-cover object-top"
                   />
                 )}

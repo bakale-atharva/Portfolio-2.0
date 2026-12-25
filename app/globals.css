@@ -524,6 +524,32 @@
   }
 }
 
+/* Phones only. The Twin's button sits to its right. */
+.sticky-cta {
+  left: calc(12px + env(safe-area-inset-left));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
+/* The next page is loading. Waits a moment, so quick pages don't flash it. */
+.link-pending {
+  position: fixed;
+  z-index: 70;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--foreground);
+  transform-origin: left;
+  animation: link-pending 6s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms both;
+}
+
+@keyframes link-pending {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.95);
+  }
+}
+
 /* Barcode City. The mask keeps the headline readable over the backdrop. */
 .world-backdrop {
   mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.2) 60%, #000 84%);
@@ -664,7 +690,8 @@ html:has(.twin-sheet[open]) {
   color: var(--primary-foreground);
 }
 
-html[data-world] .twin-trigger {
+html[data-world] .twin-trigger,
+html[data-world] .sticky-cta {
   display: none;
 }
 

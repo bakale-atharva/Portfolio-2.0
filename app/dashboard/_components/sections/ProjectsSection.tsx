@@ -455,7 +455,7 @@ function ProjectRow({
           {/* eslint-disable-next-line @next/next/no-img-element -- storage/public-path preview, dimensions unknown */}
           <img
             src={draft.image}
-            alt=""
+            alt={`Current picture for ${draft.title || "this project"}`}
             className="h-12 w-16 object-cover grayscale border border-rule bg-tile"
           />
           <UploadButton accept="image/*" onFile={handleImageChange}>
