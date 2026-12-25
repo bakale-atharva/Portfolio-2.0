@@ -1,12 +1,13 @@
-import { createCollider, type Collider } from "./collision";
-import { BOOST_SPEED, createCraft, damp, stepCraft } from "./craft";
+import { createAutopilot, steerAutopilot, type Autopilot } from "./autopilot";
+import { BOOST_SPEED, createCraft, stepCraft, type CraftInput } from "./craft";
 import { combineInput, createInput } from "./input";
-import type { CityLayout, Stop } from "./layout";
-import { createPose, planRoute, sampleRoute, type Route } from "./route";
+import { BILLBOARD_WIDTH, type CityLayout, type Stop } from "./layout";
+import { damp } from "./math";
 import { useWorld } from "./store";
 
 const FOLD_SPEED = 46;
-const STOP_RADIUS = 13;
+/** Driving this far from a stop counts as leaving it. */
+const LEAVE_DISTANCE = 45;
 
 /**
  * Everything that changes every frame. There is one canvas, so there is one of
@@ -16,84 +17,80 @@ export const sim = {
   time: 0,
   craft: createCraft(),
   input: createInput(),
-  /** Height above hover level, used by the autopilot. */
-  lift: 0,
   /** 0 is flat, 1 is the street bent right over the craft. */
   fold: 0,
   foldHeading: 0,
   /** 0 is parked, 1 is full boost. */
   rush: 0,
   fps: 0,
+  /** Goes up when the craft jumps, so nothing is drawn across the gap. */
+  jumps: 0,
   layout: null as CityLayout | null,
-  collider: null as Collider | null,
-  route: null as Route | null,
-  routeProgress: 0,
+  pilot: null as Autopilot | null,
   target: null as Stop | null,
 };
 
-const pose = createPose();
+const pilotInput: CraftInput = { throttle: 0, steer: 0, boost: false };
 
-export function loadCity(layout: CityLayout, towerCount: number) {
-  if (sim.layout !== layout) {
-    const [start] = layout.stops;
-    Object.assign(sim.craft, createCraft(), {
-      x: start.x,
-      z: start.z,
-      heading: start.heading,
-    });
-    sim.layout = layout;
-    sim.foldHeading = start.heading;
-    sim.route = null;
-  }
-  sim.collider = createCollider(
-    layout.towers,
-    Math.min(towerCount, layout.towerCount),
-    layout.bounds,
-  );
+export function loadCity(layout: CityLayout) {
+  if (sim.layout === layout) return;
+  sim.layout = layout;
+  returnToStart();
+}
+
+function returnToStart() {
+  endTour();
+  Object.assign(sim.craft, createCraft());
+  sim.foldHeading = 0;
+  sim.jumps++;
 }
 
 export function startTour(stop: Stop) {
   if (!sim.layout) return;
-  sim.route = planRoute(sim.craft, stop, sim.layout.arms);
-  sim.routeProgress = 0;
+  sim.pilot = createAutopilot(sim.craft, stop);
   sim.target = stop;
   useWorld.setState({ tourStop: stop.id, atStop: false });
 }
 
 function endTour() {
-  sim.route = null;
+  sim.pilot = null;
   sim.target = null;
-  useWorld.setState({ tourStop: null });
+  if (useWorld.getState().tourStop) useWorld.setState({ tourStop: null });
 }
 
-/** Shortest signed turn between two headings. */
-export function turnBetween(from: number, to: number) {
-  return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+function arrive(stop: Stop) {
+  useWorld.setState({ lastStop: stop.id, atStop: true });
 }
 
 export function tick(delta: number, driving: boolean, reducedMotion: boolean) {
-  const { craft, layout, collider } = sim;
-  if (!layout || !collider) return;
+  const { craft, layout } = sim;
   const dt = Math.min(delta, 0.1);
-  if (dt <= 0) return;
+  if (!layout || dt <= 0) return;
   sim.time += dt;
 
   const input = combineInput(sim.input, sim.time);
   let boosting = false;
 
   if (driving) {
-    if (sim.route && (input.throttle !== 0 || input.steer !== 0 || input.boost)) {
+    if (sim.pilot && (input.throttle !== 0 || input.steer !== 0 || input.boost)) {
       // Any control takes over from the autopilot.
       endTour();
     }
-    if (sim.route) {
-      followRoute(dt);
+    const fromZ = craft.z;
+    if (sim.pilot) {
+      const arrived = steerAutopilot(sim.pilot, craft, pilotInput);
+      stepCraft(craft, pilotInput, dt, layout.street);
+      if (arrived && sim.target) {
+        arrive(sim.target);
+        endTour();
+      }
     } else {
-      stepCraft(craft, input, dt, collider);
-      sim.lift = damp(sim.lift, 0, 2.5, dt);
+      stepCraft(craft, input, dt, layout.street);
       boosting = input.boost;
+      passBillboards(layout, fromZ);
+      noticeLeaving(layout);
     }
-    noticeStop(layout);
+    fallIn(layout);
   }
 
   const pace = Math.abs(craft.speed);
@@ -108,53 +105,30 @@ export function tick(delta: number, driving: boolean, reducedMotion: boolean) {
   }
 }
 
-function followRoute(dt: number) {
-  const { craft, route, target } = sim;
-  if (!route) return;
-  sim.routeProgress = Math.min(sim.routeProgress + dt / route.duration, 1);
-  sampleRoute(route, sim.routeProgress, pose);
-
-  const moved = Math.hypot(pose.x - craft.x, pose.z - craft.z);
-  const turn = turnBetween(craft.heading, pose.heading);
-  craft.heading += turn * (1 - Math.exp(-7 * dt));
-  craft.steer = damp(craft.steer, Math.max(-1, Math.min(turn * 2, 1)), 6, dt);
-  craft.x = pose.x;
-  craft.z = pose.z;
-  craft.speed = moved / dt;
-  craft.impact = 0;
-  sim.lift = pose.lift;
-
-  if (sim.routeProgress >= 1) {
-    craft.vx = 0;
-    craft.vz = 0;
-    craft.speed = 0;
-    if (target) useWorld.setState({ lastStop: target.id, atStop: true });
-    endTour();
-  } else {
-    craft.vx = Math.sin(craft.heading) * craft.speed;
-    craft.vz = -Math.cos(craft.heading) * craft.speed;
+/** Counts as visiting a project when the craft goes through its billboard. */
+function passBillboards({ billboards, stops }: CityLayout, fromZ: number) {
+  const { x, z } = sim.craft;
+  for (let i = 0; i < billboards.length; i++) {
+    const board = billboards[i];
+    const crossed = fromZ > board.z !== z > board.z;
+    // Stops are in the same order as the billboards.
+    if (crossed && Math.abs(x - board.x) < BILLBOARD_WIDTH / 2) arrive(stops[i]);
   }
 }
 
-/** Tells the HUD when the craft reaches or leaves a stop. */
-function noticeStop(layout: CityLayout) {
-  if (sim.route) return;
-  let nearest: Stop | null = null;
-  let best = STOP_RADIUS;
-  for (let i = 0; i < layout.stops.length; i++) {
-    const stop = layout.stops[i];
-    const distance = Math.hypot(stop.x - sim.craft.x, stop.z - sim.craft.z);
-    if (distance < best) {
-      best = distance;
-      nearest = stop;
-    }
+function noticeLeaving({ stops }: CityLayout) {
+  const { atStop, lastStop } = useWorld.getState();
+  if (!atStop) return;
+  for (let i = 0; i < stops.length; i++) {
+    if (stops[i].id !== lastStop) continue;
+    if (Math.abs(stops[i].z - sim.craft.z) < LEAVE_DISTANCE) return;
   }
-  const state = useWorld.getState();
-  if (nearest) {
-    if (!state.atStop || state.lastStop !== nearest.id) {
-      useWorld.setState({ lastStop: nearest.id, atStop: true });
-    }
-  } else if (state.atStop) {
-    useWorld.setState({ atStop: false });
-  }
+  useWorld.setState({ atStop: false });
+}
+
+/** Into the black hole, and out again at the start. */
+function fallIn({ blackHole, stops }: CityLayout) {
+  if (sim.craft.z > blackHole.z + blackHole.radius * 0.5) return;
+  returnToStart();
+  useWorld.setState({ lastStop: stops[stops.length - 1].id, atStop: false });
 }

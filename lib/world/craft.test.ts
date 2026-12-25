@@ -1,18 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { createCollider } from "./collision";
 import { BOOST_SPEED, createCraft, CRUISE_SPEED, stepCraft } from "./craft";
 
-const bounds = { minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 };
-const open = createCollider(new Float32Array(), 0, bounds);
+const open = { halfWidth: Infinity, south: Infinity };
+const street = { halfWidth: 13, south: 20 };
 
 function drive(
   input: { throttle: number; steer: number; boost: boolean },
   seconds: number,
   dt = 1 / 60,
-  collider = open,
+  kerbs = open,
   craft = createCraft(),
 ) {
-  for (let t = 0; t < seconds - 1e-9; t += dt) stepCraft(craft, input, dt, collider);
+  for (let t = 0; t < seconds - 1e-9; t += dt) stepCraft(craft, input, dt, kerbs);
   return craft;
 }
 
@@ -58,22 +57,19 @@ describe("stepCraft", () => {
     expect(slow.heading).toBeCloseTo(fast.heading, 2);
   });
 
-  it("never tunnels through a tower, even on a dropped frame at full boost", () => {
-    // Thin wall across the road, 60 m ahead.
-    const wall = createCollider(new Float32Array([0, -60, 40, 2.5, 20, 0]), 1, bounds);
-    const craft = createCraft();
-    craft.vz = -BOOST_SPEED;
+  it("never jumps a kerb, even on a dropped frame at full boost", () => {
+    const craft = Object.assign(createCraft(), { heading: Math.PI / 2, vx: BOOST_SPEED });
     for (let i = 0; i < 30; i++) {
-      stepCraft(craft, { throttle: 1, steer: 0, boost: true }, 0.1, wall);
-      const inside = Math.abs(craft.x) < 20 && Math.abs(craft.z + 60) < 1.25;
-      expect(inside).toBe(false);
-      if (Math.abs(craft.x) < 20) expect(craft.z).toBeGreaterThan(-58.75);
+      stepCraft(craft, { throttle: 1, steer: 0, boost: true }, 0.1, street);
+      expect(Math.abs(craft.x)).toBeLessThan(street.halfWidth);
     }
   });
 
-  it("turns itself along a wall instead of getting stuck head-on", () => {
-    const wall = createCollider(new Float32Array([0, -40, 80, 6, 20, 0]), 1, bounds);
-    const craft = drive({ throttle: 1, steer: 0, boost: false }, 5, 1 / 60, wall);
-    expect(Math.abs(craft.x)).toBeGreaterThan(15);
+  it("turns itself along a kerb instead of getting stuck against it", () => {
+    for (const heading of [Math.PI / 2, -Math.PI / 2, 1.2, 2]) {
+      const craft = Object.assign(createCraft(), { heading });
+      drive({ throttle: 1, steer: 0, boost: false }, 4, 1 / 60, street, craft);
+      expect(Math.abs(craft.speed)).toBeGreaterThan(CRUISE_SPEED * 0.6);
+    }
   });
 });

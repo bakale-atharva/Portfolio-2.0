@@ -1,4 +1,6 @@
-import { type Body, type Collider, resolveCollision } from "./collision";
+import { type Body, resolveCollision } from "./collision";
+import type { Street } from "./layout";
+import { damp, turnBetween } from "./math";
 
 export interface CraftInput {
   /** -1 brakes and reverses, 1 is full ahead. */
@@ -41,28 +43,23 @@ export function createCraft(): Craft {
   };
 }
 
-/** Frame-rate independent smoothing. */
-export function damp(from: number, to: number, rate: number, dt: number) {
-  return to + (from - to) * Math.exp(-rate * dt);
-}
-
 /**
  * Advances the craft in place. Long frames are split so it moves less than its
- * own radius per step and cannot pass through a tower.
+ * own radius per step and cannot jump over a kerb.
  */
 export function stepCraft(
   craft: Craft,
   input: CraftInput,
   dt: number,
-  collider: Collider,
+  street: Street,
 ) {
   const frame = Math.min(dt, MAX_FRAME);
   if (frame <= 0) return;
   const steps = Math.ceil(frame / MAX_STEP);
-  for (let i = 0; i < steps; i++) advance(craft, input, frame / steps, collider);
+  for (let i = 0; i < steps; i++) advance(craft, input, frame / steps, street);
 }
 
-function advance(craft: Craft, input: CraftInput, h: number, collider: Collider) {
+function advance(craft: Craft, input: CraftInput, h: number, street: Street) {
   const throttle = input.boost ? 1 : input.throttle;
 
   craft.steer = damp(craft.steer, input.steer, 9, h);
@@ -100,14 +97,16 @@ function advance(craft: Craft, input: CraftInput, h: number, collider: Collider)
 
   craft.normalX = 0;
   craft.normalZ = 0;
-  const impact = resolveCollision(collider, craft, CRAFT_RADIUS);
+  const impact = resolveCollision(street, craft, CRAFT_RADIUS);
   craft.impact = Math.max(damp(craft.impact, 0, 5, h), impact);
 
-  // Nose into a wall: turn along it, so nobody gets stuck.
+  // Nose into a kerb: turn along the street, so nobody gets stuck. North is
+  // the way on, unless the craft is clearly heading back.
   const facing = forwardX * craft.normalX + forwardZ * craft.normalZ;
   if (facing < -0.15 && throttle > 0) {
-    const side = forwardX * craft.normalZ - forwardZ * craft.normalX;
-    craft.heading += (side > 0 ? 1 : -1) * -facing * 3.2 * h;
+    const back = forwardZ > 0.5 && craft.normalZ === 0;
+    const turn = turnBetween(craft.heading, back ? Math.PI : 0);
+    craft.heading += (turn > 0 ? 1 : -1) * Math.min(-facing, 1) * 3.2 * h;
   }
 
   craft.speed =

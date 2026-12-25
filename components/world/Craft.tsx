@@ -35,9 +35,9 @@ export function Craft({ reducedMotion }: { reducedMotion: boolean }) {
 
   useFrame(() => {
     if (!group.current) return;
-    const { craft, time, rush, lift } = sim;
+    const { craft, time, rush } = sim;
     const bob = reducedMotion ? 0 : Math.sin(time * 2.1) * 0.09 * (1 - rush);
-    group.current.position.set(craft.x, HOVER + lift + bob, craft.z);
+    group.current.position.set(craft.x, HOVER + bob, craft.z);
     group.current.rotation.set(
       -rush * 0.05,
       -craft.heading,
@@ -85,6 +85,7 @@ function Trail() {
   }, []);
   /** x, y, z, heading per sample, newest first. */
   const history = useRef<Float32Array | null>(null);
+  const jumps = useRef(0);
 
   useEffect(() => () => geometry.dispose(), [geometry]);
 
@@ -92,14 +93,14 @@ function Trail() {
     const attribute = mesh.current?.geometry.getAttribute("position");
     if (!attribute) return;
     const positions = attribute.array;
-    const { craft, lift, rush } = sim;
-    const y = HOVER + lift;
+    const { craft, rush } = sim;
     let samples = history.current;
-    if (!samples) {
-      samples = history.current = new Float32Array(TRAIL_SAMPLES * 4);
+    if (!samples || jumps.current !== sim.jumps) {
+      jumps.current = sim.jumps;
+      samples = history.current ??= new Float32Array(TRAIL_SAMPLES * 4);
       for (let i = 0; i < TRAIL_SAMPLES; i++) {
         samples[i * 4] = craft.x;
-        samples[i * 4 + 1] = y;
+        samples[i * 4 + 1] = HOVER;
         samples[i * 4 + 2] = craft.z;
         samples[i * 4 + 3] = craft.heading;
       }
@@ -109,7 +110,7 @@ function Trail() {
     const gap = Math.hypot(samples[4] - craft.x, samples[6] - craft.z);
     if (gap > TRAIL_SPACING) samples.copyWithin(4, 0, (TRAIL_SAMPLES - 1) * 4);
     samples[0] = craft.x;
-    samples[1] = y;
+    samples[1] = HOVER;
     samples[2] = craft.z;
     samples[3] = craft.heading;
 

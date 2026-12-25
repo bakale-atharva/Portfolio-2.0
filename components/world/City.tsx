@@ -81,8 +81,8 @@ function Ground({ layout }: { layout: CityLayout }) {
   );
 
   useEffect(() => {
-    const { north, south, east, west } = layout.arms;
-    groundUniforms.uArms.value = [north, south, east, west];
+    const { blackHole } = layout;
+    groundUniforms.uEnd.value = blackHole.z + blackHole.radius;
     groundUniforms.uRoad.value = ROAD_HALF_WIDTH;
   }, [layout]);
   useEffect(() => () => geometry.dispose(), [geometry]);
@@ -105,13 +105,9 @@ function Ground({ layout }: { layout: CityLayout }) {
   );
 }
 
-/** Outlines that mark each stop until the districts are built. */
+/** Billboard frames, and a ring of bars round the black hole. */
 function buildLandmarks(layout: CityLayout): Box[] {
   const boxes: Box[] = [];
-
-  for (const stop of layout.stops) {
-    boxes.push({ x: stop.x, y: 14, z: stop.z, w: 0.16, h: 120, d: 0.16 });
-  }
 
   const half = BILLBOARD_WIDTH / 2;
   for (const { x, z } of layout.billboards) {
@@ -119,15 +115,6 @@ function buildLandmarks(layout: CityLayout): Box[] {
       { x: x - half, y: 0, z, w: 0.25, h: 9, d: 0.25 },
       { x: x + half, y: 0, z, w: 0.25, h: 9, d: 0.25 },
       { x, y: 9, z, w: BILLBOARD_WIDTH + 0.25, h: 0.25, d: 0.25 },
-    );
-  }
-
-  const post = ROAD_HALF_WIDTH - 0.6;
-  for (const { x, z } of layout.gates) {
-    boxes.push(
-      { x, y: 0, z: z - post, w: 0.5, h: 17, d: 0.5 },
-      { x, y: 0, z: z + post, w: 0.5, h: 17, d: 0.5 },
-      { x, y: 17, z, w: 0.5, h: 0.5, d: post * 2 + 0.5 },
     );
   }
 

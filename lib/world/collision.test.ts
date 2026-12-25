@@ -1,51 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { createCollider, resolveCollision } from "./collision";
+import { resolveCollision } from "./collision";
 import { createCraft } from "./craft";
 
-const bounds = { minX: -100, maxX: 100, minZ: -100, maxZ: 100 };
-// One 10 x 10 tower at (20, 0).
-const towers = new Float32Array([20, 0, 10, 10, 30, 0.5]);
+const street = { halfWidth: 13, south: 20 };
 
 function craftAt(x: number, z: number, vx = 0, vz = 0) {
   return Object.assign(createCraft(), { x, z, vx, vz });
 }
 
 describe("resolveCollision", () => {
-  const collider = createCollider(towers, 1, bounds);
-
-  it("leaves a craft alone in open space", () => {
-    const craft = craftAt(0, 0, 10, 0);
-    expect(resolveCollision(collider, craft, 1.6)).toBe(0);
-    expect(craft.x).toBe(0);
-    expect(craft.vx).toBe(10);
+  it("leaves a craft on the street alone", () => {
+    const craft = craftAt(5, -300, 10, -30);
+    expect(resolveCollision(street, craft, 1.5)).toBe(0);
+    expect(craft).toMatchObject({ x: 5, z: -300, vx: 10, vz: -30 });
   });
 
-  it("pushes out of a wall and slides along it", () => {
-    const craft = craftAt(14, 2, 30, 12);
-    const impact = resolveCollision(collider, craft, 1.6);
-    expect(impact).toBeCloseTo(30);
-    expect(craft.x).toBeCloseTo(15 - 1.6);
+  it.each([-1, 1])("slides along the kerb on side %i", (side) => {
+    const craft = craftAt(side * 14, -50, side * 30, -12);
+    expect(resolveCollision(street, craft, 1.5)).toBeCloseTo(30);
+    expect(craft.x).toBeCloseTo(side * 11.5);
     expect(craft.vx).toBeCloseTo(0);
-    expect(craft.vz).toBeCloseTo(12);
+    expect(craft.vz).toBeCloseTo(-12);
   });
 
-  it("escapes from inside a tower", () => {
-    const craft = craftAt(16, 0);
-    resolveCollision(collider, craft, 1.6);
-    expect(craft.x).toBeLessThanOrEqual(15 - 1.6 + 1e-6);
+  it("holds the craft in the south corner", () => {
+    const craft = craftAt(20, 40, 25, 25);
+    resolveCollision(street, craft, 1.5);
+    expect(craft).toMatchObject({ x: 11.5, z: 18.5, vx: 0, vz: 0 });
   });
 
-  it("keeps the craft inside the city", () => {
-    const craft = craftAt(120, -130, 40, -40);
-    resolveCollision(collider, craft, 1.6);
-    expect(craft.x).toBeCloseTo(98.4);
-    expect(craft.z).toBeCloseTo(-98.4);
-    expect(craft.vx).toBeCloseTo(0);
-    expect(craft.vz).toBeCloseTo(0);
-  });
-
-  it("ignores towers that are not drawn", () => {
-    const empty = createCollider(towers, 0, bounds);
-    expect(resolveCollision(empty, craftAt(18, 0, 5, 0), 1.6)).toBe(0);
+  it("never blocks the way north", () => {
+    const craft = craftAt(0, -5000, 0, -78);
+    expect(resolveCollision(street, craft, 1.5)).toBe(0);
   });
 });

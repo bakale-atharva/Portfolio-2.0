@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import { PerspectiveCamera, Vector3 } from "three";
-import { damp } from "@/lib/world/craft";
+import { damp } from "@/lib/world/math";
 import { sim } from "@/lib/world/sim";
 import { useWorld } from "@/lib/world/store";
 
@@ -23,11 +23,12 @@ function smooth(t: number) {
 export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
   const dive = useRef(0);
   const follow = useRef<number | null>(null);
+  const jumps = useRef(0);
 
   useFrame(({ camera, size }, delta) => {
     if (!(camera instanceof PerspectiveCamera)) return;
     const dt = Math.min(delta, 0.1);
-    const { craft, time, rush, lift, fold } = sim;
+    const { craft, time, rush, fold } = sim;
     const inWorld = useWorld.getState().mode === "world";
 
     if (!inWorld) dive.current = 0;
@@ -42,18 +43,21 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
     heroPosition.set(Math.sin(drift) * 34, 40 + Math.sin(drift * 0.7) * 5, 104);
     heroTarget.set(Math.sin(drift) * -12, 26 + portrait * 6, -60);
 
-    follow.current ??= craft.heading;
+    if (follow.current === null || jumps.current !== sim.jumps) {
+      follow.current = craft.heading;
+      jumps.current = sim.jumps;
+    }
     // Heading lags a little, which shows the craft turning.
     follow.current = damp(follow.current, craft.heading, reducedMotion ? 14 : 5.5, dt);
     const sin = Math.sin(follow.current);
     const cos = Math.cos(follow.current);
     const distance = 12 + portrait * 5 + rush * 2.5;
-    const height = 4.6 + portrait * 3.6 + lift - rush * 0.8;
+    const height = 4.6 + portrait * 3.6 - rush * 0.8;
     chasePosition.set(craft.x - sin * distance, height, craft.z + cos * distance);
     const lead = 16;
     chaseTarget.set(
       craft.x + sin * lead,
-      2.4 + lift + fold * 9,
+      2.4 + fold * 9,
       craft.z - cos * lead,
     );
 

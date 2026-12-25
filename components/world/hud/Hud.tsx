@@ -10,7 +10,7 @@ import {
   resetInput,
 } from "@/lib/world/input";
 import type { CityLayout } from "@/lib/world/layout";
-import { nextStop } from "@/lib/world/route";
+import { nextStop } from "@/lib/world/autopilot";
 import { sim, startTour } from "@/lib/world/sim";
 import { exitWorld, useWorld } from "@/lib/world/store";
 

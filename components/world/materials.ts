@@ -161,8 +161,8 @@ const GROUND_VERTEX = /* glsl */ `
 
 const GROUND_FRAGMENT = /* glsl */ `
   varying vec2 vGround;
-  // North, south, east, west road lengths.
-  uniform vec4 uArms;
+  // Where the street stops at the black hole.
+  uniform float uEnd;
   uniform float uRoad;
   ${SHADE}
 
@@ -193,18 +193,12 @@ const GROUND_FRAGMENT = /* glsl */ `
 
   void main() {
     vec2 p = vGround;
-    bool northSouth = abs(p.x) < uRoad + 0.3 && p.y > -uArms.x && p.y < uArms.y;
-    bool eastWest = abs(p.y) < uRoad + 0.3 && p.x > -uArms.w && p.x < uArms.z;
     // Derivatives are undefined inside branches, so work everything out first.
-    float avenue = road(p.x, p.y);
-    float street = road(p.y, p.x);
+    float street = road(p.x, p.y);
     float blocks = max(grid(p.x, 9.0), grid(p.y, 9.0)) * 0.17;
     blocks = max(blocks, max(grid(p.x, 54.0), grid(p.y, 54.0)) * 0.32);
 
-    float light = blocks;
-    if (northSouth && eastWest) light = 0.0;
-    else if (northSouth) light = avenue;
-    else if (eastWest) light = street;
+    float light = abs(p.x) < uRoad + 0.3 && p.y > uEnd ? street : blocks;
     gl_FragColor = shade(light);
   }
 `;
@@ -246,7 +240,7 @@ export const solidMaterial = new ShaderMaterial({
 
 export const groundUniforms = {
   ...uniforms,
-  uArms: { value: [0, 0, 0, 0] as number[] },
+  uEnd: { value: -1000 },
   uRoad: { value: 13 },
 };
 

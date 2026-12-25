@@ -4,7 +4,7 @@ import { PerformanceMonitor } from "@react-three/drei/core/PerformanceMonitor";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getTheme } from "@/lib/theme";
-import { damp } from "@/lib/world/craft";
+import { damp } from "@/lib/world/math";
 import { buildCity, type CityContent } from "@/lib/world/layout";
 import { TIERS } from "@/lib/world/quality";
 import { loadCity, sim, tick } from "@/lib/world/sim";
@@ -31,7 +31,7 @@ export default function World({
   const [antialias] = useState(TIERS[tier].antialias);
   const { maxPixelRatio, towers } = TIERS[tier];
 
-  useEffect(() => loadCity(layout, towers), [layout, towers]);
+  useEffect(() => loadCity(layout), [layout]);
 
   return (
     <>
