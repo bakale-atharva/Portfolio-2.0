@@ -5,7 +5,7 @@ import {
 } from "@openrouter/ai-sdk-provider";
 
 /**
- * The Twin's models, shared by the Convex Twin and the eve Twin in `agent/`.
+ * The Twin's models. The chat ones are used in `agent/`, the search one in `aiProviders.ts`.
  * It must never cost money, so everything here is free and anything else is
  * refused before it is sent. Models come and go: to change them, check that the
  * new one is free and can call tools.

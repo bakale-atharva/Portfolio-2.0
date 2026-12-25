@@ -425,8 +425,10 @@ Already committed. The remaining domain work is in Phase 7.
   Facts, unknown answers, off-topic requests, prompt injection, each tool, and the same questions asked of the old Twin.
 - [x] **5.12** `feat: switch the site to the eve Twin`
   Only after evals pass and the user has tried it. Updates `/privacy` in the same commit. The setting can switch back.
-- [ ] **5.13** `refactor: remove the old Twin chat code`
+- [x] **5.13** `refactor: remove the old Twin chat code`
   Removes the old agent, its unused functions and `@convex-dev/agent`. Knowledge notes and search stay.
+
+**Approved:** on 25 December 2026 the user asked to start the new Twin and remove the old one. A backup of its chats was made first.
 
 **Stop before 5.12** for the user to try the Twin. **Stop before 5.13** for approval, because removing the old package can make old chat records unreachable. If Vercel's plan can't be kept free, 5.12 and 5.13 don't happen and the old Twin stays.
 

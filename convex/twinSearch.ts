@@ -98,7 +98,7 @@ export type TwinResult = Pick<
 >;
 
 /**
- * Search for both Twins. It matches by words and, while the free search model
+ * The Twin's search. It matches by words and, while the free search model
  * is up, by meaning too. It returns published content only.
  */
 export async function searchPublished(

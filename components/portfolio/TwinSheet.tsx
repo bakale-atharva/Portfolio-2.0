@@ -13,7 +13,7 @@ const isOpenEntry = (state: unknown) =>
   Boolean((state as Record<string, unknown> | null)?.[HISTORY_FLAG]);
 
 /**
- * The eve Twin: a button and a sheet. The chat code is only downloaded when a
+ * The Twin: a button and a sheet. The chat code is only downloaded when a
  * visitor opens it, and then stays, so closing the sheet keeps the chat.
  */
 export function TwinSheet({ name, site }: { name: string; site: TwinSite }) {

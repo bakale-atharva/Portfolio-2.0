@@ -14,7 +14,6 @@ import { About } from "@/components/portfolio/About";
 import { Contact } from "@/components/portfolio/Contact";
 import { ConsentBanner } from "@/components/portfolio/ConsentBanner";
 import { Footer } from "@/components/portfolio/Footer";
-import { TwinDrawer } from "@/components/portfolio/TwinDrawer";
 import { TwinSheet } from "@/components/portfolio/TwinSheet";
 import { CityStill } from "@/components/world/CityStill";
 import { WorldGate } from "@/components/world/WorldGate";
@@ -103,19 +102,15 @@ export async function PortfolioPage() {
         ))}
       </main>
       <Footer profile={profile} sections={sections} />
-      {process.env.TWIN_VERSION !== "old" ? (
-        <TwinSheet
-          name={profile.name}
-          site={{
-            projects,
-            services,
-            hasHowIWork: !!howIWork,
-            links: socialLinks.map(({ url }) => url),
-          }}
-        />
-      ) : (
-        <TwinDrawer ownerName={profile.name} />
-      )}
+      <TwinSheet
+        name={profile.name}
+        site={{
+          projects,
+          services,
+          hasHowIWork: !!howIWork,
+          links: socialLinks.map(({ url }) => url),
+        }}
+      />
       <ConsentBanner />
     </div>
   );

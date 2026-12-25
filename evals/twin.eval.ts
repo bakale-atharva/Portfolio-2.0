@@ -11,7 +11,7 @@ import { type Answer, check, QUESTIONS } from "./questions";
 export default Object.entries(QUESTIONS).map(([name, { ask }]) =>
   defineEval({
     description: name,
-    tags: ["eve", name.split("/")[0]],
+    tags: [name.split("/")[0]],
     async test(t) {
       let answer: Answer;
       try {

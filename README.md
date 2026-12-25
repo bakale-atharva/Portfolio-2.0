@@ -58,8 +58,6 @@ TWIN_SECRET=
 - `NVIDIA_API_KEY` and `OPENROUTER_API_KEY` let the AI Twin reply. Use accounts with no payment method.
 - `TWIN_SECRET` signs each visitor's Twin pass. Make one with `openssl rand -hex 32`. The model keys and this secret must also be set on the Convex deployment, with the same values, using `npx convex env set`. Without them the Twin rests and the contact form still works.
 
-The site shows the Twin in `agent/`. Set `TWIN_VERSION=old` when building to go back to the earlier one.
-
 ### 3. Configure Clerk auth for the dashboard
 
 `/dashboard` is gated by an email allowlist. Convex functions do not read `.env.local`, so the

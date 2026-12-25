@@ -32,7 +32,6 @@ import type * as portfolio from "../portfolio.js";
 import type * as rag from "../rag.js";
 import type * as seed from "../seed.js";
 import type * as twin from "../twin.js";
-import type * as twinAgent from "../twinAgent.js";
 import type * as twinLimits from "../twinLimits.js";
 import type * as twinSearch from "../twinSearch.js";
 import type * as twinSync from "../twinSync.js";
@@ -70,7 +69,6 @@ declare const fullApi: ApiFromModules<{
   rag: typeof rag;
   seed: typeof seed;
   twin: typeof twin;
-  twinAgent: typeof twinAgent;
   twinLimits: typeof twinLimits;
   twinSearch: typeof twinSearch;
   twinSync: typeof twinSync;
@@ -106,6 +104,5 @@ export declare const internal: FilterApi<
 
 export declare const components: {
   rag: import("@convex-dev/rag/_generated/component.js").ComponentApi<"rag">;
-  agent: import("@convex-dev/agent/_generated/component.js").ComponentApi<"agent">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
 };

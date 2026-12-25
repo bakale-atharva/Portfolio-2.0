@@ -4,7 +4,7 @@ import { httpAction } from "./_generated/server";
 import { searchPublished } from "./twinSearch";
 
 /**
- * Requests from the eve Twin's server, which proves itself with `TWIN_SECRET`.
+ * Requests from the Twin's server, which proves itself with `TWIN_SECRET`.
  * The functions behind these addresses are internal, so a browser can't call
  * them.
  */

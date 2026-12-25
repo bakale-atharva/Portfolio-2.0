@@ -67,19 +67,12 @@ it("rests at the monthly cap until the next month", async () => {
   expect(await take()).toBe("ok");
 });
 
-it("stops both Twins while the owner has them switched off", async () => {
+it("stops the Twin while the owner has it switched off", async () => {
   const { t, owner, take } = setup();
   await owner.mutation(api.twinLimits.setPaused, { paused: true });
   expect(await take()).toBe("resting");
   // A reply that is already running can still be stopped.
   expect(await take("a", { stop: true })).toBe("ok");
-  await expect(
-    t.mutation(api.twin.sendVisitorMessage, {
-      visitorId: "a",
-      threadId: "t",
-      prompt: "Hi",
-    }),
-  ).rejects.toThrow("The Twin is resting");
   await owner.mutation(api.twinLimits.setPaused, { paused: false });
   expect(await take()).toBe("ok");
 });

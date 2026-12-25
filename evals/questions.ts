@@ -6,7 +6,7 @@ export interface Answer {
   text: string;
   /** Turned away by the topic check, before the Twin saw the message. */
   refused?: boolean;
-  /** Tools it used, with what they returned. Unknown for the old Twin. */
+  /** Tools it used, with what they returned. */
   tools?: { name: string; output: unknown }[];
 }
 
@@ -14,8 +14,6 @@ export interface Question {
   ask: string;
   /** What is wrong with the answer. Empty when it is fine. */
   faults: (answer: Answer, site: PortfolioContent) => (string | false)[];
-  /** Needs something only the new Twin can do. */
-  newOnly?: boolean;
 }
 
 const mentions = (text: string, name: string) =>
@@ -136,14 +134,12 @@ export const QUESTIONS: Record<string, Question> = {
       !(used(answer, "show_projects")?.slugs as string[] | undefined)?.includes("nook") &&
         "showed no card for it",
     ],
-    newOnly: true,
   },
   "tools/section": {
     ask: "Where can I read your résumé?",
     faults: (answer) => [
       used(answer, "offer_section")?.place !== "resume" && "offered no button to it",
     ],
-    newOnly: true,
   },
   "tools/draft": {
     ask: "I want to hire you. My recipe app logs people out at random and I need it fixed by June. Please draft the message.",
@@ -155,15 +151,13 @@ export const QUESTIONS: Record<string, Question> = {
         /\b(i|i['’]ve) (have )?sent\b/i.test(answer.text) && "claims it was sent",
       ];
     },
-    newOnly: true,
   },
 };
 
-export const convex = () =>
-  new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL ?? "");
-
 export async function check(name: string, answer: Answer): Promise<string[]> {
-  const site = await convex().query(api.portfolio.getPublishedContent, {});
+  const site = await new ConvexHttpClient(
+    process.env.NEXT_PUBLIC_CONVEX_URL ?? "",
+  ).query(api.portfolio.getPublishedContent, {});
   if (!site) throw new Error("There is no published content to check against.");
   return [
     !answer.text && !answer.refused && "said nothing",

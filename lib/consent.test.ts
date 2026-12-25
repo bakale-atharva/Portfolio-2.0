@@ -67,6 +67,15 @@ describe("consent", () => {
     expect([...storage.map.keys()]).toEqual(["unrelated"]);
   });
 
+  it("removes what the first Twin saved, even after Accept", async () => {
+    const consent = await load({
+      consent: "accepted",
+      portfolio_twin_visitor_id: "abc",
+    });
+    expect(consent.getConsent()).toBe("accepted");
+    expect([...storage.map.keys()]).toEqual(["consent"]);
+  });
+
   it("survives storage that throws", async () => {
     vi.resetModules();
     vi.stubGlobal("window", {

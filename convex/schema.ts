@@ -117,14 +117,14 @@ export default defineSchema({
   /** The dashboard's off switch for the Twin. At most one row. */
   twinSwitch: defineTable({ paused: v.boolean() }),
 
-  /** Messages the eve Twin has accepted, one row a month. */
+  /** Messages the Twin has accepted, one row a month. */
   twinUsage: defineTable({
     /** Such as "2026-12", in UTC. */
     month: v.string(),
     messages: v.number(),
   }).index("by_month", ["month"]),
 
-  /** Public visitor chat threads for Atharva's AI Twin. */
+  /** Chats with the first Twin. Nothing uses them; kept until the owner says to delete them. */
   twinThreads: defineTable({
     visitorId: v.string(),
     threadId: v.string(),

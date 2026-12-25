@@ -1,21 +1,8 @@
-import { HOUR, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
+import { HOUR, RateLimiter } from "@convex-dev/rate-limiter";
 import { components } from "../_generated/api";
 
 export const rateLimiter = new RateLimiter(components.rateLimiter, {
-  /** Per-visitor burst & sustained message limit. */
-  twinVisitorMessage: {
-    kind: "token bucket",
-    rate: 10,
-    period: MINUTE,
-    capacity: 4,
-  },
-  /** Global safety cap to protect free-tier API quotas. */
-  twinGlobalHourly: {
-    kind: "fixed window",
-    rate: 300,
-    period: HOUR,
-  },
-  /** One visitor of the eve Twin: room for a real conversation. */
+  /** One visitor of the Twin: room for a real conversation. */
   twinVisitor: {
     kind: "token bucket",
     rate: 20,
@@ -29,7 +16,7 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     period: HOUR,
     capacity: 20,
   },
-  /** All visitors of the eve Twin, so one busy hour can't use up the month. */
+  /** All visitors of the Twin, so one busy hour can't use up the month. */
   twinEveryone: {
     kind: "fixed window",
     rate: 60,

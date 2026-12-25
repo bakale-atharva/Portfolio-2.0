@@ -38,7 +38,7 @@ export const verdictValidator = v.union(
 );
 
 /**
- * Counts one request to the eve Twin, or refuses it. Only the agent's server
+ * Counts one request to the Twin, or refuses it. Only the agent's server
  * asks, through `convex/http.ts`, before anything reaches the Twin. Stopping a
  * reply counts too, because it also uses Vercel events, but the off switch
  * doesn't prevent it.
