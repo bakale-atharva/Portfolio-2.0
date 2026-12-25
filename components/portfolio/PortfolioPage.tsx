@@ -16,6 +16,7 @@ import { Skills } from "@/components/portfolio/Skills";
 import { About } from "@/components/portfolio/About";
 import { Contact } from "@/components/portfolio/Contact";
 import { ConsentBanner } from "@/components/portfolio/ConsentBanner";
+import { StickyCta } from "@/components/portfolio/StickyCta";
 import { Footer } from "@/components/portfolio/Footer";
 import { TwinSheet } from "@/components/portfolio/TwinSheet";
 import { CityStill } from "@/components/world/CityStill";
@@ -116,6 +117,7 @@ export async function PortfolioPage() {
             links: socialLinks.map(({ url }) => url),
           }}
         />
+        <StickyCta href="#contact" />
         <ConsentBanner />
       </div>
     </PageWipe>

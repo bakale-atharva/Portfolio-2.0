@@ -69,6 +69,7 @@ export function Hero({ profile, hero, backdrop }: HeroProps) {
             </div>
 
             <div
+              data-cta="top"
               className="datamatics-enter flex flex-wrap items-center gap-3 pt-2"
               style={enterDelay(120)}
             >

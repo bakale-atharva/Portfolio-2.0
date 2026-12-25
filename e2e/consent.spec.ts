@@ -29,7 +29,7 @@ const NOTHING = {
 };
 
 async function lookAround(page: Page) {
-  for (const path of ["/", "/work/nook", "/resume", "/privacy"]) {
+  for (const path of ["/", "/work/nook", "/resume", "/privacy", "/terms", "/thank-you"]) {
     await page.goto(path);
     await page.locator("[aria-label=Theme] button").first().waitFor({ state: "attached" });
     await page.waitForTimeout(500);

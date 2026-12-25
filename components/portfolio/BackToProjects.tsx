@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { LinkPending } from "@/components/motion/LinkPending";
 import { BACK_LINK } from "@/components/portfolio/PageHeader";
 import { returnToList } from "@/lib/projectList";
 
@@ -22,6 +23,7 @@ export function BackToProjects() {
     >
       <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
       All projects
+      <LinkPending />
     </Link>
   );
 }

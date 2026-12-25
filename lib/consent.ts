@@ -4,7 +4,7 @@
  * a rejection, values live in memory and vanish on reload.
  *
  * `lib/consent.test.ts` fails if other public code touches browser storage.
- * Any future analytics must go through here too.
+ * `SiteAnalytics` asks here too, before it counts a visit.
  */
 export type Consent = "unset" | "accepted" | "rejected";
 export type RememberedKey =

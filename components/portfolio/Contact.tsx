@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
 import type { Profile, Service, SocialLink } from "@/lib/content";
 import { Reveal } from "@/components/motion/Reveal";
@@ -16,6 +17,7 @@ interface ContactProps {
 }
 
 export function Contact({ profile, socialLinks, services, step }: ContactProps) {
+  const router = useRouter();
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -31,6 +33,7 @@ export function Contact({ profile, socialLinks, services, step }: ContactProps) 
   return (
     <section
       id="contact"
+      data-cta
       className="py-16 sm:py-24 border-b border-rule bg-background"
     >
       <Container>
@@ -55,6 +58,7 @@ export function Contact({ profile, socialLinks, services, step }: ContactProps) 
                   <ContactForm
                     email={profile.email}
                     services={services.map(({ title }) => title)}
+                    onSent={() => router.push("/thank-you")}
                   />
                 </div>
               </div>

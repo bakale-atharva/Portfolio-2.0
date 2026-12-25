@@ -5,7 +5,10 @@ import { ConsentBanner } from "@/components/portfolio/ConsentBanner";
 import { Container } from "@/components/portfolio/Container";
 import { BACK_LINK, PageHeader } from "@/components/portfolio/PageHeader";
 
-export const metadata: Metadata = { title: "Page not found" };
+export const metadata: Metadata = {
+  title: "Page not found",
+  description: "This address doesn't lead anywhere.",
+};
 
 export default function NotFound() {
   return (

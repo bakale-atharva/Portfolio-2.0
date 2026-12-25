@@ -56,3 +56,9 @@ export async function sendForm(form: ReturnType<Page["locator"]>) {
   if (!(await message.inputValue())) await message.fill("Can you help me?");
   await form.getByRole("button", { name: "Send message" }).click();
 }
+
+/** Sending from the page ends on the thank-you page. In the city it doesn't. */
+export async function thanked(page: Page) {
+  await page.waitForURL("**/thank-you");
+  await expect(page.getByRole("heading", { name: "Thank you" })).toBeVisible();
+}

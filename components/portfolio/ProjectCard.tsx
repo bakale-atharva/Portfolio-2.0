@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import type { Project } from "@/lib/content";
 import { StageGauge } from "@/components/datamatics/Marks";
+import { LinkPending } from "@/components/motion/LinkPending";
 import { SharedShot } from "@/components/motion/PageWipe";
 import { Screenshot } from "@/components/portfolio/Screenshot";
 import { imageUrl, outsideUrl, projectPath } from "@/lib/project";
@@ -45,7 +46,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
               <div className="relative w-full h-64 sm:h-72 lg:h-80 overflow-hidden border border-rule bg-background">
                 <Screenshot
                   src={image}
-                  alt=""
+                  alt={`Screenshot of ${project.title}`}
                   className="object-center"
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 40vw"
                 />
@@ -82,6 +83,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
                 className="hover:underline wrap-break-word"
               >
                 {project.title}
+                <LinkPending />
               </Link>
             </h3>
 
@@ -115,6 +117,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
                 View project
                 <span className="sr-only">: {project.title}</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
+                <LinkPending />
               </Link>
               {liveUrl && (
                 <a

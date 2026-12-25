@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { HashHistory } from "@/components/motion/HashHistory";
+import { SiteAnalytics } from "@/components/portfolio/SiteAnalytics";
 import { THEME_SCRIPT } from "@/lib/consent";
 import { getPortfolioContent, FALLBACK_SEO } from "@/lib/portfolio";
 import "./globals.css";
@@ -48,9 +49,6 @@ export async function generateMetadata(): Promise<Metadata> {
       ],
     },
     twitter: { card: "summary_large_image" },
-    icons: {
-      icon: "/icon.svg",
-    },
   };
 }
 
@@ -73,6 +71,8 @@ export default function RootLayout({
       <body className="bg-background text-foreground min-h-full">
         {children}
         <HashHistory />
+        {/* The script it loads exists only on Vercel. */}
+        {process.env.VERCEL && <SiteAnalytics />}
       </body>
     </html>
   );
