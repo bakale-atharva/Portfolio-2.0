@@ -57,4 +57,13 @@ http.route({
   }),
 });
 
+http.route({
+  path: "/twin/site",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    if (!fromAgent(request)) return new Response(null, { status: 401 });
+    return Response.json(await ctx.runQuery(internal.twinSearch.site, {}));
+  }),
+});
+
 export default http;

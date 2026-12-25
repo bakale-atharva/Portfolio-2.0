@@ -193,6 +193,21 @@ describe("the Twin's search", () => {
     expect(await search("help desk")).toHaveLength(1);
   });
 
+  it("lists what is on the site for the Twin's tools", async () => {
+    const { t } = await setup();
+    const ask = (secret: string) =>
+      t.fetch("/twin/site", {
+        method: "POST",
+        headers: { authorization: `Bearer ${secret}` },
+      });
+    expect((await ask("wrong")).status).toBe(401);
+    expect(await (await ask("s".repeat(32))).json()).toEqual({
+      projectSlugs: ["resolvd"],
+      services: [],
+      hasHowIWork: false,
+    });
+  });
+
   it("answers only the agent's server", async () => {
     const { t } = await setup();
     const response = await t.fetch("/twin/search", {

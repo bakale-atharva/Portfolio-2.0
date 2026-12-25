@@ -10,6 +10,8 @@ const HOME_SECTIONS = [
 
 export type SectionId = (typeof HOME_SECTIONS)[number]["id"];
 
+export const SECTION_IDS = HOME_SECTIONS.map(({ id }) => id);
+
 export interface HomeSection {
   id: SectionId;
   name: string;

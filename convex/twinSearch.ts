@@ -2,10 +2,12 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { action, type ActionCtx, internalQuery } from "./_generated/server";
 import { assertOwner } from "./lib/owner";
+import { finishedSteps } from "./lib/published";
 import { rankByWords, readTwinDocs, type TwinDoc } from "./lib/twinDocs";
 import { rag, TWIN_NAMESPACE } from "./rag";
 
 const MAX_RESULTS = 5;
+const MAX_LISTED = 200;
 /** Enough for any one page, without filling the model's memory. */
 const MAX_TEXT_LENGTH = 2_500;
 const INDEX_TIMEOUT_MS = 4_000;
@@ -23,6 +25,31 @@ export const published = internalQuery({
       docs,
       resumeStorageId: profile?.resumeStorageId,
       indexReady: sync?.status === "ready",
+    };
+  },
+});
+
+/** The names the Twin's tools accept, so it can't point at something hidden. */
+export const site = internalQuery({
+  args: {},
+  returns: v.object({
+    projectSlugs: v.array(v.string()),
+    services: v.array(v.string()),
+    hasHowIWork: v.boolean(),
+  }),
+  handler: async (ctx) => {
+    const [projects, services, howIWork] = await Promise.all([
+      ctx.db
+        .query("projects")
+        .withIndex("by_published_and_order", (q) => q.eq("published", true))
+        .take(MAX_LISTED),
+      ctx.db.query("services").withIndex("by_order").take(MAX_LISTED),
+      ctx.db.query("howIWork").first(),
+    ]);
+    return {
+      projectSlugs: projects.map(({ slug }) => slug),
+      services: services.map(({ title }) => title),
+      hasHowIWork: finishedSteps(howIWork).length > 0,
     };
   },
 });

@@ -14,3 +14,12 @@ export async function askConvex(path: string, body: object): Promise<unknown> {
   }
   return await response.json();
 }
+
+/** What is on the site right now. */
+export async function askSite() {
+  return (await askConvex("/twin/site", {})) as {
+    projectSlugs: string[];
+    services: string[];
+    hasHowIWork: boolean;
+  };
+}
