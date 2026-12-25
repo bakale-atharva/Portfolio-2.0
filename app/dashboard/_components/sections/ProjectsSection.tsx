@@ -14,6 +14,7 @@ import {
   SaveStatus,
   SectionCard,
   TextInput,
+  UploadButton,
   type SaveState,
 } from "../ui";
 
@@ -322,10 +323,7 @@ function ProjectRow({
     await revalidatePortfolio();
   }
 
-  async function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
+  async function handleImageChange(file: File) {
     setImageState("saving");
     try {
       const storageId = await uploadFile(file);
@@ -460,17 +458,9 @@ function ProjectRow({
             alt=""
             className="h-12 w-16 object-cover grayscale border border-rule bg-tile"
           />
-          <label>
-            <Button type="button" className="cursor-pointer">
-              Upload image
-            </Button>
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handleImageChange}
-            />
-          </label>
+          <UploadButton accept="image/*" onFile={handleImageChange}>
+            Upload image
+          </UploadButton>
           <SaveStatus state={imageState} />
         </div>
 

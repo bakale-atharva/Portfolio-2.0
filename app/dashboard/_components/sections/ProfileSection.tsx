@@ -13,6 +13,7 @@ import {
   SectionCard,
   TextArea,
   TextInput,
+  UploadButton,
   type SaveState,
 } from "../ui";
 
@@ -82,10 +83,7 @@ function ProfileForm({ doc }: { doc: Doc<"profile"> }) {
     }
   }
 
-  async function handleResumeChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
+  async function handleResumeChange(file: File) {
     setResumeState("saving");
     try {
       const storageId = await uploadFile(file);
@@ -161,7 +159,8 @@ function ProfileForm({ doc }: { doc: Doc<"profile"> }) {
         />
       </Field>
 
-      <Field label="Résumé">
+      <div className="flex flex-col gap-2">
+        <span className="signal-label">Résumé</span>
         <div className="flex items-center gap-3 flex-wrap">
           <a
             href={doc.resumeUrl}
@@ -171,20 +170,12 @@ function ProfileForm({ doc }: { doc: Doc<"profile"> }) {
           >
             View current résumé
           </a>
-          <label>
-            <Button type="button" variant="default" className="cursor-pointer">
-              <span>Upload PDF</span>
-            </Button>
-            <input
-              type="file"
-              accept="application/pdf"
-              className="hidden"
-              onChange={handleResumeChange}
-            />
-          </label>
+          <UploadButton accept="application/pdf" onFile={handleResumeChange}>
+            Upload PDF
+          </UploadButton>
           <SaveStatus state={resumeState} />
         </div>
-      </Field>
+      </div>
 
       <div className="flex items-center gap-3 pt-2 border-t border-hairline">
         <Button type="button" variant="primary" onClick={handleSave}>
