@@ -103,10 +103,15 @@ any channel on the Convex deployment. A channel without its settings is skipped.
 
 ```bash
 npx convex env set SITE_URL https://<your-site>            # adds a dashboard link to alerts
+npx convex env set RESEND_API_KEY <resend.com, API Keys>
+npx convex env set ALERT_EMAIL_TO <the address you signed up to Resend with>
 npx convex env set TELEGRAM_BOT_TOKEN <from @BotFather>
 npx convex env set TELEGRAM_CHAT_ID <your chat with the bot>
 npx convex env set DISCORD_WEBHOOK_URL <channel settings, Integrations, Webhooks>
 ```
+
+Without a domain verified in Resend, it only delivers to your own account's address. Once you have
+one, set `ALERT_EMAIL_FROM` to send from it.
 
 ## Scripts
 

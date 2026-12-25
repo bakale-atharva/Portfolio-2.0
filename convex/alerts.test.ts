@@ -3,7 +3,12 @@ import rateLimiter from "@convex-dev/rate-limiter/test";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { api } from "./_generated/api";
-import { AlertError, alertChannels, postJson } from "./lib/alertChannels";
+import {
+  AlertError,
+  alertChannels,
+  postJson,
+  type Alert,
+} from "./lib/alertChannels";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -118,7 +123,10 @@ it("does nothing without settings, or for spam", async () => {
 });
 
 /** Runs one real sender and returns the request it made. */
-async function requestFrom(channel: keyof typeof real) {
+async function requestFrom(
+  channel: keyof typeof real,
+  changes: Partial<Alert> = {},
+) {
   const fetched = vi.fn(async (url: string, init: RequestInit) => {
     void [url, init];
     return new Response("{}");
@@ -129,9 +137,10 @@ async function requestFrom(channel: keyof typeof real) {
     email: "asha@example.com",
     message: "@everyone Hello",
     dashboardUrl: "https://example.com/dashboard",
+    ...changes,
   });
   const [url, init] = fetched.mock.calls[0];
-  return { url, body: String(init.body) };
+  return { url, body: String(init.body), headers: init.headers };
 }
 
 function expectNoticeOnly(body: string) {
@@ -140,6 +149,30 @@ function expectNoticeOnly(body: string) {
     expect(body).not.toContain(detail);
   }
 }
+
+it("emails the whole enquiry, escaped, with replies going to the visitor", async () => {
+  expect(real.email?.isOn()).toBe(false);
+  vi.stubEnv("RESEND_API_KEY", "re_test");
+  vi.stubEnv("ALERT_EMAIL_TO", "owner@example.com");
+  expect(real.email?.isOn()).toBe(true);
+  const { url, body, headers } = await requestFrom("email", {
+    name: "<b>Asha</b>",
+    message: `Hi <script>alert("x")</script> & 'bye'\nLine two`,
+    service: "AI & more",
+  });
+  expect(url).toBe("https://api.resend.com/emails");
+  expect(headers).toMatchObject({
+    Authorization: "Bearer re_test",
+    "User-Agent": expect.any(String),
+  });
+  const sent = JSON.parse(body);
+  expect(sent.to).toEqual(["owner@example.com"]);
+  expect(sent.reply_to).toBe("asha@example.com");
+  expect(sent.html).not.toMatch(/<script|<b>/);
+  expect(sent.html).toContain("&lt;script&gt;");
+  expect(sent.html).toContain("AI &amp; more");
+  expect(sent.text).toContain("Line two");
+});
 
 it("tells Telegram only that someone wrote", async () => {
   expect(real.telegram?.isOn()).toBe(false);

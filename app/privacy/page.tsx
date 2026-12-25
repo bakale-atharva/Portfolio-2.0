@@ -99,8 +99,8 @@ export default async function PrivacyPage() {
               </p>
               <p>
                 So that I notice it soon, a new message can also alert me. An
-                email alert carries what you wrote, and passes through an email
-                delivery service to reach my inbox. Alerts on Telegram and
+                email alert carries what you wrote, and passes through Resend, an
+                email delivery service, to reach my inbox. Alerts on Telegram and
                 Discord say only that a message arrived, with nothing about you.
               </p>
             </section>
