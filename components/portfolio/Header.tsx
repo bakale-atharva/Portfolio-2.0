@@ -24,13 +24,19 @@ export function Header({ profile, projects, sections }: HeaderProps) {
 
   return (
     <>
+      <a
+        href="#top"
+        className="fixed left-3 top-1.5 z-50 -translate-y-20 border border-foreground bg-background px-3 py-2 text-[13px] focus:translate-y-0"
+      >
+        Skip to content
+      </a>
       <header className="sticky top-0 z-40 h-12 border-b border-rule bg-background">
         <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-4">
           {/* Left: Mark + Wordmark + Key Block */}
           <div className="flex items-center gap-3 min-w-0">
             <a
               href="#top"
-              className="inline-flex items-center gap-2.5 text-foreground hover:opacity-80 transition-opacity"
+              className="tap inline-flex min-w-0 items-center gap-2.5 text-foreground hover:opacity-80 transition-opacity"
               aria-label={`${profile.name} Home`}
             >
               <Mark size={18} />
@@ -76,7 +82,7 @@ export function Header({ profile, projects, sections }: HeaderProps) {
             <button
               type="button"
               onClick={() => openTwinDrawer()}
-              className="hidden sm:inline-flex items-center gap-1.5 h-8 border border-rule bg-transparent px-2.5 text-[13px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="tap hidden sm:inline-flex items-center justify-center gap-1.5 h-8 border border-rule bg-transparent px-2.5 text-[13px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
               aria-label="Ask AI Twin"
             >
               <Bot className="size-3.5" aria-hidden="true" />
@@ -86,19 +92,22 @@ export function Header({ profile, projects, sections }: HeaderProps) {
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="hidden sm:inline-flex items-center gap-2 h-8 border border-rule bg-transparent px-2.5 text-[13px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
-              aria-label="Open command palette"
+              className="tap hidden sm:inline-flex items-center justify-center gap-2 h-8 border border-rule bg-transparent px-2.5 text-[13px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
+              aria-label="Commands ⌘K"
             >
               <Search className="size-3.5" aria-hidden="true" />
               <span className="hidden xl:inline">Commands</span>
-              <kbd className="data text-[11px] opacity-60 pointer-coarse:hidden">
+              <kbd
+                className="data text-[11px] pointer-coarse:hidden"
+                aria-hidden="true"
+              >
                 ⌘K
               </kbd>
             </button>
 
             <a
               href="#contact"
-              className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-primary-foreground hover:bg-primary/85 text-[13px] font-medium transition-colors"
+              className="tap hidden sm:inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-primary-foreground hover:bg-primary/85 text-[13px] font-medium transition-colors"
             >
               <span>Contact</span>
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -107,7 +116,7 @@ export function Header({ profile, projects, sections }: HeaderProps) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden inline-flex items-center justify-center size-8 border border-rule text-foreground hover:border-foreground transition-colors"
+              className="tap lg:hidden inline-flex items-center justify-center size-8 border border-rule text-foreground hover:border-foreground transition-colors"
               aria-expanded={mobileMenuOpen}
               aria-label="Toggle navigation menu"
             >
@@ -142,16 +151,16 @@ export function Header({ profile, projects, sections }: HeaderProps) {
               ))}
             </nav>
 
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <ThemeToggle />
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 whitespace-nowrap">
                 <button
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     openTwinDrawer();
                   }}
-                  className="inline-flex items-center gap-1.5 h-8 border border-rule px-2.5 text-[13px] text-foreground"
+                  className="tap inline-flex items-center gap-1.5 h-8 border border-rule px-2.5 text-[13px] text-foreground"
                 >
                   <Bot className="size-3.5" />
                   <span>AI Twin</span>
@@ -162,7 +171,7 @@ export function Header({ profile, projects, sections }: HeaderProps) {
                     setMobileMenuOpen(false);
                     setPaletteOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 h-8 border border-rule px-2.5 text-[13px] text-foreground"
+                  className="tap inline-flex items-center gap-1.5 h-8 border border-rule px-2.5 text-[13px] text-foreground"
                 >
                   <Search className="size-3.5" />
                   <span>Commands</span>
@@ -170,7 +179,7 @@ export function Header({ profile, projects, sections }: HeaderProps) {
                 <a
                   href="#contact"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-primary-foreground text-[13px] font-medium"
+                  className="tap inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-primary-foreground text-[13px] font-medium"
                 >
                   <span>Contact</span>
                   <ArrowUpRight className="size-3.5" />

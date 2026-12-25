@@ -24,7 +24,7 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps) {
 
   return (
     <div
-      role="radiogroup"
+      role="group"
       aria-label="Theme"
       className={`inline-flex border border-rule ${className}`}
     >
@@ -34,10 +34,9 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps) {
           <button
             key={option}
             type="button"
-            role="radio"
-            aria-checked={active}
+            aria-pressed={active}
             onClick={() => applyTheme(option)}
-            className={`data h-8 px-2.5 text-[11px] uppercase transition-colors cursor-pointer ${
+            className={`tap data h-8 px-2.5 text-[11px] uppercase transition-colors cursor-pointer ${
               active
                 ? "inverted"
                 : "text-muted-foreground hover:text-foreground"

@@ -137,7 +137,7 @@ export function Hud({
                   {next.label}
                 </span>
               </span>
-              <kbd className="data ml-1 text-[11px] opacity-60 pointer-coarse:hidden">
+              <kbd className="data ml-1 text-[11px] pointer-coarse:hidden">
                 T
               </kbd>
             </button>

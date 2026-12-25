@@ -85,8 +85,7 @@ export function Contact({ profile, socialLinks, services, step }: ContactProps) 
                     <button
                       type="button"
                       onClick={handleCopyEmail}
-                      className="inline-flex items-center gap-2 h-9 px-3.5 border border-rule text-foreground hover:border-foreground text-[13px] font-medium transition-colors cursor-pointer"
-                      aria-label="Copy email address"
+                      className="tap inline-flex items-center gap-2 h-9 px-3.5 border border-rule text-foreground hover:border-foreground text-[13px] font-medium transition-colors cursor-pointer"
                     >
                       {copied ? (
                         <>
@@ -103,7 +102,7 @@ export function Contact({ profile, socialLinks, services, step }: ContactProps) 
 
                     <a
                       href={`mailto:${profile.email}`}
-                      className="inline-flex items-center justify-center size-9 border border-rule text-foreground hover:border-foreground transition-colors"
+                      className="tap inline-flex items-center justify-center size-9 border border-rule text-foreground hover:border-foreground transition-colors"
                       aria-label="Send email via default client"
                     >
                       <ArrowUpRight className="size-4" aria-hidden="true" />

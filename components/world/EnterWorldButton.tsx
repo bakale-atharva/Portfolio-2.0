@@ -36,7 +36,7 @@ export function EnterWorldButton({
 
   if (support === "off") {
     return (
-      <p role="status" className="text-[13px] leading-9 text-muted-foreground">
+      <p role="status" className="text-[13px] leading-5 text-muted-foreground">
         {failed
           ? "The 3D city stopped working on this device. Everything else is below."
           : "This device can't show the 3D city. Everything else is below."}

@@ -75,7 +75,7 @@ export function Hero({ profile, hero, backdrop }: HeroProps) {
               <EnterWorldButton variant="hero" />
               <a
                 href={hero.primaryCta.href}
-                className="inline-flex items-center gap-2 h-9 px-4 border border-rule bg-background text-foreground hover:border-foreground text-[14px] font-medium transition-colors"
+                className="tap inline-flex items-center gap-2 h-9 px-4 border border-rule bg-background text-foreground hover:border-foreground text-[14px] font-medium transition-colors"
               >
                 <span>{hero.primaryCta.label}</span>
                 <ArrowDownRight className="size-4" aria-hidden="true" />
@@ -83,7 +83,7 @@ export function Hero({ profile, hero, backdrop }: HeroProps) {
 
               <a
                 href={hero.secondaryCta.href}
-                className="inline-flex items-center gap-2 h-9 px-4 border border-rule bg-background text-foreground hover:border-foreground text-[14px] font-medium transition-colors"
+                className="tap inline-flex items-center gap-2 h-9 px-4 border border-rule bg-background text-foreground hover:border-foreground text-[14px] font-medium transition-colors"
               >
                 <span>{hero.secondaryCta.label}</span>
                 <ArrowRight className="size-4" aria-hidden="true" />

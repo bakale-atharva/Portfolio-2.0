@@ -131,7 +131,7 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
               <li key={id}>
                 <a
                   href={`#${id}`}
-                  className="flex min-h-9 items-center text-muted-foreground hover:text-foreground transition-colors"
+                  className="tap flex min-h-9 items-center text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {title}
                 </a>

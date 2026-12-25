@@ -27,7 +27,7 @@ export function Footer({ profile, sections }: FooterProps) {
               <a
                 key={id}
                 href={`#${id}`}
-                className="inline-flex h-11 items-center text-[13.5px] text-muted-foreground hover:text-foreground transition-colors"
+                className="tap inline-flex h-11 items-center text-[13.5px] text-muted-foreground hover:text-foreground transition-colors"
               >
                 {name}
               </a>
@@ -39,7 +39,7 @@ export function Footer({ profile, sections }: FooterProps) {
             <a
               href="#top"
               className="inline-flex h-11 items-center gap-2 text-foreground hover:opacity-80 transition-opacity"
-              aria-label="Back to top"
+              aria-label={`${profile.name}, back to top`}
             >
               <Mark size={16} />
               <span className="text-[15px] font-semibold tracking-[-0.03em]">

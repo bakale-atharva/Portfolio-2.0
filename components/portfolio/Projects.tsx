@@ -171,11 +171,12 @@ export function Projects({ projects, categories, step }: ProjectsProps) {
                 <button
                   key={category}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
                     setCategoryFilter(category);
                     setExtraCount(0);
                   }}
-                  className={`data h-7 px-2.5 text-[11px] uppercase border transition-colors cursor-pointer ${
+                  className={`tap data h-7 px-2.5 text-[11px] uppercase border transition-colors cursor-pointer ${
                     active
                       ? "inverted border-foreground"
                       : "border-rule text-muted-foreground hover:border-foreground hover:text-foreground"
@@ -188,7 +189,7 @@ export function Projects({ projects, categories, step }: ProjectsProps) {
           </div>
 
           <div
-            role="radiogroup"
+            role="group"
             aria-label="Project layout"
             className="flex border border-rule"
           >
@@ -198,13 +199,12 @@ export function Projects({ projects, categories, step }: ProjectsProps) {
                 <button
                   key={mode}
                   type="button"
-                  role="radio"
-                  aria-checked={active}
+                  aria-pressed={active}
                   onClick={() => {
                     setView(mode);
                     setExtraCount(0);
                   }}
-                  className={`data h-8 px-3 text-[11px] uppercase transition-colors cursor-pointer ${
+                  className={`tap data h-8 px-3 text-[11px] uppercase transition-colors cursor-pointer ${
                     active
                       ? "inverted"
                       : "text-muted-foreground hover:text-foreground"
@@ -297,7 +297,7 @@ export function Projects({ projects, categories, step }: ProjectsProps) {
                 <button
                   type="button"
                   onClick={() => setExtraCount((c) => c + STEP_SIZE)}
-                  className="inline-flex items-center h-8 px-3 border border-rule text-[12px] text-foreground hover:border-foreground transition-colors cursor-pointer"
+                  className="tap inline-flex items-center h-8 px-3 border border-rule text-[12px] text-foreground hover:border-foreground transition-colors cursor-pointer"
                 >
                   Show {Math.min(STEP_SIZE, remainingCount)} more
                 </button>
@@ -307,7 +307,7 @@ export function Projects({ projects, categories, step }: ProjectsProps) {
                 <button
                   type="button"
                   onClick={() => setExtraCount(filteredProjects.length)}
-                  className="inline-flex items-center h-8 px-3 border border-rule text-[12px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
+                  className="tap inline-flex items-center h-8 px-3 border border-rule text-[12px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
                   Show all ({filteredProjects.length})
                 </button>
@@ -317,7 +317,7 @@ export function Projects({ projects, categories, step }: ProjectsProps) {
                 <button
                   type="button"
                   onClick={() => setExtraCount(0)}
-                  className="inline-flex items-center h-8 px-3 border border-rule text-[12px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
+                  className="tap inline-flex items-center h-8 px-3 border border-rule text-[12px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
                   Collapse
                 </button>

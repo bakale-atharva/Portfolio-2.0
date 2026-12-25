@@ -116,7 +116,7 @@
   --secondary-foreground: #000000;
   --muted: #f0f0f0;
   --muted-foreground: #5c5c5c;
-  --faint: #8c8c8c;
+  --faint: #737373;
   --accent: #f0f0f0;
   --accent-foreground: #000000;
   --destructive: #a8372a;
@@ -158,7 +158,7 @@
     --secondary-foreground: #ffffff;
     --muted: #141414;
     --muted-foreground: #a3a3a3;
-    --faint: #6b6b6b;
+    --faint: #7d7d7d;
     --accent: #141414;
     --accent-foreground: #ffffff;
     --destructive: #e07a6c;
@@ -195,6 +195,14 @@
 }
 
 /* Data voice: monospace, tabular, slightly open. */
+/* A finger needs 44px. A mouse keeps the tighter layout. */
+@utility tap {
+  @media (pointer: coarse) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 @utility data {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
@@ -426,12 +434,15 @@
     animation: none;
     background: none;
   }
+  ::view-transition-old(.page-out) {
+    animation-duration: 200ms;
+  }
   ::view-transition-new(.page-in) {
     animation: page-fade 200ms both;
   }
 }
 
-/* Per-section reveal: 60% -> 100%, 4px rise, never from 0%. */
+/* Per-section reveal: 85% -> 100%, 4px rise. Grey text stays readable throughout. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .reveal {
@@ -444,7 +455,7 @@
 
 @keyframes reveal-in {
   from {
-    opacity: 0.6;
+    opacity: 0.85;
     transform: translateY(4px);
   }
   to {

@@ -902,7 +902,7 @@ export const DURATION = {
 } as const;
 ```
 
-- **Entrances:** fade from 60% opacity with a 4px rise, 200ms. Never from 0% opacity: content must be readable even if the animation never runs.
+- **Entrances:** fade from 60% opacity with a 4px rise, 200ms. On the portfolio, sections start at 85% so grey text keeps enough contrast. Never from 0% opacity: content must be readable even if the animation never runs.
 - **List reorders:** Motion `layout="position"` on rows, 200ms; leaving rows fade to 0. Wrap lists in `<AnimatePresence initial={false}>`.
 - **Hover and colour:** 120ms or Tailwind's default `transition-colors`.
 - **Signal flash:** 480ms stepped, `mix-blend-difference` (9.18). This is the only "loud" motion.

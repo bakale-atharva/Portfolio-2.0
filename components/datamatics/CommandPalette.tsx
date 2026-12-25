@@ -55,6 +55,9 @@ interface CommandPaletteProps {
   resumeUrl: string;
 }
 
+const LIST_ID = "command-list";
+const optionId = (index: number) => `command-${index}`;
+
 export function CommandPalette({
   open,
   onOpenChange,
@@ -68,6 +71,7 @@ export function CommandPalette({
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const inWorld = useWorld((state) => state.mode === "world");
   const hasWorld = useWorld(
     (state) => state.support === "live" || state.support === "still",
@@ -83,8 +87,14 @@ export function CommandPalette({
         hint: step,
         icon: <Icon className="size-4" />,
         onSelect: () => {
-          document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
           onOpenChange(false);
+          const section = document.getElementById(id);
+          if (!section) return;
+          section.scrollIntoView({ behavior: "smooth" });
+          // Tab then carries on from the section, not from the top.
+          section.tabIndex = -1;
+          section.style.outline = "none";
+          section.focus({ preventScroll: true });
         },
       };
     });
@@ -219,22 +229,31 @@ export function CommandPalette({
   }, [items, query]);
 
   useEffect(() => {
-    if (open) {
-      requestAnimationFrame(() => inputRef.current?.focus());
-    }
+    if (!open) return;
+    returnFocusRef.current = document.activeElement as HTMLElement | null;
+    requestAnimationFrame(() => inputRef.current?.focus());
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    document
+      .getElementById(optionId(selectedIndex))
+      ?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [open, selectedIndex]);
 
   const closePalette = useCallback(() => {
     setQuery("");
     setSelectedIndex(0);
     onOpenChange(false);
+    returnFocusRef.current?.focus({ preventScroll: true });
   }, [onOpenChange]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        onOpenChange(!open);
+        if (open) closePalette();
+        else onOpenChange(true);
         return;
       }
 
@@ -252,7 +271,10 @@ export function CommandPalette({
         return;
       }
 
-      if (e.key === "Escape") {
+      // The input is the only stop. Arrow keys move through the list.
+      if (e.key === "Tab") {
+        e.preventDefault();
+      } else if (e.key === "Escape") {
         e.preventDefault();
         closePalette();
       } else if (e.key === "ArrowDown") {
@@ -306,67 +328,94 @@ export function CommandPalette({
           <input
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-label="Search commands and projects"
+            aria-expanded={filtered.length > 0}
+            aria-controls={LIST_ID}
+            aria-autocomplete="list"
+            aria-activedescendant={
+              filtered.length > 0 ? optionId(selectedIndex) : undefined
+            }
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
             placeholder="Type a command or search projects…"
-            className="w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+            className="w-full bg-transparent text-[16px] sm:text-[15px] h-full text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
           <kbd className="data text-[11px] text-muted-foreground pointer-coarse:hidden">
             ESC
           </kbd>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto py-2">
+        <div>
           {filtered.length === 0 ? (
-            <p className="px-4 py-6 text-[13px] text-muted-foreground">
+            <p
+              role="status"
+              className="px-4 py-6 text-[13px] text-muted-foreground"
+            >
               No matches for &ldquo;{query}&rdquo;.
             </p>
           ) : (
-            groups.map(({ group, entries }) => (
-              <div key={group} className="py-1.5">
-                <div className="signal-label px-4 py-2">{group}</div>
-                <ul>
+            <div
+              id={LIST_ID}
+              role="listbox"
+              aria-label="Commands"
+              className="max-h-[60vh] overflow-y-auto py-2"
+            >
+              {groups.map(({ group, entries }) => (
+                <div
+                  key={group}
+                  role="group"
+                  aria-label={group.toLowerCase()}
+                  className="py-1.5"
+                >
+                  <div className="signal-label px-4 py-2" aria-hidden="true">
+                    {group}
+                  </div>
                   {entries.map(({ item, flatIdx }) => {
                     const active = flatIdx === selectedIndex;
                     return (
-                      <li key={item.id}>
-                        <button
-                          type="button"
-                          onMouseEnter={() => setSelectedIndex(flatIdx)}
-                          onClick={item.onSelect}
-                          className={`w-full flex items-center gap-3 px-4 h-9 text-left text-[13.5px] transition-colors cursor-pointer ${
-                            active
-                              ? "inverted"
-                              : "text-foreground hover:bg-tile"
-                          }`}
+                      <div
+                        key={item.id}
+                        id={optionId(flatIdx)}
+                        role="option"
+                        // Keeps the typing cursor in the search box.
+                        onMouseDown={(e) => e.preventDefault()}
+                        aria-selected={active}
+                        onMouseEnter={() => setSelectedIndex(flatIdx)}
+                        onClick={item.onSelect}
+                        className={`tap w-full flex items-center gap-3 px-4 h-9 text-left text-[13.5px] transition-colors cursor-pointer ${
+                          active
+                            ? "inverted"
+                            : "text-foreground hover:bg-tile"
+                        }`}
+                      >
+                        <span
+                          className={
+                            active ? "text-background" : "text-muted-foreground"
+                          }
                         >
-                          <span
-                            className={
-                              active ? "text-background" : "text-muted-foreground"
-                            }
+                          {item.icon}
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                        {item.hint && (
+                          <kbd
+                            aria-hidden="true"
+                            className={`data ml-auto text-[11px] pointer-coarse:hidden ${
+                              active ? "text-background/80" : "text-muted-foreground"
+                            }`}
                           >
-                            {item.icon}
-                          </span>
-                          <span className="truncate">{item.label}</span>
-                          {item.hint && (
-                            <kbd
-                              className={`data ml-auto text-[11px] pointer-coarse:hidden ${
-                                active ? "text-background/80" : "text-muted-foreground"
-                              }`}
-                            >
-                              {item.hint}
-                            </kbd>
-                          )}
-                        </button>
-                      </li>
+                            {item.hint}
+                          </kbd>
+                        )}
+                      </div>
                     );
                   })}
-                </ul>
-              </div>
-            ))
+                </div>
+              ))}
+            </div>
           )}
         </div>
       </div>
