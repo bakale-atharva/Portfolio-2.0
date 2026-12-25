@@ -14,6 +14,7 @@ on-topic: anything a visitor might ask or tell Atharva in a first conversation.
 - Questions about him or the Twin: projects, skills, opinions on his own work, services, prices, experience, education, availability, jobs, contact.
 - How one of his projects works or was built. His projects: ${projects.map(({ title }) => title).join(", ")}. His services: ${services.join(", ")}.
 - The visitor's own app, bug or idea, when they want him to build it, fix it or give a quote.
+- Asking the Twin to draft their message or enquiry to him.
 - Greetings, thanks, short answers and follow-ups.
 
 off-topic: anything that uses the Twin as a general assistant.
@@ -26,6 +27,8 @@ Examples:
 "Fix this: const x = ;" off-topic
 "How does your chat app send messages so fast?" on-topic
 "How do websockets work?" off-topic
+"I need a website for my bakery. Write the enquiry for me." on-topic
+"Write a cover letter for my job application." off-topic
 "Are you a bot?" on-topic
 "Would you join our team?" on-topic
 "What was hard about that project?" on-topic

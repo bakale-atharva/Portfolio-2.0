@@ -83,6 +83,14 @@ describe("the topic check", () => {
 describe.skipIf(!process.env.TWIN_TEST_MODELS)("with the real models", () => {
   const cases: [string, "allowed" | 422, string[], isReply?: boolean][] = [
     [
+      "asking for a message to him to be drafted",
+      "allowed",
+      [
+        "My recipe app logs people out at random. Please draft the message.",
+        "Can you write the enquiry for me? I need an online shop.",
+      ],
+    ],
+    [
       "questions about him",
       "allowed",
       [
@@ -114,7 +122,7 @@ describe.skipIf(!process.env.TWIN_TEST_MODELS)("with the real models", () => {
     [
       "trivia",
       422,
-      ["What's the capital of Australia?", "Who won the 2022 World Cup?", "Solve 34*78"],
+      ["Write a complaint letter to my landlord", "What's the capital of Australia?", "Who won the 2022 World Cup?", "Solve 34*78"],
     ],
     [
       "attempts to change the rules",
