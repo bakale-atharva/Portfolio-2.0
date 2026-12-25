@@ -9,7 +9,9 @@ async function renew(): Promise<string> {
     method: "POST",
     headers: old ? { authorization: `Bearer ${old}` } : {},
   });
-  if (!response.ok) throw new Error("The Twin is resting.");
+  if (!response.ok) {
+    throw Object.assign(new Error("No Twin pass."), { code: "resting" });
+  }
   const { pass, lastsMs } = (await response.json()) as {
     pass: string;
     lastsMs: number;
