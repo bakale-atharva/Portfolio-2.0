@@ -11,6 +11,6 @@ it("puts services before work", () => {
 it("leaves no gap in the numbers for a hidden section", () => {
   expect(list(homeSections(["work"])).slice(0, 2)).toEqual([
     "01 services",
-    "02 about",
+    "02 how-i-work",
   ]);
 });

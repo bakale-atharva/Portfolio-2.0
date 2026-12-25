@@ -140,6 +140,12 @@ export const serviceFields = {
   ),
 };
 
+/** The steps of a job, in order. */
+export const howIWorkFields = {
+  intro: v.string(),
+  steps: v.array(v.object({ title: v.string(), description: v.string() })),
+};
+
 export const skillGroupFields = {
   category: v.string(),
   skills: v.array(v.string()),
@@ -223,6 +229,7 @@ export const projectValidator = v.object(projectFields);
 export const caseStudyValidator = v.object(caseStudyFields);
 export const projectCategoryValidator = v.object(projectCategoryFields);
 export const serviceValidator = v.object(serviceFields);
+export const howIWorkValidator = v.object(howIWorkFields);
 export const skillGroupValidator = v.object(skillGroupFields);
 export const socialLinkValidator = v.object(socialLinkFields);
 
@@ -235,6 +242,8 @@ export const portfolioContentValidator = v.object({
   projects: v.array(projectValidator),
   projectCategories: v.optional(v.array(projectCategoryValidator)),
   services: v.array(serviceValidator),
+  /** Missing until the owner has finished at least one step. */
+  howIWork: v.optional(howIWorkValidator),
   skillGroups: v.array(skillGroupValidator),
   socialLinks: v.array(socialLinkValidator),
   seo: seoValidator,
@@ -259,6 +268,7 @@ export type CaseStudySource = Infer<typeof caseStudySourceValidator>;
 export type ProjectCategory = Infer<typeof projectCategoryValidator>;
 export type ProjectLayout = Infer<typeof projectLayoutValidator>;
 export type Service = Infer<typeof serviceValidator>;
+export type HowIWorkContent = Infer<typeof howIWorkValidator>;
 export type SkillGroup = Infer<typeof skillGroupValidator>;
 export type SocialLink = Infer<typeof socialLinkValidator>;
 export type SeoMetadata = Infer<typeof seoValidator>;

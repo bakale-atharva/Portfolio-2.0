@@ -364,7 +364,7 @@ Already committed. The remaining domain work is in Phase 7.
   Six services have to scan easily: compact rows that expand, single column on phones. A service with no proof shows none, with no placeholder.
 - [x] **4.3** `feat: put services before projects`
   New order: Hero, metrics, Services, Selected work, How I work, About, Skills, Contact. Section numbers, header, footer and command palette follow it.
-- [ ] **4.4** `feat: add a How I work section`
+- [x] **4.4** `feat: add a How I work section`
   Scope, build, review and handover, stored in the database and editable. Hidden until it has content.
 - [ ] **4.5** `feat: record the service on an enquiry`
   Optional field from the form to the database and inbox. The server accepts only services that exist.

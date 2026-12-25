@@ -83,11 +83,12 @@ export const getPublishedContent = query({
   args: {},
   returns: v.union(portfolioContentValidator, v.null()),
   handler: async (ctx) => {
-    const [profileDoc, heroDoc, aboutDoc, seoDoc] = await Promise.all([
+    const [profileDoc, heroDoc, aboutDoc, seoDoc, howIWorkDoc] = await Promise.all([
       ctx.db.query("profile").first(),
       ctx.db.query("hero").first(),
       ctx.db.query("about").first(),
       ctx.db.query("seo").first(),
+      ctx.db.query("howIWork").first(),
     ]);
 
     if (!profileDoc || !heroDoc || !aboutDoc || !seoDoc) {
@@ -122,6 +123,10 @@ export const getPublishedContent = query({
         .take(MAX_SECTION_ITEMS),
     ]);
 
+    const steps =
+      howIWorkDoc?.steps.filter(
+        ({ title, description }) => title.trim() && description.trim(),
+      ) ?? [];
     const publishedSlugs = new Set(projectDocs.map(({ slug }) => slug));
 
     return {
@@ -166,6 +171,10 @@ export const getPublishedContent = query({
       projects: await Promise.all(projectDocs.map((doc) => toProject(ctx, doc))),
       projectCategories: categoryDocs.map((c) => ({ name: c.name })),
       services: serviceDocs.map((doc) => toService(doc, publishedSlugs)),
+      howIWork:
+        howIWorkDoc && steps.length > 0
+          ? { intro: howIWorkDoc.intro, steps }
+          : undefined,
       skillGroups: skillGroupDocs.map(toSkillGroup),
       socialLinks: socialDocs.map(toSocialLink),
       seo: {

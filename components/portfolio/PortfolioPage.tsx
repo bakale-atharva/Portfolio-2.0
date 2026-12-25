@@ -7,6 +7,7 @@ import { Header } from "@/components/portfolio/Header";
 import { Hero } from "@/components/portfolio/Hero";
 import { ProofRail } from "@/components/portfolio/ProofRail";
 import { Projects } from "@/components/portfolio/Projects";
+import { HowIWork } from "@/components/portfolio/HowIWork";
 import { Services } from "@/components/portfolio/Services";
 import { Skills } from "@/components/portfolio/Skills";
 import { About } from "@/components/portfolio/About";
@@ -63,11 +64,12 @@ export async function PortfolioPage({
     projects,
     projectCategories,
     services,
+    howIWork,
     skillGroups,
     socialLinks,
   } = content;
 
-  const sections = homeSections();
+  const sections = homeSections(howIWork ? [] : ["how-i-work"]);
   const render: Record<SectionId, (step: string) => ReactNode> = {
     services: (step) => (
       <Services services={services} projects={projects} step={step} />
@@ -75,6 +77,8 @@ export async function PortfolioPage({
     work: (step) => (
       <Projects projects={projects} categories={projectCategories} step={step} />
     ),
+    "how-i-work": (step) =>
+      howIWork && <HowIWork content={howIWork} step={step} />,
     about: (step) => <About profile={profile} about={about} step={step} />,
     skills: (step) => <Skills skillGroups={skillGroups} step={step} />,
     contact: (step) => (

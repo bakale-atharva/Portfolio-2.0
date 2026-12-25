@@ -2,6 +2,7 @@
 const HOME_SECTIONS = [
   { id: "services", name: "Services" },
   { id: "work", name: "Work" },
+  { id: "how-i-work", name: "How I work" },
   { id: "about", name: "About" },
   { id: "skills", name: "Skills" },
   { id: "contact", name: "Contact" },

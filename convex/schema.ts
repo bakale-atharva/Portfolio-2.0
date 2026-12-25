@@ -6,6 +6,7 @@ import {
   caseStudySourceValidator,
   caseStudyTextFields,
   heroFields,
+  howIWorkFields,
   metricFields,
   profileFields,
   projectCategoryFields,
@@ -21,7 +22,7 @@ import {
  * sections can be added to, removed from, and reordered independently by the
  * dashboard without rewriting unrelated content.
  *
- * `profile`, `hero`, `about` and `seo` are singletons — exactly one row each,
+ * `profile`, `hero`, `about`, `seo` and `howIWork` are singletons — at most one row each,
  * read with `.first()`.
  *
  * List tables carry an explicit `order` column and are read through the
@@ -85,6 +86,8 @@ export default defineSchema({
     ...serviceFields,
     order: v.number(),
   }).index("by_order", ["order"]),
+
+  howIWork: defineTable(howIWorkFields),
 
   skillGroups: defineTable({
     ...skillGroupFields,

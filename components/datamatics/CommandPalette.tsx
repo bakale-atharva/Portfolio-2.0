@@ -10,6 +10,7 @@ import {
   FileText,
   FolderKanban,
   Layers,
+  ListOrdered,
   Mail,
   Moon,
   Search,
@@ -38,6 +39,7 @@ interface CommandItem {
 const SECTION_ICONS: Record<SectionId, LucideIcon> = {
   services: Wrench,
   work: FolderKanban,
+  "how-i-work": ListOrdered,
   about: User,
   skills: Layers,
   contact: Mail,

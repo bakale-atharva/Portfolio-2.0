@@ -13,6 +13,7 @@ import {
   Inbox,
   Layers,
   LayoutTemplate,
+  ListOrdered,
   LogOut,
   Menu,
   Share2,
@@ -25,6 +26,7 @@ import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
 import { AboutSection } from "./sections/AboutSection";
 import { CaseStudiesSection } from "./sections/CaseStudiesSection";
 import { HeroSection } from "./sections/HeroSection";
+import { HowIWorkSection } from "./sections/HowIWorkSection";
 import { MessagesSection } from "./sections/MessagesSection";
 import { MetricsSection } from "./sections/MetricsSection";
 import { ProfileSection } from "./sections/ProfileSection";
@@ -43,6 +45,7 @@ const TABS = [
   { key: "projects", label: "Projects", shortcut: "5", icon: FolderKanban, Component: ProjectsSection },
   { key: "case-studies", label: "Case studies", shortcut: "c", icon: BookOpen, Component: CaseStudiesSection },
   { key: "services", label: "Services", shortcut: "6", icon: Briefcase, Component: ServicesSection },
+  { key: "how-i-work", label: "How I work", shortcut: "h", icon: ListOrdered, Component: HowIWorkSection },
   { key: "skills", label: "Skills", shortcut: "7", icon: Layers, Component: SkillGroupsSection },
   { key: "social", label: "Social", shortcut: "8", icon: Share2, Component: SocialLinksSection },
   { key: "seo", label: "SEO", shortcut: "9", icon: Globe, Component: SeoSection },

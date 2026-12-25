@@ -19,6 +19,7 @@ export type {
   HeroContent,
   HeroPanelBadge,
   HeroPanelStat,
+  HowIWorkContent,
   Metric,
   PortfolioContent,
   Profile,
