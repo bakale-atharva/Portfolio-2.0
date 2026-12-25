@@ -12,6 +12,7 @@ export default defineConfig({
       "convex/**/*.test.ts",
       "components/**/*.test.tsx",
       "app/**/*.test.ts",
+      "content/**/*.test.ts",
     ],
     server: { deps: { inline: ["convex-test"] } },
   },
