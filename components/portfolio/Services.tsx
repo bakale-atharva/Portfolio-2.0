@@ -9,9 +9,10 @@ import { SectionHeader } from "@/components/portfolio/SectionHeader";
 interface ServicesProps {
   services: Service[];
   projects: Project[];
+  step: string;
 }
 
-export function Services({ services, projects }: ServicesProps) {
+export function Services({ services, projects, step }: ServicesProps) {
   return (
     <section
       id="services"
@@ -19,7 +20,8 @@ export function Services({ services, projects }: ServicesProps) {
     >
       <Container>
         <SectionHeader
-          label="// 02 SERVICES & OFFERS"
+          label="SERVICES & OFFERS"
+          step={step}
           title="Specialized capabilities"
           blurb="Tailored engineering and architecture services for teams demanding precision and speed."
           meta={<span>{String(services.length).padStart(2, "0")} OFFERS</span>}

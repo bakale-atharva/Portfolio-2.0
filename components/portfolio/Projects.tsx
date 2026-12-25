@@ -19,6 +19,7 @@ import { outsideUrl, projectPath } from "@/lib/project";
 interface ProjectsProps {
   projects: Project[];
   categories?: ProjectCategory[];
+  step: string;
 }
 
 const INITIAL_PLATES = 4;
@@ -30,7 +31,7 @@ const ROW_COLUMNS =
 
 const PRESET_CATEGORIES = ["Featured", "Convex", "Clerk", "Tailwind"];
 
-export function Projects({ projects, categories }: ProjectsProps) {
+export function Projects({ projects, categories, step }: ProjectsProps) {
   const hasFeatured = useMemo(
     () =>
       projects.some((p) =>
@@ -136,7 +137,8 @@ export function Projects({ projects, categories }: ProjectsProps) {
     >
       <Container>
         <SectionHeader
-          label="// 01 SELECTED WORK"
+          label="SELECTED WORK"
+          step={step}
           title="Projects"
           blurb="Selected production applications, design systems, and creative technology builds."
           meta={

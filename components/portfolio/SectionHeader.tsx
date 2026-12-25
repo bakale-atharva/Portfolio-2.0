@@ -3,6 +3,8 @@ import { Reveal } from "@/components/motion/Reveal";
 
 interface SectionHeaderProps {
   label: string;
+  /** Place on the page. Wins over a number written in the label. */
+  step?: string;
   title?: ReactNode;
   blurb?: ReactNode;
   meta?: ReactNode;
@@ -17,12 +19,15 @@ export function parseSectionLabel(label: string) {
 
 export function SectionHeader({
   label,
+  step: place,
   title,
   blurb,
   meta,
   className = "",
 }: SectionHeaderProps) {
-  const { step, text } = parseSectionLabel(label);
+  const parsed = parseSectionLabel(label);
+  const step = place ?? parsed.step;
+  const { text } = parsed;
 
   return (
     <Reveal yOffset={4}>

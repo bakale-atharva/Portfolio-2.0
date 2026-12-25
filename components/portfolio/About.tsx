@@ -7,9 +7,10 @@ import { SectionHeader } from "@/components/portfolio/SectionHeader";
 interface AboutProps {
   profile: Profile;
   about: AboutContent;
+  step: string;
 }
 
-export function About({ profile, about }: AboutProps) {
+export function About({ profile, about, step }: AboutProps) {
   return (
     <section
       id="about"
@@ -18,6 +19,7 @@ export function About({ profile, about }: AboutProps) {
       <Container>
         <SectionHeader
           label={about.sectionLabel}
+          step={step}
           title={about.heading}
           blurb={about.intro}
           meta={<span>{profile.location}</span>}

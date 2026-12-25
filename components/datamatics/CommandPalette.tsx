@@ -17,9 +17,11 @@ import {
   Terminal,
   User,
   Wrench,
+  type LucideIcon,
 } from "lucide-react";
 import type { Project } from "@/lib/content";
 import { projectPath } from "@/lib/project";
+import type { HomeSection, SectionId } from "@/lib/sections";
 import { applyTheme } from "@/lib/theme";
 import { enterWorld, exitWorld, useWorld } from "@/lib/world/store";
 import { openTwinDrawer } from "@/components/portfolio/TwinDrawer";
@@ -33,10 +35,19 @@ interface CommandItem {
   onSelect: () => void;
 }
 
+const SECTION_ICONS: Record<SectionId, LucideIcon> = {
+  services: Wrench,
+  work: FolderKanban,
+  about: User,
+  skills: Layers,
+  contact: Mail,
+};
+
 interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   projects: Project[];
+  sections: HomeSection[];
   email: string;
   resumeUrl: string;
 }
@@ -45,6 +56,7 @@ export function CommandPalette({
   open,
   onOpenChange,
   projects,
+  sections,
   email,
   resumeUrl,
 }: CommandPaletteProps) {
@@ -59,63 +71,20 @@ export function CommandPalette({
   );
 
   const items = useMemo<CommandItem[]>(() => {
-    const navItems: CommandItem[] = [
-      {
-        id: "nav-work",
+    const navItems: CommandItem[] = sections.map(({ id, name, step }) => {
+      const Icon = SECTION_ICONS[id];
+      return {
+        id: `nav-${id}`,
         group: "NAVIGATION",
-        label: "Jump to Selected Work",
-        hint: "01",
-        icon: <FolderKanban className="size-4" />,
+        label: `Go to ${name}`,
+        hint: step,
+        icon: <Icon className="size-4" />,
         onSelect: () => {
-          document.getElementById("work")?.scrollIntoView({ behavior: "smooth" });
+          document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
           onOpenChange(false);
         },
-      },
-      {
-        id: "nav-services",
-        group: "NAVIGATION",
-        label: "Jump to Capabilities",
-        hint: "02",
-        icon: <Wrench className="size-4" />,
-        onSelect: () => {
-          document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
-          onOpenChange(false);
-        },
-      },
-      {
-        id: "nav-skills",
-        group: "NAVIGATION",
-        label: "Jump to Stack & Disciplines",
-        hint: "03",
-        icon: <Layers className="size-4" />,
-        onSelect: () => {
-          document.getElementById("skills")?.scrollIntoView({ behavior: "smooth" });
-          onOpenChange(false);
-        },
-      },
-      {
-        id: "nav-about",
-        group: "NAVIGATION",
-        label: "Jump to About & Profile",
-        hint: "04",
-        icon: <User className="size-4" />,
-        onSelect: () => {
-          document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
-          onOpenChange(false);
-        },
-      },
-      {
-        id: "nav-contact",
-        group: "NAVIGATION",
-        label: "Jump to Contact",
-        hint: "05",
-        icon: <Mail className="size-4" />,
-        onSelect: () => {
-          document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-          onOpenChange(false);
-        },
-      },
-    ];
+      };
+    });
 
     const projectItems: CommandItem[] = projects.map((project, idx) => ({
       id: `prj-${project.slug}`,
@@ -218,7 +187,7 @@ export function CommandPalette({
 
     // Page sections are out of reach behind the world.
     return [...(inWorld ? [] : navItems), ...projectItems, ...actionItems];
-  }, [projects, email, resumeUrl, copied, onOpenChange, inWorld, hasWorld, router]);
+  }, [projects, sections, email, resumeUrl, copied, onOpenChange, inWorld, hasWorld, router]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

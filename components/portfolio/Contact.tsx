@@ -11,9 +11,10 @@ import { SectionHeader } from "@/components/portfolio/SectionHeader";
 interface ContactProps {
   profile: Profile;
   socialLinks: SocialLink[];
+  step: string;
 }
 
-export function Contact({ profile, socialLinks }: ContactProps) {
+export function Contact({ profile, socialLinks, step }: ContactProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -33,7 +34,8 @@ export function Contact({ profile, socialLinks }: ContactProps) {
     >
       <Container>
         <SectionHeader
-          label="// 05 INITIATE CONTACT"
+          label="INITIATE CONTACT"
+          step={step}
           title="Start a project."
           blurb="Direct communication for engineering leadership, product builds, and technical advisory."
           meta={<span>{profile.availability}</span>}

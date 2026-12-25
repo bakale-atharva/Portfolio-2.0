@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Menu, X, ArrowUpRight, Search, Bot } from "lucide-react";
 import type { Profile, Project } from "@/lib/content";
+import type { HomeSection } from "@/lib/sections";
 import { Mark } from "@/components/datamatics/Marks";
 import { CommandPalette } from "@/components/datamatics/CommandPalette";
 import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
@@ -12,16 +13,12 @@ import { openTwinDrawer } from "@/components/portfolio/TwinDrawer";
 interface HeaderProps {
   profile: Profile;
   projects: Project[];
+  sections: HomeSection[];
 }
 
-const navLinks = [
-  { index: "01", name: "Work", href: "#work" },
-  { index: "02", name: "Services", href: "#services" },
-  { index: "03", name: "Skills", href: "#skills" },
-  { index: "04", name: "About", href: "#about" },
-];
-
-export function Header({ profile, projects }: HeaderProps) {
+export function Header({ profile, projects, sections }: HeaderProps) {
+  // Contact has its own button.
+  const navLinks = sections.filter(({ id }) => id !== "contact");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
@@ -51,17 +48,17 @@ export function Header({ profile, projects }: HeaderProps) {
 
           {/* Center: Desktop Navigation */}
           <nav
-            className="hidden md:flex items-center gap-6"
+            className="hidden lg:flex items-center gap-5"
             aria-label="Main Navigation"
           >
             {navLinks.map((link) => (
               <a
-                key={link.href}
-                href={link.href}
+                key={link.id}
+                href={`#${link.id}`}
                 className="group inline-flex items-center gap-1.5 text-[13.5px] text-muted-foreground hover:text-foreground transition-colors"
               >
                 <span className="data text-[11px] text-faint group-hover:text-foreground transition-colors">
-                  {link.index}
+                  {link.step}
                 </span>
                 <span>{link.name}</span>
               </a>
@@ -83,7 +80,7 @@ export function Header({ profile, projects }: HeaderProps) {
               aria-label="Ask AI Twin"
             >
               <Bot className="size-3.5" aria-hidden="true" />
-              <span className="hidden lg:inline">AI Twin</span>
+              <span className="hidden xl:inline">AI Twin</span>
             </button>
 
             <button
@@ -93,7 +90,7 @@ export function Header({ profile, projects }: HeaderProps) {
               aria-label="Open command palette"
             >
               <Search className="size-3.5" aria-hidden="true" />
-              <span className="hidden lg:inline">Commands</span>
+              <span className="hidden xl:inline">Commands</span>
               <kbd className="data text-[11px] opacity-60 pointer-coarse:hidden">
                 ⌘K
               </kbd>
@@ -110,7 +107,7 @@ export function Header({ profile, projects }: HeaderProps) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden inline-flex items-center justify-center size-8 border border-rule text-foreground hover:border-foreground transition-colors"
+              className="lg:hidden inline-flex items-center justify-center size-8 border border-rule text-foreground hover:border-foreground transition-colors"
               aria-expanded={mobileMenuOpen}
               aria-label="Toggle navigation menu"
             >
@@ -125,21 +122,21 @@ export function Header({ profile, projects }: HeaderProps) {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-b border-rule bg-background px-3 py-4 space-y-4">
+          <div className="lg:hidden border-b border-rule bg-background px-3 py-4 space-y-4">
             <nav
               className="flex flex-col divide-y divide-border border-y border-border"
               aria-label="Mobile Navigation"
             >
               {navLinks.map((link) => (
                 <a
-                  key={link.href}
-                  href={link.href}
+                  key={link.id}
+                  href={`#${link.id}`}
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center justify-between h-11 px-1 text-[14px] text-foreground hover:bg-tile transition-colors"
                 >
                   <span>{link.name}</span>
                   <span className="data text-[11px] text-muted-foreground">
-                    {link.index}
+                    {link.step}
                   </span>
                 </a>
               ))}
@@ -188,6 +185,7 @@ export function Header({ profile, projects }: HeaderProps) {
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
         projects={projects}
+        sections={sections}
         email={profile.email}
         resumeUrl={profile.resumeUrl}
       />

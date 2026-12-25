@@ -5,9 +5,10 @@ import { SectionHeader } from "@/components/portfolio/SectionHeader";
 
 interface SkillsProps {
   skillGroups: SkillGroup[];
+  step: string;
 }
 
-export function Skills({ skillGroups }: SkillsProps) {
+export function Skills({ skillGroups, step }: SkillsProps) {
   const totalSkills = skillGroups.reduce(
     (sum, group) => sum + group.skills.length,
     0,
@@ -20,7 +21,8 @@ export function Skills({ skillGroups }: SkillsProps) {
     >
       <Container>
         <SectionHeader
-          label="// 03 TECHNICAL CAPABILITIES"
+          label="TECHNICAL CAPABILITIES"
+          step={step}
           title="Stack & disciplines"
           blurb="Full-spectrum technical execution from front-end design systems to edge backend logic."
           meta={

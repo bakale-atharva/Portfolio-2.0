@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { PortfolioContent } from "@/lib/content";
 import { getPortfolioContent } from "@/lib/portfolio";
+import { homeSections, type SectionId } from "@/lib/sections";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { Header } from "@/components/portfolio/Header";
 import { Hero } from "@/components/portfolio/Hero";
@@ -66,22 +67,35 @@ export async function PortfolioPage({
     socialLinks,
   } = content;
 
+  const sections = homeSections();
+  const render: Record<SectionId, (step: string) => ReactNode> = {
+    services: (step) => (
+      <Services services={services} projects={projects} step={step} />
+    ),
+    work: (step) => (
+      <Projects projects={projects} categories={projectCategories} step={step} />
+    ),
+    about: (step) => <About profile={profile} about={about} step={step} />,
+    skills: (step) => <Skills skillGroups={skillGroups} step={step} />,
+    contact: (step) => (
+      <Contact profile={profile} socialLinks={socialLinks} step={step} />
+    ),
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <SmoothScroll />
       <div className="scroll-progress" aria-hidden="true" />
 
-      <Header profile={profile} projects={projects} />
+      <Header profile={profile} projects={projects} sections={sections} />
       <main id="top" className="grow">
         <Hero profile={profile} hero={hero} backdrop={world?.(content)} />
         <ProofRail metrics={metrics} />
-        <Projects projects={projects} categories={projectCategories} />
-        <Services services={services} projects={projects} />
-        <Skills skillGroups={skillGroups} />
-        <About profile={profile} about={about} />
-        <Contact profile={profile} socialLinks={socialLinks} />
+        {sections.map(({ id, step }) => (
+          <Fragment key={id}>{render[id](step)}</Fragment>
+        ))}
       </main>
-      <Footer profile={profile} />
+      <Footer profile={profile} sections={sections} />
       <TwinDrawer ownerName={profile.name} />
       <ConsentBanner />
     </div>

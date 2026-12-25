@@ -13,7 +13,7 @@ const service: Service = {
 };
 const render = (extra: Partial<Service>) =>
   renderToStaticMarkup(
-    <Services services={[{ ...service, ...extra }]} projects={[project]} />,
+    <Services services={[{ ...service, ...extra }]} projects={[project]} step="01" />,
   );
 
 it("shows only what a service has", () => {
