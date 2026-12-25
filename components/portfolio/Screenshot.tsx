@@ -1,7 +1,8 @@
 import Image from "next/image";
+import { ScrollWarp } from "@/components/motion/ScrollWarp";
 import { canResize } from "@/lib/project";
 
-/** Fills its parent, which sets the shape. Check the address with `imageUrl` first. */
+/** Fills its parent, which sets the shape and clips it. Check the address with `imageUrl` first. */
 export function Screenshot({
   src,
   alt,
@@ -17,15 +18,17 @@ export function Screenshot({
   className?: string;
 }) {
   return (
-    <Image
-      src={src}
-      alt={alt}
-      fill
-      sizes={sizes}
-      unoptimized={!canResize(src)}
-      loading={eager ? "eager" : "lazy"}
-      fetchPriority={eager ? "high" : "auto"}
-      className={`object-cover grayscale contrast-[1.04] ${className}`}
-    />
+    <ScrollWarp>
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        unoptimized={!canResize(src)}
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : "auto"}
+        className={`object-cover grayscale contrast-[1.04] ${className}`}
+      />
+    </ScrollWarp>
   );
 }

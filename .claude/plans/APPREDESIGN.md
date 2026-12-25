@@ -444,7 +444,7 @@ Already committed. The remaining domain work is in Phase 7.
   The real text is always present for screen readers and search, and never shifts the layout.
 - [x] **6.4** `feat: wipe between pages like a scanner`
   A project's screenshot becomes its page header. Use what the bundled Next.js docs support, with ordinary navigation as the fallback.
-- [ ] **6.5** `feat: distort screenshots with scroll speed`
+- [x] **6.5** `feat: distort screenshots with scroll speed`
   Subtle on desktop, lighter on phones, off for reduced motion.
 - [ ] **6.6** `feat: draw case study diagrams while reading`
   Complete and readable without scripts.
