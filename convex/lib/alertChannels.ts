@@ -22,7 +22,25 @@ interface AlertChannel {
 /** A failure whose message is safe to store and show in the inbox. */
 export class AlertError extends Error {}
 
-export const alertChannels: Partial<Record<AlertChannelName, AlertChannel>> = {};
+/** Says only that someone wrote. Their details stay in the dashboard. */
+const notice = ({ dashboardUrl }: Alert) =>
+  ["New enquiry from your portfolio.", dashboardUrl].filter(Boolean).join("\n");
+
+export const alertChannels: Partial<Record<AlertChannelName, AlertChannel>> = {
+  telegram: {
+    isOn: () =>
+      Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),
+    send: (alert) =>
+      postJson(
+        `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`,
+        {
+          chat_id: process.env.TELEGRAM_CHAT_ID,
+          text: notice(alert),
+          link_preview_options: { is_disabled: true },
+        },
+      ),
+  },
+};
 
 export function channelsOn(): AlertChannelName[] {
   return (Object.keys(alertChannels) as AlertChannelName[]).filter((name) =>

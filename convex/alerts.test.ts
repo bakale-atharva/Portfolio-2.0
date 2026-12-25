@@ -46,6 +46,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   useChannels(real);
 });
 
@@ -114,6 +115,41 @@ it("does nothing without settings, or for spam", async () => {
   });
   await settle();
   expect(send).not.toHaveBeenCalled();
+});
+
+/** Runs one real sender and returns the request it made. */
+async function requestFrom(channel: keyof typeof real) {
+  const fetched = vi.fn(async (url: string, init: RequestInit) => {
+    void [url, init];
+    return new Response("{}");
+  });
+  vi.stubGlobal("fetch", fetched);
+  await real[channel]?.send({
+    name: "Asha",
+    email: "asha@example.com",
+    message: "@everyone Hello",
+    dashboardUrl: "https://example.com/dashboard",
+  });
+  const [url, init] = fetched.mock.calls[0];
+  return { url, body: String(init.body) };
+}
+
+function expectNoticeOnly(body: string) {
+  expect(body).toContain("https://example.com/dashboard");
+  for (const detail of ["Asha", "asha@", "Hello", "everyone"]) {
+    expect(body).not.toContain(detail);
+  }
+}
+
+it("tells Telegram only that someone wrote", async () => {
+  expect(real.telegram?.isOn()).toBe(false);
+  vi.stubEnv("TELEGRAM_BOT_TOKEN", "123:abc");
+  vi.stubEnv("TELEGRAM_CHAT_ID", "42");
+  expect(real.telegram?.isOn()).toBe(true);
+  const { url, body } = await requestFrom("telegram");
+  expect(url).toBe("https://api.telegram.org/bot123:abc/sendMessage");
+  expect(JSON.parse(body).chat_id).toBe("42");
+  expectNoticeOnly(body);
 });
 
 it("reports only the status of a refused request", async () => {

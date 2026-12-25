@@ -374,7 +374,7 @@ Already committed. The remaining domain work is in Phase 7.
   The shared part: runs after saving, handles each channel separately, limits alerts to 10 an hour per channel, records the result, and shows failures in the inbox. *Done when* tests prove a failing channel affects neither the enquiry nor the other channels.
 - [ ] **4.8** `feat: add email alerts`
   Compare current free tiers and get the user's choice first. Visitor text is escaped, and replies go to the visitor.
-- [ ] **4.9** `feat: add Telegram alerts`
+- [x] **4.9** `feat: add Telegram alerts`
   A notice and a dashboard link only.
 - [ ] **4.10** `feat: add Discord alerts`
   A notice and a dashboard link only, with mentions disabled.
