@@ -471,8 +471,9 @@ Already committed. The remaining domain work is in Phase 7.
   `NEXT_PUBLIC_SITE_URL` controls canonical tags, sitemap, robots, share images and alert links. The dashboard value is the backup.
 - [x] **7.2** `feat: describe the site to search engines`
   Structured data for you, your services and projects, using only facts shown on the page.
-- [ ] **7.3** `perf: meet the loading and frame-rate targets`
+- [x] **7.3** `perf: meet the loading and frame-rate targets`
   Measure first. Record before and after figures in Velo.
+  Measured 2026-12-25: every target was already met, so nothing changed. Throttled phone (slow 4G, CPU slowed 4×): main text at 1.0–1.6s on `/`, 1.3–1.7s on a project page. City code 252KB compressed, loaded after the page. City at 60fps on desktop and with the CPU slowed 6×. No real mid-range phone was available.
 - [ ] **7.4** `fix: complete the accessibility pass`
   Keyboard, focus, contrast, screen reader, 200% zoom and reduced motion on every page.
 - [ ] **7.5** `fix: resolve browser and phone issues`
