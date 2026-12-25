@@ -25,9 +25,13 @@ const STORED = [
     purpose: "Remembers light or dark.",
   },
   {
-    key: "portfolio_twin_visitor_id",
+    key: "twin_chat",
+    purpose: "Reopens your AI Twin chat when you come back within the hour.",
+  },
+  {
+    key: "twin_pass",
     purpose:
-      "A random ID that reopens your AI Twin chat when you come back. It is not linked to your name.",
+      "A random pass that keeps your AI Twin chat private to you. It is not linked to your name.",
   },
 ];
 
@@ -110,10 +114,22 @@ export default async function PrivacyPage() {
                 AI Twin messages
               </h2>
               <p>
-                If you open the AI Twin, your random ID and the messages you
-                send are stored in this site&apos;s database and passed to an AI
-                provider to write the reply. Please don&apos;t send anything
-                sensitive.
+                When you send the AI Twin a message, Vercel, the service that
+                hosts this site, runs the chat and passes it to a free AI model
+                through NVIDIA or OpenRouter. They have their own rules for what
+                they keep, so please don&apos;t send anything sensitive.
+              </p>
+              <p>
+                A chat ends after an hour without messages, and its contents are
+                then deleted from Vercel. A record that a chat took place, with
+                its random ID, can stay longer.
+              </p>
+              <p>
+                To limit how much anyone can use it, the site&apos;s database
+                counts messages against your random ID and a code made from your
+                network address. The address can&apos;t be read back from the
+                code, and the code changes every day. What you write is not
+                saved there.
               </p>
             </section>
 

@@ -423,7 +423,7 @@ Already committed. The remaining domain work is in Phase 7.
   New drawer with streaming, stop, retry, resting and error states, and a full-height sheet on phones. Behind a setting, so the old Twin remains the default.
 - [x] **5.11** `test: add Twin evals`
   Facts, unknown answers, off-topic requests, prompt injection, each tool, and the same questions asked of the old Twin.
-- [ ] **5.12** `feat: switch the site to the eve Twin`
+- [x] **5.12** `feat: switch the site to the eve Twin`
   Only after evals pass and the user has tried it. Updates `/privacy` in the same commit. The setting can switch back.
 - [ ] **5.13** `refactor: remove the old Twin chat code`
   Removes the old agent, its unused functions and `@convex-dev/agent`. Knowledge notes and search stay.

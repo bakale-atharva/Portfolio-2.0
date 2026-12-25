@@ -103,7 +103,7 @@ export async function PortfolioPage() {
         ))}
       </main>
       <Footer profile={profile} sections={sections} />
-      {process.env.TWIN_VERSION === "eve" ? (
+      {process.env.TWIN_VERSION !== "old" ? (
         <TwinSheet
           name={profile.name}
           site={{
