@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { SignOutButton } from "@clerk/nextjs";
 import {
   BarChart3,
+  BookOpen,
   Bot,
   Briefcase,
   ExternalLink,
@@ -22,6 +23,7 @@ import {
 import { Mark } from "@/components/datamatics/Marks";
 import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
 import { AboutSection } from "./sections/AboutSection";
+import { CaseStudiesSection } from "./sections/CaseStudiesSection";
 import { HeroSection } from "./sections/HeroSection";
 import { MessagesSection } from "./sections/MessagesSection";
 import { MetricsSection } from "./sections/MetricsSection";
@@ -39,6 +41,7 @@ const TABS = [
   { key: "about", label: "About", shortcut: "3", icon: Sparkles, Component: AboutSection },
   { key: "metrics", label: "Metrics", shortcut: "4", icon: BarChart3, Component: MetricsSection },
   { key: "projects", label: "Projects", shortcut: "5", icon: FolderKanban, Component: ProjectsSection },
+  { key: "case-studies", label: "Case studies", shortcut: "c", icon: BookOpen, Component: CaseStudiesSection },
   { key: "services", label: "Services", shortcut: "6", icon: Briefcase, Component: ServicesSection },
   { key: "skills", label: "Skills", shortcut: "7", icon: Layers, Component: SkillGroupsSection },
   { key: "social", label: "Social", shortcut: "8", icon: Share2, Component: SocialLinksSection },

@@ -2,11 +2,13 @@ import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { assertOwner } from "./lib/owner";
+import { resolveStorageUrl, toProject } from "./lib/projects";
 import schema from "./schema";
 import {
   caseStudyScreenshotFields,
   caseStudyTextFields,
   caseStudyValidator,
+  projectValidator,
   type CaseStudy,
 } from "./validators";
 
@@ -18,6 +20,13 @@ const screenshotInput = v.object({
   ...caseStudyScreenshotFields,
   storageId: v.optional(v.id("_storage")),
 });
+
+async function findBySlug(ctx: QueryCtx, slug: string) {
+  return await ctx.db
+    .query("projects")
+    .withIndex("by_slug", (q) => q.eq("slug", slug))
+    .take(MAX_SLUG_MATCHES);
+}
 
 async function findByProject(ctx: QueryCtx, projectId: Id<"projects">) {
   return await ctx.db
@@ -36,9 +45,7 @@ async function toCaseStudy(
 ): Promise<CaseStudy> {
   const screenshots = await Promise.all(
     doc.screenshots.map(async ({ image, alt, caption, storageId }) => ({
-      image: storageId
-        ? ((await ctx.storage.getUrl(storageId)) ?? image)
-        : image,
+      image: await resolveStorageUrl(ctx, storageId, image),
       alt,
       caption,
     })),
@@ -65,10 +72,7 @@ export const getPublished = query({
   args: { slug: v.string() },
   returns: v.union(caseStudyValidator, v.null()),
   handler: async (ctx, args) => {
-    const matches = await ctx.db
-      .query("projects")
-      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
-      .take(MAX_SLUG_MATCHES);
+    const matches = await findBySlug(ctx, args.slug);
     const project = matches.find((match) => match.published);
     if (!project) return null;
     const doc = await findByProject(ctx, project._id);
@@ -86,14 +90,25 @@ export const list = query({
   },
 });
 
-/** Owner only: a case study as visitors would see it, published or not. */
+/** Owner only: a project's page as visitors would see it once published. */
 export const getPreview = query({
-  args: { projectId: v.id("projects") },
-  returns: v.union(caseStudyValidator, v.null()),
+  args: { slug: v.string() },
+  returns: v.union(
+    v.object({
+      project: projectValidator,
+      study: v.union(caseStudyValidator, v.null()),
+    }),
+    v.null(),
+  ),
   handler: async (ctx, args) => {
     await assertOwner(ctx);
-    const doc = await findByProject(ctx, args.projectId);
-    return doc ? await toCaseStudy(ctx, doc) : null;
+    const [project] = await findBySlug(ctx, args.slug);
+    if (!project) return null;
+    const doc = await findByProject(ctx, project._id);
+    return {
+      project: await toProject(ctx, project),
+      study: doc ? await toCaseStudy(ctx, doc) : null,
+    };
   },
 });
 

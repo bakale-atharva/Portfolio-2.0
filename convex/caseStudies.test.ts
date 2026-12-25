@@ -60,12 +60,12 @@ describe("case studies", () => {
       ).toBeNull();
       await expect(visitor.query(api.caseStudies.list, {})).rejects.toThrow();
       await expect(
-        visitor.query(api.caseStudies.getPreview, { projectId }),
+        visitor.query(api.caseStudies.getPreview, { slug: "atlas" }),
       ).rejects.toThrow();
     }
     expect(
-      await owner.query(api.caseStudies.getPreview, { projectId }),
-    ).toEqual(study);
+      await owner.query(api.caseStudies.getPreview, { slug: "atlas" }),
+    ).toMatchObject({ project: { title: "Atlas" }, study });
   });
 
   it("shows a published case study without the owner's notes", async () => {

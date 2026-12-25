@@ -2,8 +2,9 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
-import type { MutationCtx, QueryCtx } from "./_generated/server";
+import type { MutationCtx } from "./_generated/server";
 import { assertOwner } from "./lib/owner";
+import { resolveStorageUrl, toProject } from "./lib/projects";
 import {
   aboutFields,
   heroFields,
@@ -17,7 +18,6 @@ import {
   skillGroupFields,
   socialLinkFields,
   type Metric,
-  type Project,
   type Service,
   type SkillGroup,
   type SocialLink,
@@ -64,38 +64,6 @@ function toSocialLink(doc: Doc<"socialLinks">): SocialLink {
   return {
     name: doc.name,
     url: doc.url,
-  };
-}
-
-/**
- * An uploaded file wins over the seeded `public/` path, but a storage id whose
- * file has been deleted falls back rather than rendering a broken image.
- */
-async function resolveStorageUrl(
-  ctx: QueryCtx,
-  storageId: Doc<"projects">["imageStorageId"],
-  fallback: string,
-): Promise<string> {
-  if (!storageId) return fallback;
-  return (await ctx.storage.getUrl(storageId)) ?? fallback;
-}
-
-async function toProject(
-  ctx: QueryCtx,
-  doc: Doc<"projects">,
-): Promise<Project> {
-  return {
-    slug: doc.slug,
-    title: doc.title,
-    summary: doc.summary,
-    role: doc.role,
-    year: doc.year,
-    technologies: doc.technologies,
-    categories: doc.categories ?? [],
-    image: await resolveStorageUrl(ctx, doc.imageStorageId, doc.image),
-    liveUrl: doc.liveUrl,
-    githubUrl: doc.githubUrl,
-    layout: doc.layout,
   };
 }
 

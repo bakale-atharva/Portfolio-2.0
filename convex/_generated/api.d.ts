@@ -14,6 +14,7 @@ import type * as files from "../files.js";
 import type * as lib_aiProviders from "../lib/aiProviders.js";
 import type * as lib_contact from "../lib/contact.js";
 import type * as lib_owner from "../lib/owner.js";
+import type * as lib_projects from "../lib/projects.js";
 import type * as lib_rateLimits from "../lib/rateLimits.js";
 import type * as messages from "../messages.js";
 import type * as portfolio from "../portfolio.js";
@@ -38,6 +39,7 @@ declare const fullApi: ApiFromModules<{
   "lib/aiProviders": typeof lib_aiProviders;
   "lib/contact": typeof lib_contact;
   "lib/owner": typeof lib_owner;
+  "lib/projects": typeof lib_projects;
   "lib/rateLimits": typeof lib_rateLimits;
   messages: typeof messages;
   portfolio: typeof portfolio;
