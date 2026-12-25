@@ -13,10 +13,10 @@ export default defineTool({
       .describe("projectSlug values from search_portfolio results"),
   }),
   async execute({ slugs }) {
-    const { projectSlugs } = await askSite();
-    const known = [...new Set(slugs)].filter((s) => projectSlugs.includes(s));
+    const published = (await askSite()).projects.map(({ slug }) => slug);
+    const known = [...new Set(slugs)].filter((s) => published.includes(s));
     if (known.length === 0) {
-      throw new Error(`No such project. Choose from: ${projectSlugs.join(", ")}`);
+      throw new Error(`No such project. Choose from: ${published.join(", ")}`);
     }
     return { slugs: known };
   },

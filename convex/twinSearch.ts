@@ -33,7 +33,7 @@ export const published = internalQuery({
 export const site = internalQuery({
   args: {},
   returns: v.object({
-    projectSlugs: v.array(v.string()),
+    projects: v.array(v.object({ slug: v.string(), title: v.string() })),
     services: v.array(v.string()),
     hasHowIWork: v.boolean(),
   }),
@@ -47,7 +47,7 @@ export const site = internalQuery({
       ctx.db.query("howIWork").first(),
     ]);
     return {
-      projectSlugs: projects.map(({ slug }) => slug),
+      projects: projects.map(({ slug, title }) => ({ slug, title })),
       services: services.map(({ title }) => title),
       hasHowIWork: finishedSteps(howIWork).length > 0,
     };

@@ -202,7 +202,7 @@ describe("the Twin's search", () => {
       });
     expect((await ask("wrong")).status).toBe(401);
     expect(await (await ask("s".repeat(32))).json()).toEqual({
-      projectSlugs: ["resolvd"],
+      projects: [{ slug: "resolvd", title: "Resolvd" }],
       services: [],
       hasHowIWork: false,
     });

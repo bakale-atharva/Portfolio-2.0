@@ -4,7 +4,10 @@ import offerSection from "../tools/offer_section";
 import showProjects from "../tools/show_projects";
 
 const site = {
-  projectSlugs: ["nook", "vyx"],
+  projects: [
+    { slug: "nook", title: "Nook" },
+    { slug: "vyx", title: "Vyx" },
+  ],
   services: ["Rescue"],
   hasHowIWork: false,
 };

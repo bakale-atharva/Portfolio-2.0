@@ -9,6 +9,9 @@ import { MAX_MESSAGE_LENGTH } from "../../lib/twinChat";
 import { checkPass, type Visitor } from "../../lib/twinPass";
 import { askConvex } from "./convex";
 
+export const resting = () =>
+  new HttpError(503, { code: "resting", message: "The Twin is resting." });
+
 /** Counts a request against the caps. No clear "ok" means no reply. */
 export async function take(
   { id, network }: Visitor,
@@ -24,10 +27,7 @@ export async function take(
   if (verdict === "slow down") {
     throw new TooManyRequestsError({ retryAfter: 180 });
   }
-  throw new HttpError(503, {
-    code: "resting",
-    message: "The Twin is resting.",
-  });
+  throw resting();
 }
 
 const FIELDS = ["message", "clientContext", "idempotencyKey", "operationId"];
