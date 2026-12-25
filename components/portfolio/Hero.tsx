@@ -1,23 +1,30 @@
+import type { ReactNode } from "react";
 import { ArrowDownRight, ArrowRight, MapPin } from "lucide-react";
 import type { HeroContent, Profile } from "@/lib/content";
 import { TickBar } from "@/components/datamatics/Marks";
+import { EnterWorldButton } from "@/components/world/EnterWorldButton";
 import { Container } from "@/components/portfolio/Container";
 
 interface HeroProps {
   profile: Profile;
   hero: HeroContent;
+  /** The city behind the headline. */
+  backdrop: ReactNode;
 }
 
 function enterDelay(ms: number) {
   return { "--enter-delay": `${ms}ms` } as React.CSSProperties;
 }
 
-export function Hero({ profile, hero }: HeroProps) {
+export function Hero({ profile, hero, backdrop }: HeroProps) {
   const { panel } = hero;
 
   return (
-    <section className="border-b border-rule bg-background py-12 sm:py-16 lg:py-20">
-      <Container>
+    <section
+      className="relative border-b border-rule bg-background pt-12 pb-[34svh] sm:pt-16 lg:pt-20"
+    >
+      {backdrop}
+      <Container className="relative">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: Headline, Bio, CTAs */}
           <div className="lg:col-span-7 flex flex-col space-y-6">
@@ -65,9 +72,10 @@ export function Hero({ profile, hero }: HeroProps) {
               className="datamatics-enter flex flex-wrap items-center gap-3 pt-2"
               style={enterDelay(120)}
             >
+              <EnterWorldButton variant="hero" />
               <a
                 href={hero.primaryCta.href}
-                className="inline-flex items-center gap-2 h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/85 text-[14px] font-medium transition-colors"
+                className="tap inline-flex items-center gap-2 h-9 px-4 border border-rule bg-background text-foreground hover:border-foreground text-[14px] font-medium transition-colors"
               >
                 <span>{hero.primaryCta.label}</span>
                 <ArrowDownRight className="size-4" aria-hidden="true" />
@@ -75,7 +83,7 @@ export function Hero({ profile, hero }: HeroProps) {
 
               <a
                 href={hero.secondaryCta.href}
-                className="inline-flex items-center gap-2 h-9 px-4 border border-rule bg-transparent text-foreground hover:border-foreground text-[14px] font-medium transition-colors"
+                className="tap inline-flex items-center gap-2 h-9 px-4 border border-rule bg-background text-foreground hover:border-foreground text-[14px] font-medium transition-colors"
               >
                 <span>{hero.secondaryCta.label}</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -114,7 +122,7 @@ export function Hero({ profile, hero }: HeroProps) {
               {panel.stats.map((stat) => (
                 <div
                   key={stat.label}
-                  className="border-b border-border px-4 py-3 space-y-2"
+                  className="border-b border-border last:border-b-0 px-4 py-3 space-y-2"
                 >
                   <div className="flex justify-between items-center gap-4">
                     <span className="signal-label">{stat.label}</span>
@@ -130,24 +138,26 @@ export function Hero({ profile, hero }: HeroProps) {
                 </div>
               ))}
 
-              <div className="grid grid-cols-2 divide-x divide-rule">
-                {panel.badges.map((badge) => (
-                  <div key={badge.label} className="px-4 py-3 space-y-1.5">
-                    <div className="signal-label">{badge.label}</div>
-                    <div>
-                      <span
-                        className={`data text-[12px] ${
-                          badge.emphasis
-                            ? "inverted inline-flex h-5 items-center px-1.5 text-[11px] font-medium"
-                            : "text-foreground"
-                        }`}
-                      >
-                        {badge.value}
-                      </span>
+              {panel.badges.length > 0 && (
+                <div className="grid grid-cols-2 divide-x divide-rule">
+                  {panel.badges.map((badge) => (
+                    <div key={badge.label} className="px-4 py-3 space-y-1.5">
+                      <div className="signal-label">{badge.label}</div>
+                      <div>
+                        <span
+                          className={`data text-[12px] ${
+                            badge.emphasis
+                              ? "inverted inline-flex h-5 items-center px-1.5 text-[11px] font-medium"
+                              : "text-foreground"
+                          }`}
+                        >
+                          {badge.value}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

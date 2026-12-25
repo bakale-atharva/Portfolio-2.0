@@ -1,5 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { HashHistory } from "@/components/motion/HashHistory";
+import { THEME_SCRIPT } from "@/lib/consent";
 import { getPortfolioContent, FALLBACK_SEO } from "@/lib/portfolio";
 import "./globals.css";
 
@@ -15,9 +17,10 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-// Runs before first paint so `.dark` is on <html> with no flash.
-// Dark is the default theme in Datamatics; respects stored preference.
-const themeScript = `(function(){try{var s=localStorage.getItem("theme");var t=(s==="dark"||s==="light")?s:"dark";if(t==="dark"){document.documentElement.classList.add("dark");}else{document.documentElement.classList.remove("dark");}}catch(e){document.documentElement.classList.add("dark");}})();`;
+/** `cover` exposes the safe-area insets that the world's controls rely on. */
+export const viewport: Viewport = {
+  viewportFit: "cover",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getPortfolioContent();
@@ -33,31 +36,18 @@ export async function generateMetadata(): Promise<Metadata> {
       template: content ? `%s | ${content.profile.name}` : "%s",
     },
     description: seo.description,
-    alternates: {
-      canonical: seo.canonicalUrl,
-    },
+    // "./" is the page being viewed. Titles and descriptions follow the page's.
+    alternates: { canonical: "./" },
     openGraph: {
-      title: seo.title,
-      description: seo.description,
-      url: seo.canonicalUrl,
+      url: "./",
       siteName,
       locale: "en_US",
       type: "website",
       images: [
-        {
-          url: seo.ogImage,
-          width: 1200,
-          height: 630,
-          alt: seo.title,
-        },
+        { url: "/opengraph-image", width: 1200, height: 630, alt: siteName },
       ],
     },
-    twitter: {
-      card: "summary_large_image",
-      title: seo.title,
-      description: seo.description,
-      images: [seo.ogImage],
-    },
+    twitter: { card: "summary_large_image" },
     icons: {
       icon: "/icon.svg",
     },
@@ -72,14 +62,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // Smooth scrolling is for links within a page, not for changing pages.
+      data-scroll-behavior="smooth"
       className={`dark ${geist.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="bg-background text-foreground min-h-full">
         {children}
+        <HashHistory />
       </body>
     </html>
   );

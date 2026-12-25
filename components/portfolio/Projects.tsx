@@ -1,25 +1,37 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Code, ExternalLink, type LucideIcon } from "lucide-react";
 import type { Project, ProjectCategory } from "@/lib/content";
 import { SignalBand, StageGauge } from "@/components/datamatics/Marks";
 import { Container } from "@/components/portfolio/Container";
 import { SectionHeader } from "@/components/portfolio/SectionHeader";
 import { ProjectCard } from "@/components/portfolio/ProjectCard";
+import {
+  arriveAtList,
+  leaveList,
+  recallView,
+  rememberView,
+} from "@/lib/projectList";
+import { outsideUrl, projectPath } from "@/lib/project";
 
 interface ProjectsProps {
   projects: Project[];
   categories?: ProjectCategory[];
+  step: string;
 }
 
 const INITIAL_PLATES = 4;
 const INITIAL_INDEX = 10;
 const STEP_SIZE = 6;
 
+const ROW_COLUMNS =
+  "grid-cols-[52px_minmax(0,1fr)_auto] gap-3 md:grid-cols-[84px_64px_minmax(0,1fr)_180px_72px_96px] md:gap-4";
+
 const PRESET_CATEGORIES = ["Featured", "Convex", "Clerk", "Tailwind"];
 
-export function Projects({ projects, categories }: ProjectsProps) {
+export function Projects({ projects, categories, step }: ProjectsProps) {
   const hasFeatured = useMemo(
     () =>
       projects.some((p) =>
@@ -54,11 +66,25 @@ export function Projects({ projects, categories }: ProjectsProps) {
     return list;
   }, [projects, categories]);
 
-  const [view, setView] = useState<"plates" | "index">("index");
-  const [categoryFilter, setCategoryFilter] = useState<string>(() =>
-    hasFeatured ? "Featured" : "All",
+  // Only set when coming back from a project's page.
+  const [view, setView] = useState(() => recallView()?.view ?? "index");
+  const [categoryFilter, setCategoryFilter] = useState<string>(() => {
+    const recalled = recallView()?.category;
+    if (recalled && categoryOptions.includes(recalled)) return recalled;
+    return hasFeatured ? "Featured" : "All";
+  });
+  const [extraCount, setExtraCount] = useState(
+    () => recallView()?.extraCount ?? 0,
   );
-  const [extraCount, setExtraCount] = useState(0);
+
+  useEffect(() => {
+    rememberView({ view, category: categoryFilter, extraCount });
+  }, [view, categoryFilter, extraCount]);
+
+  useLayoutEffect(() => {
+    const scrollY = arriveAtList();
+    if (scrollY !== null) window.scrollTo({ top: scrollY, behavior: "instant" });
+  }, []);
 
   const initialLimit = view === "plates" ? INITIAL_PLATES : INITIAL_INDEX;
 
@@ -101,11 +127,18 @@ export function Projects({ projects, categories }: ProjectsProps) {
   return (
     <section
       id="work"
+      onClickCapture={(event) => {
+        const link = (event.target as Element).closest("a");
+        if (link && !link.target) {
+          leaveList(window.location.pathname, window.scrollY);
+        }
+      }}
       className="py-16 sm:py-24 border-b border-rule bg-background"
     >
       <Container>
         <SectionHeader
-          label="// 01 SELECTED WORK"
+          label="SELECTED WORK"
+          step={step}
           title="Projects"
           blurb="Selected production applications, design systems, and creative technology builds."
           meta={
@@ -138,11 +171,12 @@ export function Projects({ projects, categories }: ProjectsProps) {
                 <button
                   key={category}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
                     setCategoryFilter(category);
                     setExtraCount(0);
                   }}
-                  className={`data h-7 px-2.5 text-[11px] uppercase border transition-colors cursor-pointer ${
+                  className={`tap data h-7 px-2.5 text-[11px] uppercase border transition-colors cursor-pointer ${
                     active
                       ? "inverted border-foreground"
                       : "border-rule text-muted-foreground hover:border-foreground hover:text-foreground"
@@ -155,7 +189,7 @@ export function Projects({ projects, categories }: ProjectsProps) {
           </div>
 
           <div
-            role="radiogroup"
+            role="group"
             aria-label="Project layout"
             className="flex border border-rule"
           >
@@ -165,13 +199,12 @@ export function Projects({ projects, categories }: ProjectsProps) {
                 <button
                   key={mode}
                   type="button"
-                  role="radio"
-                  aria-checked={active}
+                  aria-pressed={active}
                   onClick={() => {
                     setView(mode);
                     setExtraCount(0);
                   }}
-                  className={`data h-8 px-3 text-[11px] uppercase transition-colors cursor-pointer ${
+                  className={`tap data h-8 px-3 text-[11px] uppercase transition-colors cursor-pointer ${
                     active
                       ? "inverted"
                       : "text-muted-foreground hover:text-foreground"
@@ -196,47 +229,56 @@ export function Projects({ projects, categories }: ProjectsProps) {
           </div>
         ) : (
           <div className="border-t border-rule">
-            <div className="data hidden md:grid grid-cols-[84px_64px_minmax(0,1fr)_180px_72px_96px] gap-4 h-9 items-center border-b border-rule px-3 text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+            <div className={`data hidden md:grid ${ROW_COLUMNS} h-9 items-center border-b border-rule pl-3 text-[11px] tracking-[0.14em] text-muted-foreground uppercase`}>
               <span>ID</span>
               <span>STATE</span>
               <span>PROJECT</span>
               <span>ROLE</span>
               <span>YEAR</span>
-              <span className="text-right">LINK</span>
+              <span className="pr-3 text-right">LINKS</span>
             </div>
 
             <div className="flex flex-col">
               {visibleProjects.map((project, index) => {
                 const id = `PRJ-${String(index + 1).padStart(2, "0")}`;
                 return (
-                  <a
+                  <div
                     key={project.slug}
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     data-row="true"
-                    className="group relative grid grid-cols-[72px_minmax(0,1fr)_auto] md:grid-cols-[84px_64px_minmax(0,1fr)_180px_72px_96px] gap-3 md:gap-4 h-11 md:h-10 items-center border-b border-border px-3 hover:bg-tile focus-visible:bg-foreground focus-visible:text-background focus-visible:outline-none transition-colors"
+                    className={`relative grid ${ROW_COLUMNS} min-h-11 items-center border-b border-border pl-3 hover:bg-tile focus-within:bg-tile transition-colors`}
                   >
-                    <span className="data text-[12px] text-muted-foreground group-focus-visible:text-background">
+                    <span className="data text-[12px] text-muted-foreground">
                       {id}
                     </span>
                     <span className="hidden md:inline-flex items-center">
                       <StageGauge type="completed" label="Shipped" />
                     </span>
-                    <span className="text-[14px] font-medium truncate">
+                    {/* The link covers the row. The buttons sit above it. */}
+                    <Link
+                      href={projectPath(project.slug)}
+                      className="truncate text-[14px] font-medium outline-none after:absolute after:inset-0 focus-visible:after:border focus-visible:after:border-foreground"
+                    >
                       {project.title}
-                    </span>
-                    <span className="hidden md:block data text-[11px] text-muted-foreground group-focus-visible:text-background truncate uppercase">
+                    </Link>
+                    <span className="hidden md:block data text-[11px] text-muted-foreground truncate uppercase">
                       {project.role}
                     </span>
-                    <span className="hidden md:block data text-[12px] text-muted-foreground group-focus-visible:text-background">
+                    <span className="hidden md:block data text-[12px] text-muted-foreground">
                       {project.year}
                     </span>
-                    <span className="data text-[11px] text-muted-foreground group-focus-visible:text-background inline-flex items-center justify-end gap-1 uppercase">
-                      <span>OPEN</span>
-                      <ExternalLink className="size-3" aria-hidden="true" />
+                    <span className="relative flex justify-end">
+                      <RowLink
+                        href={outsideUrl(project.liveUrl)}
+                        name={`${project.title} live site`}
+                        icon={ExternalLink}
+                      />
+                      <RowLink
+                        href={outsideUrl(project.githubUrl)}
+                        name={`${project.title} source code`}
+                        icon={Code}
+                      />
                     </span>
-                  </a>
+                  </div>
                 );
               })}
             </div>
@@ -255,7 +297,7 @@ export function Projects({ projects, categories }: ProjectsProps) {
                 <button
                   type="button"
                   onClick={() => setExtraCount((c) => c + STEP_SIZE)}
-                  className="inline-flex items-center h-8 px-3 border border-rule text-[12px] text-foreground hover:border-foreground transition-colors cursor-pointer"
+                  className="tap inline-flex items-center h-8 px-3 border border-rule text-[12px] text-foreground hover:border-foreground transition-colors cursor-pointer"
                 >
                   Show {Math.min(STEP_SIZE, remainingCount)} more
                 </button>
@@ -265,7 +307,7 @@ export function Projects({ projects, categories }: ProjectsProps) {
                 <button
                   type="button"
                   onClick={() => setExtraCount(filteredProjects.length)}
-                  className="inline-flex items-center h-8 px-3 border border-rule text-[12px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
+                  className="tap inline-flex items-center h-8 px-3 border border-rule text-[12px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
                   Show all ({filteredProjects.length})
                 </button>
@@ -275,7 +317,7 @@ export function Projects({ projects, categories }: ProjectsProps) {
                 <button
                   type="button"
                   onClick={() => setExtraCount(0)}
-                  className="inline-flex items-center h-8 px-3 border border-rule text-[12px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
+                  className="tap inline-flex items-center h-8 px-3 border border-rule text-[12px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
                   Collapse
                 </button>
@@ -285,5 +327,30 @@ export function Projects({ projects, categories }: ProjectsProps) {
         )}
       </Container>
     </section>
+  );
+}
+
+/** Opens in a new tab. Takes no space when the project has no such link. */
+function RowLink({
+  href,
+  name,
+  icon: Icon,
+}: {
+  href: string | null;
+  name: string;
+  icon: LucideIcon;
+}) {
+  if (!href) return null;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${name}, opens in a new tab`}
+      title={name}
+      className="inline-flex size-11 items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
+    >
+      <Icon className="size-4" aria-hidden="true" />
+    </a>
   );
 }

@@ -10,10 +10,18 @@
  */
 export type {
   AboutContent,
+  CaseStudy,
+  CaseStudyDecision,
+  CaseStudyDiagram,
+  CaseStudyScreenshot,
+  CaseStudySource,
   CtaLink,
   HeroContent,
   HeroPanelBadge,
   HeroPanelStat,
+  HistoryContent,
+  HistoryEntry,
+  HowIWorkContent,
   Metric,
   PortfolioContent,
   Profile,

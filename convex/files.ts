@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { mutation } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import { assertOwner } from "./lib/owner";
 
 /**
@@ -14,5 +14,17 @@ export const generateUploadUrl = mutation({
   handler: async (ctx) => {
     await assertOwner(ctx);
     return await ctx.storage.generateUploadUrl();
+  },
+});
+
+/** Owner only: addresses for uploads the dashboard shows before publishing. */
+export const getUrls = query({
+  args: { storageIds: v.array(v.id("_storage")) },
+  returns: v.array(v.union(v.string(), v.null())),
+  handler: async (ctx, args) => {
+    await assertOwner(ctx);
+    return await Promise.all(
+      args.storageIds.map((id) => ctx.storage.getUrl(id)),
+    );
   },
 });

@@ -2,17 +2,20 @@
 
 import React, { useState } from "react";
 import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
-import type { Profile, SocialLink } from "@/lib/content";
+import type { Profile, Service, SocialLink } from "@/lib/content";
 import { Reveal } from "@/components/motion/Reveal";
+import { ContactForm } from "@/components/portfolio/ContactForm";
 import { Container } from "@/components/portfolio/Container";
 import { SectionHeader } from "@/components/portfolio/SectionHeader";
 
 interface ContactProps {
   profile: Profile;
   socialLinks: SocialLink[];
+  services: Service[];
+  step: string;
 }
 
-export function Contact({ profile, socialLinks }: ContactProps) {
+export function Contact({ profile, socialLinks, services, step }: ContactProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -32,15 +35,31 @@ export function Contact({ profile, socialLinks }: ContactProps) {
     >
       <Container>
         <SectionHeader
-          label="// 05 INITIATE CONTACT"
+          label="INITIATE CONTACT"
+          step={step}
           title="Start a project."
           blurb="Direct communication for engineering leadership, product builds, and technical advisory."
           meta={<span>{profile.availability}</span>}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Direct Email Block */}
-          <div className="lg:col-span-8">
+          <div className="lg:col-span-8 space-y-8">
+            <Reveal yOffset={4}>
+              <div className="border border-rule bg-background">
+                <div className="flex items-center border-b border-rule px-5 h-10">
+                  <h3 className="signal-label text-foreground">
+                    SEND A MESSAGE
+                  </h3>
+                </div>
+                <div className="p-5 sm:p-6">
+                  <ContactForm
+                    email={profile.email}
+                    services={services.map(({ title }) => title)}
+                  />
+                </div>
+              </div>
+            </Reveal>
+
             <Reveal yOffset={4}>
               <div className="border border-rule bg-background">
                 <div className="flex items-center justify-between border-b border-rule px-5 h-10">
@@ -66,8 +85,7 @@ export function Contact({ profile, socialLinks }: ContactProps) {
                     <button
                       type="button"
                       onClick={handleCopyEmail}
-                      className="inline-flex items-center gap-2 h-9 px-3.5 bg-primary text-primary-foreground hover:bg-primary/85 text-[13px] font-medium transition-colors cursor-pointer"
-                      aria-label="Copy email address"
+                      className="tap inline-flex items-center gap-2 h-9 px-3.5 border border-rule text-foreground hover:border-foreground text-[13px] font-medium transition-colors cursor-pointer"
                     >
                       {copied ? (
                         <>
@@ -84,7 +102,7 @@ export function Contact({ profile, socialLinks }: ContactProps) {
 
                     <a
                       href={`mailto:${profile.email}`}
-                      className="inline-flex items-center justify-center size-9 border border-rule text-foreground hover:border-foreground transition-colors"
+                      className="tap inline-flex items-center justify-center size-9 border border-rule text-foreground hover:border-foreground transition-colors"
                       aria-label="Send email via default client"
                     >
                       <ArrowUpRight className="size-4" aria-hidden="true" />

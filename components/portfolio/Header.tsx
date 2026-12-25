@@ -3,36 +3,40 @@
 import { useState } from "react";
 import { Menu, X, ArrowUpRight, Search, Bot } from "lucide-react";
 import type { Profile, Project } from "@/lib/content";
+import type { HomeSection } from "@/lib/sections";
 import { Mark } from "@/components/datamatics/Marks";
 import { CommandPalette } from "@/components/datamatics/CommandPalette";
 import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
-import { openTwinDrawer } from "@/components/portfolio/TwinDrawer";
+import { EnterWorldButton } from "@/components/world/EnterWorldButton";
+import { openTwinDrawer } from "@/lib/openTwin";
 
 interface HeaderProps {
   profile: Profile;
   projects: Project[];
+  sections: HomeSection[];
 }
 
-const navLinks = [
-  { index: "01", name: "Work", href: "#work" },
-  { index: "02", name: "Services", href: "#services" },
-  { index: "03", name: "Skills", href: "#skills" },
-  { index: "04", name: "About", href: "#about" },
-];
-
-export function Header({ profile, projects }: HeaderProps) {
+export function Header({ profile, projects, sections }: HeaderProps) {
+  // Contact has its own button.
+  const navLinks = sections.filter(({ id }) => id !== "contact");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   return (
     <>
+      <a
+        href="#top"
+        className="fixed left-3 top-1.5 z-50 -translate-y-20 border border-foreground bg-background px-3 py-2 text-[13px] focus:translate-y-0"
+      >
+        Skip to content
+      </a>
       <header className="sticky top-0 z-40 h-12 border-b border-rule bg-background">
         <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-4">
           {/* Left: Mark + Wordmark + Key Block */}
           <div className="flex items-center gap-3 min-w-0">
             <a
               href="#top"
-              className="inline-flex items-center gap-2.5 text-foreground hover:opacity-80 transition-opacity"
+              className="tap inline-flex min-w-0 items-center gap-2.5 text-foreground hover:opacity-80 transition-opacity"
               aria-label={`${profile.name} Home`}
             >
               <Mark size={18} />
@@ -50,17 +54,17 @@ export function Header({ profile, projects }: HeaderProps) {
 
           {/* Center: Desktop Navigation */}
           <nav
-            className="hidden md:flex items-center gap-6"
+            className="hidden lg:flex items-center gap-5"
             aria-label="Main Navigation"
           >
             {navLinks.map((link) => (
               <a
-                key={link.href}
-                href={link.href}
-                className="group inline-flex items-center gap-1.5 text-[13.5px] text-muted-foreground hover:text-foreground transition-colors"
+                key={link.id}
+                href={`#${link.id}`}
+                className="group inline-flex items-center gap-1.5 whitespace-nowrap text-[13.5px] text-muted-foreground hover:text-foreground transition-colors"
               >
-                <span className="data text-[11px] text-faint group-hover:text-foreground transition-colors">
-                  {link.index}
+                <span className="data hidden text-[11px] text-faint xl:inline group-hover:text-foreground transition-colors">
+                  {link.step}
                 </span>
                 <span>{link.name}</span>
               </a>
@@ -69,34 +73,41 @@ export function Header({ profile, projects }: HeaderProps) {
 
           {/* Right: Theme segmented toggle + Commands + Primary CTA */}
           <div className="flex items-center gap-2">
-            <ThemeToggle className="hidden sm:inline-flex" />
+            <EnterWorldButton
+              variant="compact"
+              onEnter={() => setMobileMenuOpen(false)}
+            />
+            <ThemeToggle className="max-sm:hidden" />
 
             <button
               type="button"
               onClick={() => openTwinDrawer()}
-              className="hidden sm:inline-flex items-center gap-1.5 h-8 border border-rule bg-transparent px-2.5 text-[13px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="tap hidden sm:inline-flex items-center justify-center gap-1.5 h-8 border border-rule bg-transparent px-2.5 text-[13px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
               aria-label="Ask AI Twin"
             >
               <Bot className="size-3.5" aria-hidden="true" />
-              <span className="hidden lg:inline">AI Twin</span>
+              <span className="hidden xl:inline">AI Twin</span>
             </button>
 
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="hidden sm:inline-flex items-center gap-2 h-8 border border-rule bg-transparent px-2.5 text-[13px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
-              aria-label="Open command palette"
+              className="tap hidden sm:inline-flex items-center justify-center gap-2 h-8 border border-rule bg-transparent px-2.5 text-[13px] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
+              aria-label="Commands ⌘K"
             >
               <Search className="size-3.5" aria-hidden="true" />
-              <span className="hidden lg:inline">Commands</span>
-              <kbd className="data text-[11px] opacity-60 pointer-coarse:hidden">
+              <span className="hidden xl:inline">Commands</span>
+              <kbd
+                className="data text-[11px] pointer-coarse:hidden"
+                aria-hidden="true"
+              >
                 ⌘K
               </kbd>
             </button>
 
             <a
               href="#contact"
-              className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-primary-foreground hover:bg-primary/85 text-[13px] font-medium transition-colors"
+              className="tap hidden sm:inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-primary-foreground hover:bg-primary/85 text-[13px] font-medium transition-colors"
             >
               <span>Contact</span>
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -105,7 +116,7 @@ export function Header({ profile, projects }: HeaderProps) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden inline-flex items-center justify-center size-8 border border-rule text-foreground hover:border-foreground transition-colors"
+              className="tap lg:hidden inline-flex items-center justify-center size-8 border border-rule text-foreground hover:border-foreground transition-colors"
               aria-expanded={mobileMenuOpen}
               aria-label="Toggle navigation menu"
             >
@@ -120,36 +131,36 @@ export function Header({ profile, projects }: HeaderProps) {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-b border-rule bg-background px-3 py-4 space-y-4">
+          <div className="lg:hidden border-b border-rule bg-background px-3 py-4 space-y-4">
             <nav
               className="flex flex-col divide-y divide-border border-y border-border"
               aria-label="Mobile Navigation"
             >
               {navLinks.map((link) => (
                 <a
-                  key={link.href}
-                  href={link.href}
+                  key={link.id}
+                  href={`#${link.id}`}
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center justify-between h-11 px-1 text-[14px] text-foreground hover:bg-tile transition-colors"
                 >
                   <span>{link.name}</span>
                   <span className="data text-[11px] text-muted-foreground">
-                    {link.index}
+                    {link.step}
                   </span>
                 </a>
               ))}
             </nav>
 
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <ThemeToggle />
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 whitespace-nowrap">
                 <button
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     openTwinDrawer();
                   }}
-                  className="inline-flex items-center gap-1.5 h-8 border border-rule px-2.5 text-[13px] text-foreground"
+                  className="tap inline-flex items-center gap-1.5 h-8 border border-rule px-2.5 text-[13px] text-foreground"
                 >
                   <Bot className="size-3.5" />
                   <span>AI Twin</span>
@@ -160,7 +171,7 @@ export function Header({ profile, projects }: HeaderProps) {
                     setMobileMenuOpen(false);
                     setPaletteOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 h-8 border border-rule px-2.5 text-[13px] text-foreground"
+                  className="tap inline-flex items-center gap-1.5 h-8 border border-rule px-2.5 text-[13px] text-foreground"
                 >
                   <Search className="size-3.5" />
                   <span>Commands</span>
@@ -168,7 +179,7 @@ export function Header({ profile, projects }: HeaderProps) {
                 <a
                   href="#contact"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-primary-foreground text-[13px] font-medium"
+                  className="tap inline-flex items-center gap-1.5 h-8 px-3 bg-primary text-primary-foreground text-[13px] font-medium"
                 >
                   <span>Contact</span>
                   <ArrowUpRight className="size-3.5" />
@@ -183,6 +194,7 @@ export function Header({ profile, projects }: HeaderProps) {
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
         projects={projects}
+        sections={sections}
         email={profile.email}
         resumeUrl={profile.resumeUrl}
       />

@@ -1,8 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { getPortfolioContent } from '@/lib/portfolio';
 
-export const runtime = 'edge';
-
 export const alt = 'Portfolio';
 export const size = {
   width: 1200,

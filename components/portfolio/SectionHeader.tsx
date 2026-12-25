@@ -1,15 +1,18 @@
 import type { ReactNode } from "react";
+import { Decode } from "@/components/motion/Decode";
 import { Reveal } from "@/components/motion/Reveal";
 
 interface SectionHeaderProps {
   label: string;
+  /** Place on the page. Wins over a number written in the label. */
+  step?: string;
   title?: ReactNode;
   blurb?: ReactNode;
   meta?: ReactNode;
   className?: string;
 }
 
-export function parseSectionLabel(label: string) {
+function parseSectionLabel(label: string) {
   const match = label.match(/^\s*(?:\/\/)?\s*(\d+)\s+(.*)$/);
   if (!match) return { step: null, text: label.replace(/^\s*\/\/\s*/, "") };
   return { step: String(match[1]).padStart(2, "0"), text: match[2] };
@@ -17,12 +20,15 @@ export function parseSectionLabel(label: string) {
 
 export function SectionHeader({
   label,
+  step: place,
   title,
   blurb,
   meta,
   className = "",
 }: SectionHeaderProps) {
-  const { step, text } = parseSectionLabel(label);
+  const parsed = parseSectionLabel(label);
+  const step = place ?? parsed.step;
+  const { text } = parsed;
 
   return (
     <Reveal yOffset={4}>
@@ -37,7 +43,7 @@ export function SectionHeader({
           <div className="min-w-0 flex-1">
             {title && (
               <h2 className="text-[36px] sm:text-[44px] lg:text-[64px] leading-[0.95] font-semibold tracking-[-0.04em] text-foreground">
-                {title}
+                <Decode>{title}</Decode>
               </h2>
             )}
             {blurb && (

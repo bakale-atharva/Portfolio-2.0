@@ -1,7 +1,9 @@
+import { withEve } from "eve/next";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: { viewTransition: true },
   images: {
     remotePatterns: [
       {
@@ -12,4 +14,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/** Runs the AI Twin in `agent/` beside the site, at `/eve/v1/*`. */
+export default withEve(nextConfig);

@@ -14,7 +14,12 @@ import {
   type SaveState,
 } from "../ui";
 
-type Draft = { value: string; label: string; description: string };
+type Draft = {
+  value: string;
+  label: string;
+  description: string;
+  countsProjects: boolean;
+};
 
 export function MetricsSection() {
   const rows = useQuery(api.admin.listMetricsAdmin);
@@ -79,6 +84,7 @@ function MetricRow({
     value: row.value,
     label: row.label,
     description: row.description,
+    countsProjects: row.countsProjects ?? false,
   }));
   const [state, setState] = useState<SaveState>("idle");
   const updateMetric = useMutation(api.portfolio.updateMetric);
@@ -102,10 +108,12 @@ function MetricRow({
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <TextInput
         placeholder="Value"
-        value={draft.value}
+        aria-label="Value"
+        disabled={draft.countsProjects}
+        value={draft.countsProjects ? "Auto" : draft.value}
         className="w-24"
         onChange={(e) => {
           setDraft({ ...draft, value: e.target.value });
@@ -114,8 +122,9 @@ function MetricRow({
       />
       <TextInput
         placeholder="Label"
+        aria-label="Label"
         value={draft.label}
-        className="flex-1"
+        className="min-w-32 flex-1"
         onChange={(e) => {
           setDraft({ ...draft, label: e.target.value });
           setState("idle");
@@ -123,13 +132,26 @@ function MetricRow({
       />
       <TextInput
         placeholder="Description"
+        aria-label="Description"
         value={draft.description}
-        className="flex-1"
+        className="min-w-32 flex-1"
         onChange={(e) => {
           setDraft({ ...draft, description: e.target.value });
           setState("idle");
         }}
       />
+      <label className="flex min-h-11 sm:min-h-8 items-center gap-2 text-[13px] cursor-pointer">
+        <input
+          type="checkbox"
+          className="size-4 accent-foreground"
+          checked={draft.countsProjects}
+          onChange={(e) => {
+            setDraft({ ...draft, countsProjects: e.target.checked });
+            setState("idle");
+          }}
+        />
+        Count published projects
+      </label>
       <Button type="button" onClick={save}>
         Save
       </Button>

@@ -199,6 +199,12 @@
       "skillPath": "skills/convex-verify/SKILL.md",
       "computedHash": "dbe65a37ca2e9a5afa55669b8928ce1dc3ac765151452008f9105bde049228f7"
     },
+    "eve": {
+      "source": "vercel/eve",
+      "sourceType": "github",
+      "skillPath": "skills/eve/SKILL.md",
+      "computedHash": "4886f89de3cb110d21bf72df746851c78a75d50f291134561b2327bbf714fab5"
+    },
     "grill-me": {
       "source": "mattpocock/skills",
       "sourceType": "github",

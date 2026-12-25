@@ -4,7 +4,7 @@ import React from "react";
  * Brand mark: "A" drawn as seven vertical hairline bars (1px and 2px widths)
  * on a 20x20 grid. Uses currentColor so it inverts automatically.
  */
-const BRAND_BARS = [
+export const BRAND_BARS = [
   { x: 0, y: 6, w: 2, h: 14 },
   { x: 3.5, y: 3, w: 1, h: 17 },
   { x: 6, y: 0, w: 2, h: 13 },

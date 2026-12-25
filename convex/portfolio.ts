@@ -1,13 +1,16 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
-import type { Doc } from "./_generated/dataModel";
-import type { MutationCtx, QueryCtx } from "./_generated/server";
+import type { Doc, Id } from "./_generated/dataModel";
+import type { MutationCtx } from "./_generated/server";
+import { findCaseStudy } from "./lib/caseStudies";
 import { assertOwner } from "./lib/owner";
+import { resolveStorageUrl, toProject } from "./lib/projects";
+import { finishedSteps, titled } from "./lib/published";
 import {
   aboutFields,
   heroFields,
-  metricFields,
+  metricInputFields,
   portfolioContentValidator,
   profileFields,
   projectCategoryFields,
@@ -17,7 +20,6 @@ import {
   skillGroupFields,
   socialLinkFields,
   type Metric,
-  type Project,
   type Service,
   type SkillGroup,
   type SocialLink,
@@ -35,21 +37,27 @@ const MAX_SECTION_ITEMS = 200;
  * `_id`, `_creationTime` and `order` that the public shape does not. These
  * mappers pick the public fields explicitly rather than spreading the doc.
  */
-function toMetric(doc: Doc<"metrics">): Metric {
+function toMetric(doc: Doc<"metrics">, projectCount: number): Metric {
   return {
-    value: doc.value,
+    value: doc.countsProjects ? String(projectCount) : doc.value,
     label: doc.label,
     description: doc.description,
   };
 }
 
-function toService(doc: Doc<"services">): Service {
+function toService(
+  doc: Doc<"services">,
+  publishedSlugs: ReadonlySet<string>,
+): Service {
   return {
     id: doc.id,
     title: doc.title,
     description: doc.description,
     deliverables: doc.deliverables,
     ctaText: doc.ctaText,
+    problem: doc.problem,
+    projectSlugs: doc.projectSlugs?.filter((slug) => publishedSlugs.has(slug)),
+    questions: doc.questions,
   };
 }
 
@@ -68,38 +76,6 @@ function toSocialLink(doc: Doc<"socialLinks">): SocialLink {
 }
 
 /**
- * An uploaded file wins over the seeded `public/` path, but a storage id whose
- * file has been deleted falls back rather than rendering a broken image.
- */
-async function resolveStorageUrl(
-  ctx: QueryCtx,
-  storageId: Doc<"projects">["imageStorageId"],
-  fallback: string,
-): Promise<string> {
-  if (!storageId) return fallback;
-  return (await ctx.storage.getUrl(storageId)) ?? fallback;
-}
-
-async function toProject(
-  ctx: QueryCtx,
-  doc: Doc<"projects">,
-): Promise<Project> {
-  return {
-    slug: doc.slug,
-    title: doc.title,
-    summary: doc.summary,
-    role: doc.role,
-    year: doc.year,
-    technologies: doc.technologies,
-    categories: doc.categories ?? [],
-    image: await resolveStorageUrl(ctx, doc.imageStorageId, doc.image),
-    liveUrl: doc.liveUrl,
-    githubUrl: doc.githubUrl,
-    layout: doc.layout,
-  };
-}
-
-/**
  * The entire payload for the public page, in one round trip.
  *
  * Returns `null` when the database has not been seeded yet, so the page can
@@ -109,11 +85,13 @@ export const getPublishedContent = query({
   args: {},
   returns: v.union(portfolioContentValidator, v.null()),
   handler: async (ctx) => {
-    const [profileDoc, heroDoc, aboutDoc, seoDoc] = await Promise.all([
+    const [profileDoc, heroDoc, aboutDoc, seoDoc, howIWorkDoc, historyDoc] = await Promise.all([
       ctx.db.query("profile").first(),
       ctx.db.query("hero").first(),
       ctx.db.query("about").first(),
       ctx.db.query("seo").first(),
+      ctx.db.query("howIWork").first(),
+      ctx.db.query("history").first(),
     ]);
 
     if (!profileDoc || !heroDoc || !aboutDoc || !seoDoc) {
@@ -148,6 +126,12 @@ export const getPublishedContent = query({
         .take(MAX_SECTION_ITEMS),
     ]);
 
+    const studyDocs = await Promise.all(
+      projectDocs.map(({ _id }) => findCaseStudy(ctx, _id)),
+    );
+    const steps = finishedSteps(howIWorkDoc);
+    const publishedSlugs = new Set(projectDocs.map(({ slug }) => slug));
+
     return {
       profile: {
         name: profileDoc.name,
@@ -158,10 +142,12 @@ export const getPublishedContent = query({
         availability: profileDoc.availability,
         location: profileDoc.location,
         email: profileDoc.email,
+        // Only a file that can be opened: an upload, or a full address. A path
+        // such as "/resume.pdf" may point at nothing.
         resumeUrl: await resolveStorageUrl(
           ctx,
           profileDoc.resumeStorageId,
-          profileDoc.resumeUrl,
+          /^https?:\/\//.test(profileDoc.resumeUrl) ? profileDoc.resumeUrl : "",
         ),
       },
       hero: {
@@ -186,10 +172,21 @@ export const getPublishedContent = query({
         resumeCtaLabel: aboutDoc.resumeCtaLabel,
         resumeNote: aboutDoc.resumeNote,
       },
-      metrics: metricDocs.map(toMetric),
+      metrics: metricDocs.map((doc) => toMetric(doc, projectDocs.length)),
       projects: await Promise.all(projectDocs.map((doc) => toProject(ctx, doc))),
       projectCategories: categoryDocs.map((c) => ({ name: c.name })),
-      services: serviceDocs.map(toService),
+      caseStudySlugs: projectDocs
+        .filter((_, i) => studyDocs[i]?.published)
+        .map(({ slug }) => slug),
+      services: serviceDocs.map((doc) => toService(doc, publishedSlugs)),
+      howIWork:
+        howIWorkDoc && steps.length > 0
+          ? { intro: howIWorkDoc.intro, steps }
+          : undefined,
+      history: {
+        work: titled(historyDoc?.work),
+        education: titled(historyDoc?.education),
+      },
       skillGroups: skillGroupDocs.map(toSkillGroup),
       socialLinks: socialDocs.map(toSocialLink),
       seo: {
@@ -298,7 +295,7 @@ async function nextOrder(ctx: MutationCtx, table: OrderedTable): Promise<number>
 }
 
 export const createMetric = mutation({
-  args: metricFields,
+  args: metricInputFields,
   returns: v.id("metrics"),
   handler: async (ctx, args) => {
     await assertOwner(ctx);
@@ -308,7 +305,7 @@ export const createMetric = mutation({
 });
 
 export const updateMetric = mutation({
-  args: { id: v.id("metrics"), ...metricFields },
+  args: { id: v.id("metrics"), ...metricInputFields },
   returns: v.null(),
   handler: async (ctx, args) => {
     await assertOwner(ctx);
@@ -340,14 +337,34 @@ export const reorderMetrics = mutation({
   },
 });
 
+/** Slugs are web addresses (`/work/<slug>`), so two projects can't share one. */
+async function slugTaken(
+  ctx: MutationCtx,
+  slug: string,
+  except?: Id<"projects">,
+): Promise<boolean> {
+  const matches = await ctx.db
+    .query("projects")
+    .withIndex("by_slug", (q) => q.eq("slug", slug))
+    .take(2);
+  return matches.some((match) => match._id !== except);
+}
+
 export const createProject = mutation({
   args: projectFields,
   returns: v.id("projects"),
   handler: async (ctx, args) => {
     await assertOwner(ctx);
     const order = await nextOrder(ctx, "projects");
+    let slug = args.slug;
+    for (let n = 2; await slugTaken(ctx, slug); n++) slug = `${args.slug}-${n}`;
     // New projects start unpublished so they can be staged before going live.
-    return await ctx.db.insert("projects", { ...args, order, published: false });
+    return await ctx.db.insert("projects", {
+      ...args,
+      slug,
+      order,
+      published: false,
+    });
   },
 });
 
@@ -357,6 +374,14 @@ export const updateProject = mutation({
   handler: async (ctx, args) => {
     await assertOwner(ctx);
     const { id, ...fields } = args;
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(args.slug)) {
+      throw new ConvexError(
+        "The slug can only use small letters, numbers and single hyphens.",
+      );
+    }
+    if (await slugTaken(ctx, args.slug, id)) {
+      throw new ConvexError("Another project already uses that slug.");
+    }
     await ctx.db.patch(id, fields);
     return null;
   },
@@ -368,6 +393,7 @@ export const setProjectPublished = mutation({
   handler: async (ctx, args) => {
     await assertOwner(ctx);
     await ctx.db.patch(args.id, { published: args.published });
+    await ctx.scheduler.runAfter(0, internal.twinSync.syncPortfolioToRag, {});
     return null;
   },
 });
@@ -387,6 +413,11 @@ export const removeProject = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     await assertOwner(ctx);
+    const caseStudies = await ctx.db
+      .query("caseStudies")
+      .withIndex("by_project", (q) => q.eq("projectId", args.id))
+      .take(MAX_SECTION_ITEMS);
+    await Promise.all(caseStudies.map((doc) => ctx.db.delete(doc._id)));
     await ctx.db.delete(args.id);
     return null;
   },

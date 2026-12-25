@@ -1,14 +1,19 @@
-import { ArrowRight } from "lucide-react";
-import type { Service } from "@/lib/content";
+import Link from "next/link";
+import { ArrowRight, Plus } from "lucide-react";
+import type { Project, Service } from "@/lib/content";
+import { projectPath } from "@/lib/project";
 import { Reveal } from "@/components/motion/Reveal";
 import { Container } from "@/components/portfolio/Container";
+import { EnquiryLink } from "@/components/portfolio/EnquiryLink";
 import { SectionHeader } from "@/components/portfolio/SectionHeader";
 
 interface ServicesProps {
   services: Service[];
+  projects: Project[];
+  step: string;
 }
 
-export function Services({ services }: ServicesProps) {
+export function Services({ services, projects, step }: ServicesProps) {
   return (
     <section
       id="services"
@@ -16,64 +21,148 @@ export function Services({ services }: ServicesProps) {
     >
       <Container>
         <SectionHeader
-          label="// 02 SERVICES & OFFERS"
+          label="SERVICES & OFFERS"
+          step={step}
           title="Specialized capabilities"
           blurb="Tailored engineering and architecture services for teams demanding precision and speed."
           meta={<span>{String(services.length).padStart(2, "0")} OFFERS</span>}
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 border border-rule divide-y lg:divide-y-0 lg:divide-x divide-rule">
-          {services.map((service, index) => (
-            <Reveal key={service.id} yOffset={4} delay={index * 0.05}>
-              <div className="h-full flex flex-col justify-between p-6">
-                <div>
-                  <div className="flex items-center justify-between border-b border-border pb-4 mb-5">
-                    <span className="inverted data inline-flex h-6 items-center px-2 text-[12px] font-medium">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="signal-label">CAPABILITY</span>
-                  </div>
-
-                  <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.02em] text-foreground mb-3">
-                    {service.title}
-                  </h3>
-                  <p className="text-[14px] leading-6 text-muted-foreground mb-6">
-                    {service.description}
-                  </p>
-
-                  <div className="space-y-3 mb-8 border-t border-border pt-5">
-                    <h4 className="signal-label mb-3">KEY DELIVERABLES</h4>
-                    <ul className="space-y-2.5">
-                      {service.deliverables.map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-start gap-2.5 text-[13.5px] leading-5 text-foreground"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="size-[7px] bg-foreground shrink-0 mt-1.5"
-                          />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                <div className="pt-5 border-t border-border">
-                  <a
-                    href="#contact"
-                    className="w-full inline-flex items-center justify-between h-9 px-3.5 border border-rule bg-transparent text-foreground hover:border-foreground text-[13px] font-medium transition-colors"
-                  >
-                    <span>{service.ctaText}</span>
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+        <Reveal yOffset={4}>
+          <ul className="border border-rule divide-y divide-rule">
+            {services.map((service, index) => (
+              <li key={`${service.id}-${index}`}>
+                <ServiceRow
+                  service={service}
+                  number={index + 1}
+                  proof={(service.projectSlugs ?? []).flatMap(
+                    (slug) => projects.find((p) => p.slug === slug) ?? [],
+                  )}
+                />
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </Container>
     </section>
+  );
+}
+
+function ServiceRow({
+  service,
+  number,
+  proof,
+}: {
+  service: Service;
+  number: number;
+  proof: Project[];
+}) {
+  const questions = service.questions ?? [];
+  const hasSide = proof.length > 0 || questions.length > 0;
+
+  return (
+    // A native <details>, so it works from the keyboard and without JavaScript.
+    <details className="group">
+      <summary className="grid cursor-pointer list-none grid-cols-[28px_minmax(0,1fr)_20px] items-start gap-x-3 p-4 hover:bg-tile transition-colors sm:px-6 sm:py-5 md:grid-cols-[52px_minmax(0,5fr)_minmax(0,6fr)_20px] md:gap-x-6 [&::-webkit-details-marker]:hidden">
+        <span className="data pt-1 text-[12px] leading-5 text-muted-foreground">
+          {String(number).padStart(2, "0")}
+        </span>
+        <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.02em] break-words">
+          {service.title}
+        </h3>
+        <p className="col-start-2 mt-1 line-clamp-2 text-[14px] group-open:line-clamp-none leading-6 text-muted-foreground md:col-start-3 md:mt-0.5">
+          {service.problem || service.description}
+        </p>
+        <Plus
+          className="col-start-3 row-start-1 mt-1 size-5 transition-transform group-open:rotate-45 motion-reduce:transition-none md:col-start-4"
+          aria-hidden="true"
+        />
+      </summary>
+
+      <div className="border-t border-border px-4 py-6 sm:px-6 md:pl-[100px]">
+        <div
+          className={hasSide ? "grid gap-8 lg:grid-cols-2 lg:gap-12" : undefined}
+        >
+          <div className="space-y-6">
+            {service.problem && (
+              <p className="max-w-[60ch] text-[14.5px] leading-6">
+                {service.description}
+              </p>
+            )}
+            {service.deliverables.length > 0 && (
+              <div>
+                <h4 className="text-[14px] font-medium">What you get</h4>
+                <ul className="mt-3 space-y-2.5">
+                  {service.deliverables.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 text-[14px] leading-6"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-[9px] size-[7px] shrink-0 bg-foreground"
+                      />
+                      <span className="min-w-0 break-words">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {hasSide && (
+            <div className="space-y-6">
+              {proof.length > 0 && (
+                <div>
+                  <h4 className="text-[14px] font-medium">Proof</h4>
+                  <ul className="mt-3 divide-y divide-border border-y border-border">
+                    {proof.map((project) => (
+                      <li key={project.slug}>
+                        <Link
+                          href={projectPath(project.slug)}
+                          className="flex min-h-11 items-center justify-between gap-3 py-2 text-[14px] hover:bg-tile transition-colors"
+                        >
+                          <span className="min-w-0 break-words">
+                            {project.title}
+                          </span>
+                          <ArrowRight
+                            className="size-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {questions.length > 0 && (
+                <div>
+                  <h4 className="text-[14px] font-medium">Common questions</h4>
+                  <dl className="mt-3 space-y-4">
+                    {questions.map(({ question, answer }) => (
+                      <div key={question}>
+                        <dt className="text-[14px] leading-6">{question}</dt>
+                        <dd className="text-[14px] leading-6 text-muted-foreground max-w-[60ch]">
+                          {answer}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <EnquiryLink
+          href="#contact"
+          enquiry={{ service: service.title }}
+          className="mt-8 inline-flex min-h-11 items-center gap-3 bg-primary px-5 py-2 text-[14px] font-medium text-primary-foreground hover:bg-primary/85 transition-colors"
+        >
+          <span>{service.ctaText || "Start a project"}</span>
+          <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
+        </EnquiryLink>
+      </div>
+    </details>
   );
 }

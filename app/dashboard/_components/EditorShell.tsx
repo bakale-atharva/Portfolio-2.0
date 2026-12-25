@@ -4,13 +4,17 @@ import { useEffect, useState } from "react";
 import { SignOutButton } from "@clerk/nextjs";
 import {
   BarChart3,
+  BookOpen,
   Bot,
   Briefcase,
   ExternalLink,
   FolderKanban,
   Globe,
+  GraduationCap,
+  Inbox,
   Layers,
   LayoutTemplate,
+  ListOrdered,
   LogOut,
   Menu,
   Share2,
@@ -21,7 +25,11 @@ import {
 import { Mark } from "@/components/datamatics/Marks";
 import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
 import { AboutSection } from "./sections/AboutSection";
+import { CaseStudiesSection } from "./sections/CaseStudiesSection";
 import { HeroSection } from "./sections/HeroSection";
+import { HistorySection } from "./sections/HistorySection";
+import { HowIWorkSection } from "./sections/HowIWorkSection";
+import { MessagesSection } from "./sections/MessagesSection";
 import { MetricsSection } from "./sections/MetricsSection";
 import { ProfileSection } from "./sections/ProfileSection";
 import { ProjectsSection } from "./sections/ProjectsSection";
@@ -37,11 +45,15 @@ const TABS = [
   { key: "about", label: "About", shortcut: "3", icon: Sparkles, Component: AboutSection },
   { key: "metrics", label: "Metrics", shortcut: "4", icon: BarChart3, Component: MetricsSection },
   { key: "projects", label: "Projects", shortcut: "5", icon: FolderKanban, Component: ProjectsSection },
+  { key: "case-studies", label: "Case studies", shortcut: "c", icon: BookOpen, Component: CaseStudiesSection },
   { key: "services", label: "Services", shortcut: "6", icon: Briefcase, Component: ServicesSection },
+  { key: "how-i-work", label: "How I work", shortcut: "h", icon: ListOrdered, Component: HowIWorkSection },
   { key: "skills", label: "Skills", shortcut: "7", icon: Layers, Component: SkillGroupsSection },
+  { key: "history", label: "Work and education", shortcut: "w", icon: GraduationCap, Component: HistorySection },
   { key: "social", label: "Social", shortcut: "8", icon: Share2, Component: SocialLinksSection },
   { key: "seo", label: "SEO", shortcut: "9", icon: Globe, Component: SeoSection },
   { key: "knowledge", label: "AI Twin", shortcut: "0", icon: Bot, Component: KnowledgeSection },
+  { key: "messages", label: "Messages", shortcut: "m", icon: Inbox, Component: MessagesSection },
 ] as const;
 
 export function EditorShell() {
@@ -62,7 +74,7 @@ export function EditorShell() {
         (e.target as HTMLElement | null)?.isContentEditable;
       if (isInput) return;
 
-      const match = TABS.find((t) => t.shortcut === e.key);
+      const match = TABS.find((t) => t.shortcut === e.key.toLowerCase());
       if (match) {
         e.preventDefault();
         setActive(match.key);
@@ -125,7 +137,7 @@ export function EditorShell() {
                     isActive ? "opacity-80" : "opacity-50"
                   }`}
                 >
-                  {tab.shortcut}
+                  {tab.shortcut.toUpperCase()}
                 </kbd>
               </button>
             );
@@ -216,7 +228,8 @@ export function EditorShell() {
                 </span>
               </div>
               <div className="data text-[11px] leading-5 tracking-[0.14em] text-muted-foreground uppercase @3xl/main:text-right">
-                <div>SECTION {activeTab.shortcut.padStart(2, "0")} / 09</div>
+                <div>SECTION {String(TABS.indexOf(activeTab) + 1).padStart(2, "0")} /{" "}
+                  {String(TABS.length).padStart(2, "0")}</div>
                 <div>LIVE CONVEX SYNC</div>
               </div>
             </div>

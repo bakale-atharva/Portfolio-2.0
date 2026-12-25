@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
+import { ConvexError } from "convex/values";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
 import { revalidatePortfolio } from "@/app/actions";
@@ -13,6 +14,7 @@ import {
   SaveStatus,
   SectionCard,
   TextInput,
+  UploadButton,
   type SaveState,
 } from "../ui";
 
@@ -269,6 +271,7 @@ function ProjectRow({
 }) {
   const [draft, setDraft] = useState<Draft>(() => toDraft(row));
   const [state, setState] = useState<SaveState>("idle");
+  const [problem, setProblem] = useState<string | null>(null);
   const [imageState, setImageState] = useState<SaveState>("idle");
 
   const updateProject = useMutation(api.portfolio.updateProject);
@@ -284,6 +287,7 @@ function ProjectRow({
 
   async function save() {
     setState("saving");
+    setProblem(null);
     try {
       const technologies = draft.technologies
         .map((t) => t.trim())
@@ -304,6 +308,7 @@ function ProjectRow({
       setState("saved");
     } catch (error) {
       console.error(error);
+      if (error instanceof ConvexError) setProblem(String(error.data));
       setState("error");
     }
   }
@@ -318,10 +323,7 @@ function ProjectRow({
     await revalidatePortfolio();
   }
 
-  async function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
+  async function handleImageChange(file: File) {
     setImageState("saving");
     try {
       const storageId = await uploadFile(file);
@@ -456,17 +458,9 @@ function ProjectRow({
             alt=""
             className="h-12 w-16 object-cover grayscale border border-rule bg-tile"
           />
-          <label>
-            <Button type="button" className="cursor-pointer">
-              Upload image
-            </Button>
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handleImageChange}
-            />
-          </label>
+          <UploadButton accept="image/*" onFile={handleImageChange}>
+            Upload image
+          </UploadButton>
           <SaveStatus state={imageState} />
         </div>
 
@@ -476,6 +470,11 @@ function ProjectRow({
           </Button>
           <SaveStatus state={state} />
         </div>
+        {problem && (
+          <p role="alert" className="text-[13px] text-destructive">
+            {problem}
+          </p>
+        )}
       </div>
       <ListRowControls
         canMoveUp={canMoveUp}

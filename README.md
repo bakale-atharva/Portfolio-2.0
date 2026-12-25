@@ -48,10 +48,17 @@ NEXT_PUBLIC_CONVEX_URL=
 NEXT_PUBLIC_CONVEX_SITE_URL=
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
 CLERK_SECRET_KEY=
+NVIDIA_API_KEY=
+OPENROUTER_API_KEY=
+TWIN_SECRET=
+NEXT_PUBLIC_SITE_URL=
 ```
 
 - `CONVEX_DEPLOYMENT`, `NEXT_PUBLIC_CONVEX_URL`, and `NEXT_PUBLIC_CONVEX_SITE_URL` are populated automatically the first time you run `npx convex dev` against a deployment.
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` come from your Clerk application's API Keys page.
+- `NVIDIA_API_KEY` and `OPENROUTER_API_KEY` let the AI Twin reply. Use accounts with no payment method.
+- `TWIN_SECRET` signs each visitor's Twin pass. Make one with `openssl rand -hex 32`. The model keys and this secret must also be set on the Convex deployment, with the same values, using `npx convex env set`. Without them the Twin rests and the contact form still works.
+- `NEXT_PUBLIC_SITE_URL` is the site's full address, such as `https://example.in`. Search tags, the sitemap and share pictures use it. Without it they use the address saved in the dashboard.
 
 ### 3. Configure Clerk auth for the dashboard
 
@@ -95,6 +102,35 @@ pnpm frontend   # next dev — starts the Next.js dev server
 ```
 
 Run both in separate terminals, then open [http://localhost:3000](http://localhost:3000).
+
+Tests:
+
+```bash
+pnpm test       # quick checks of the code
+pnpm test:e2e   # a real browser: consent, and the path to an enquiry, on desktop and phone sizes
+```
+
+The second needs the site running, and `npx playwright install chromium webkit` once. Set `E2E_URL`
+to test a production build instead of port 3000. It never sends a real enquiry or uses the AI Twin.
+
+### 5. Turn on enquiry alerts (optional)
+
+Every message is saved to the dashboard inbox. To hear about new ones sooner, set the values for
+any channel on the Convex deployment. A channel without its settings is skipped.
+
+```bash
+npx convex env set NEXT_PUBLIC_SITE_URL https://<your-site>  # adds a dashboard link to alerts
+npx convex env set RESEND_API_KEY <resend.com, API Keys>
+npx convex env set ALERT_EMAIL_TO <the address you signed up to Resend with>
+npx convex env set TELEGRAM_BOT_TOKEN <from @BotFather>
+npx convex env set TELEGRAM_CHAT_ID <your chat with the bot>
+npx convex env set DISCORD_WEBHOOK_URL <channel settings, Integrations, Webhooks>
+```
+
+Without a domain verified in Resend, it only delivers to your own account's address. Once you have
+one, set `ALERT_EMAIL_FROM` to send from it.
+
+See [docs/DEPLOY.md](docs/DEPLOY.md) for putting the site live.
 
 ## Scripts
 

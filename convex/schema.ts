@@ -2,8 +2,15 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import {
   aboutFields,
+  alertChannelValidator,
+  alertStatusValidator,
+  caseStudyScreenshotFields,
+  caseStudySourceValidator,
+  caseStudyTextFields,
   heroFields,
-  metricFields,
+  historyFields,
+  howIWorkFields,
+  metricInputFields,
   profileFields,
   projectCategoryFields,
   projectFields,
@@ -18,7 +25,7 @@ import {
  * sections can be added to, removed from, and reordered independently by the
  * dashboard without rewriting unrelated content.
  *
- * `profile`, `hero`, `about` and `seo` are singletons — exactly one row each,
+ * `profile`, `hero`, `about`, `seo`, `howIWork` and `history` are singletons — at most one row each,
  * read with `.first()`.
  *
  * List tables carry an explicit `order` column and are read through the
@@ -41,7 +48,7 @@ export default defineSchema({
   seo: defineTable(seoFields),
 
   metrics: defineTable({
-    ...metricFields,
+    ...metricInputFields,
     order: v.number(),
   }).index("by_order", ["order"]),
 
@@ -56,6 +63,23 @@ export default defineSchema({
     .index("by_published_and_order", ["published", "order"])
     .index("by_slug", ["slug"]),
 
+  /** The full write-up behind a project. At most one row per project. */
+  caseStudies: defineTable({
+    ...caseStudyTextFields,
+    projectId: v.id("projects"),
+    screenshots: v.array(
+      v.object({
+        ...caseStudyScreenshotFields,
+        storageId: v.optional(v.id("_storage")),
+      }),
+    ),
+    /** Drafts are readable by the owner only. */
+    published: v.boolean(),
+    sources: v.optional(v.array(caseStudySourceValidator)),
+    /** Set once the owner saves, so loading drafts again can't undo their work. */
+    editedAt: v.optional(v.number()),
+  }).index("by_project", ["projectId"]),
+
   projectCategories: defineTable({
     ...projectCategoryFields,
     order: v.number(),
@@ -65,6 +89,10 @@ export default defineSchema({
     ...serviceFields,
     order: v.number(),
   }).index("by_order", ["order"]),
+
+  howIWork: defineTable(howIWorkFields),
+
+  history: defineTable(historyFields),
 
   skillGroups: defineTable({
     ...skillGroupFields,
@@ -86,7 +114,17 @@ export default defineSchema({
     updatedAt: v.number(),
   }).index("by_updated_at", ["updatedAt"]),
 
-  /** Public visitor chat threads for Atharva's AI Twin. */
+  /** The dashboard's off switch for the Twin. At most one row. */
+  twinSwitch: defineTable({ paused: v.boolean() }),
+
+  /** Messages the Twin has accepted, one row a month. */
+  twinUsage: defineTable({
+    /** Such as "2026-12", in UTC. */
+    month: v.string(),
+    messages: v.number(),
+  }).index("by_month", ["month"]),
+
+  /** Chats with the first Twin. Nothing uses them; kept until the owner says to delete them. */
   twinThreads: defineTable({
     visitorId: v.string(),
     threadId: v.string(),
@@ -95,6 +133,26 @@ export default defineSchema({
   })
     .index("by_visitor", ["visitorId"])
     .index("by_thread", ["threadId"]),
+
+  /** Contact form submissions. Only the owner can read them. */
+  contactMessages: defineTable({
+    name: v.string(),
+    email: v.string(),
+    message: v.string(),
+    /** The service's title when it was sent, so later renames don't change it. */
+    service: v.optional(v.string()),
+    read: v.boolean(),
+    /** How telling the owner went, one entry for each channel tried. */
+    alerts: v.optional(
+      v.array(
+        v.object({
+          channel: alertChannelValidator,
+          status: alertStatusValidator,
+          error: v.optional(v.string()),
+        }),
+      ),
+    ),
+  }),
 
   /** Singleton tracking the last RAG sync status for the dashboard. */
   twinSyncState: defineTable({

@@ -9,6 +9,7 @@ import {
   Button,
   Field,
   ListRowControls,
+  Rows,
   SaveStatus,
   SectionCard,
   TextArea,
@@ -22,6 +23,9 @@ type Draft = {
   description: string;
   deliverables: string[];
   ctaText: string;
+  problem: string;
+  projectSlugs: string[];
+  questions: { question: string; answer: string }[];
 };
 
 function toDraft(row: Doc<"services">): Draft {
@@ -31,15 +35,19 @@ function toDraft(row: Doc<"services">): Draft {
     description: row.description,
     deliverables: row.deliverables,
     ctaText: row.ctaText,
+    problem: row.problem ?? "",
+    projectSlugs: row.projectSlugs ?? [],
+    questions: row.questions ?? [],
   };
 }
 
 export function ServicesSection() {
   const rows = useQuery(api.admin.listServicesAdmin);
+  const projects = useQuery(api.admin.listProjectsAdmin);
   const createService = useMutation(api.portfolio.createService);
   const reorderServices = useMutation(api.portfolio.reorderServices);
 
-  if (!rows) {
+  if (!rows || !projects) {
     return (
       <SectionCard title="Services">
         <p className="text-sm text-muted">Loading…</p>
@@ -63,6 +71,7 @@ export function ServicesSection() {
           <ServiceRow
             key={row._id}
             row={row}
+            projects={projects}
             canMoveUp={i > 0}
             canMoveDown={i < rows.length - 1}
             onMoveUp={() => move(i, -1)}
@@ -90,12 +99,14 @@ export function ServicesSection() {
 
 function ServiceRow({
   row,
+  projects,
   canMoveUp,
   canMoveDown,
   onMoveUp,
   onMoveDown,
 }: {
   row: Doc<"services">;
+  projects: Doc<"projects">[];
   canMoveUp: boolean;
   canMoveDown: boolean;
   onMoveUp: () => void;
@@ -117,13 +128,33 @@ function ServiceRow({
       const deliverables = draft.deliverables
         .map((line) => line.trim())
         .filter((line) => line.length > 0);
-      await updateService({ docId: row._id, ...draft, deliverables });
+      const questions = draft.questions
+        .map(({ question, answer }) => ({
+          question: question.trim(),
+          answer: answer.trim(),
+        }))
+        .filter(({ question, answer }) => question && answer);
+      await updateService({
+        docId: row._id,
+        ...draft,
+        problem: draft.problem.trim(),
+        deliverables,
+        questions,
+      });
       await revalidatePortfolio();
       setState("saved");
     } catch (error) {
       console.error(error);
       setState("error");
     }
+  }
+
+  function toggleProject(slug: string, chosen: boolean) {
+    patch({
+      projectSlugs: chosen
+        ? [...draft.projectSlugs, slug]
+        : draft.projectSlugs.filter((other) => other !== slug),
+    });
   }
 
   async function remove() {
@@ -168,6 +199,68 @@ function ServiceRow({
           value={draft.ctaText}
           onChange={(e) => patch({ ctaText: e.target.value })}
         />
+        <Field label="The client's problem, in their words">
+          <TextArea
+            value={draft.problem}
+            onChange={(e) => patch({ problem: e.target.value })}
+          />
+        </Field>
+        <fieldset>
+          <legend className="signal-label mb-1">Projects that prove it</legend>
+          <div className="grid gap-x-4 sm:grid-cols-2">
+            {projects.map((project) => (
+              <label
+                key={project._id}
+                className="flex min-h-11 sm:min-h-8 items-center gap-2.5 text-[14px] cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  className="size-4 shrink-0 accent-foreground"
+                  checked={draft.projectSlugs.includes(project.slug)}
+                  onChange={(e) => toggleProject(project.slug, e.target.checked)}
+                />
+                <span className="min-w-0 break-words">
+                  {project.title}
+                  {!project.published && (
+                    <span className="text-muted-foreground"> (unpublished)</span>
+                  )}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <Rows
+          name="question"
+          items={draft.questions}
+          onChange={(questions) => patch({ questions })}
+          render={(item, change) => (
+            <>
+              <Field label="Question">
+                <TextInput
+                  value={item.question}
+                  onChange={(e) => change({ question: e.target.value })}
+                />
+              </Field>
+              <Field label="Answer">
+                <TextArea
+                  value={item.answer}
+                  onChange={(e) => change({ answer: e.target.value })}
+                />
+              </Field>
+            </>
+          )}
+        />
+        <Button
+          type="button"
+          className="self-start h-11 sm:h-8"
+          onClick={() =>
+            patch({
+              questions: [...draft.questions, { question: "", answer: "" }],
+            })
+          }
+        >
+          Add question
+        </Button>
         <div className="flex items-center gap-3">
           <Button type="button" onClick={save}>
             Save

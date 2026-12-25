@@ -4,7 +4,7 @@ import { defaultChunker } from "@convex-dev/rag";
 import { v } from "convex/values";
 import { extractText } from "unpdf";
 import { internalAction } from "./_generated/server";
-import { rag, TWIN_NAMESPACE } from "./rag";
+import { rag, RESUME_KEY, TWIN_NAMESPACE } from "./rag";
 
 export const syncResumePdfToRag = internalAction({
   args: {
@@ -26,7 +26,7 @@ export const syncResumePdfToRag = internalAction({
     const chunks = defaultChunker(`# Atharva Bakale — Resume\n\n${cleaned}`);
     await rag.add(ctx, {
       namespace: TWIN_NAMESPACE,
-      key: "portfolio:resume",
+      key: RESUME_KEY,
       title: "Resume (PDF)",
       chunks,
       filterValues: [

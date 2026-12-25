@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
+import { prefersReducedMotion } from '@/lib/motion';
+import { useWorld } from '@/lib/world/store';
 
 /**
  * Act 6 — Lenis smooth scroll.
@@ -17,9 +19,8 @@ import { useEffect } from 'react';
 export function SmoothScroll() {
   useEffect(() => {
     const finePointer = window.matchMedia('(pointer: fine)');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    if (!finePointer.matches || reducedMotion.matches) return;
+    if (!finePointer.matches || prefersReducedMotion()) return;
 
     let cancelled = false;
     // Typed as the class instance rather than `any` so `destroy()` is checked.
@@ -36,13 +37,22 @@ export function SmoothScroll() {
           anchors: true,
           duration: 1.1,
         });
+        if (useWorld.getState().mode === 'world') lenis.stop();
       })
       .catch(() => {
         // A failed chunk fetch just means native scrolling. Nothing to do.
       });
 
+    // The page must not glide behind the full-screen world.
+    const unsubscribe = useWorld.subscribe(({ mode }, previous) => {
+      if (mode === previous.mode) return;
+      if (mode === 'world') lenis?.stop();
+      else lenis?.start();
+    });
+
     return () => {
       cancelled = true;
+      unsubscribe();
       lenis?.destroy();
     };
   }, []);
