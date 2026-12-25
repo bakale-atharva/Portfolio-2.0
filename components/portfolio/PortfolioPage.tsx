@@ -76,7 +76,7 @@ export async function PortfolioPage({
         <Hero profile={profile} hero={hero} backdrop={world?.(content)} />
         <ProofRail metrics={metrics} />
         <Projects projects={projects} categories={projectCategories} />
-        <Services services={services} />
+        <Services services={services} projects={projects} />
         <Skills skillGroups={skillGroups} />
         <About profile={profile} about={about} />
         <Contact profile={profile} socialLinks={socialLinks} />
