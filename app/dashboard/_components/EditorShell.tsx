@@ -10,6 +10,7 @@ import {
   ExternalLink,
   FolderKanban,
   Globe,
+  GraduationCap,
   Inbox,
   Layers,
   LayoutTemplate,
@@ -26,6 +27,7 @@ import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
 import { AboutSection } from "./sections/AboutSection";
 import { CaseStudiesSection } from "./sections/CaseStudiesSection";
 import { HeroSection } from "./sections/HeroSection";
+import { HistorySection } from "./sections/HistorySection";
 import { HowIWorkSection } from "./sections/HowIWorkSection";
 import { MessagesSection } from "./sections/MessagesSection";
 import { MetricsSection } from "./sections/MetricsSection";
@@ -47,6 +49,7 @@ const TABS = [
   { key: "services", label: "Services", shortcut: "6", icon: Briefcase, Component: ServicesSection },
   { key: "how-i-work", label: "How I work", shortcut: "h", icon: ListOrdered, Component: HowIWorkSection },
   { key: "skills", label: "Skills", shortcut: "7", icon: Layers, Component: SkillGroupsSection },
+  { key: "history", label: "Work and education", shortcut: "w", icon: GraduationCap, Component: HistorySection },
   { key: "social", label: "Social", shortcut: "8", icon: Share2, Component: SocialLinksSection },
   { key: "seo", label: "SEO", shortcut: "9", icon: Globe, Component: SeoSection },
   { key: "knowledge", label: "AI Twin", shortcut: "0", icon: Bot, Component: KnowledgeSection },

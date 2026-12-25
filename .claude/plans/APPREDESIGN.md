@@ -384,7 +384,7 @@ Already committed. The remaining domain work is in Phase 7.
   A metric can be marked as "published projects", so the number is never out of date.
 - [x] **4.13** `feat: apply the approved headline and wording`
   An internal command that updates only approved text, and refuses if the live text has changed since approval. The headline is approved. Everything else in the "Trust and content fixes" table waits for the user.
-- [ ] **4.14** `feat: add work history and education`
+- [x] **4.14** `feat: add work history and education`
   Database and dashboard editor. Empty sections stay hidden.
 - [ ] **4.15** `feat: add a printable résumé page`
   `/resume`, clean on screen and on A4 paper. Linked from About and the footer, and listed in the sitemap.
