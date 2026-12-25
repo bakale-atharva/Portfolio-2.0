@@ -401,7 +401,7 @@ Already committed. The remaining domain work is in Phase 7.
 
 - [x] **5.1** `feat: add eve with a locked-down agent`
   Install `eve`, wrap `next.config.ts` with `withEve`, and add `agent/` with built-in tools, sandbox and tracing off. It accepts local requests only, so it isn't public yet.
-- [ ] **5.2** `feat: allow only free models in the eve Twin`
+- [x] **5.2** `feat: allow only free models in the eve Twin`
   Share the current free-model list and zero-price limit, and use them for replies and for summarising. *Done when* tests refuse a paid model, a plain model name and a request without the price limit.
 - [ ] **5.3** `feat: add Twin caps and an off switch`
   Visitor, hourly and monthly caps in Convex, plus a dashboard switch and usage count. The monthly cap comes from the trial's measurement. A failed check means no reply.

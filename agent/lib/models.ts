@@ -1,17 +1,28 @@
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import {
+  firstAvailable,
+  freeChatModels,
+} from "../../convex/lib/freeModels";
 
-const openrouter = createOpenAICompatible({
-  name: "openrouter",
-  baseURL: "https://openrouter.ai/api/v1",
-  apiKey: process.env.OPENROUTER_API_KEY,
-  includeUsage: true,
-  // OpenRouter refuses the request if no free endpoint can serve it.
-  transformRequestBody: (body) => ({
-    ...body,
-    provider: {
-      max_price: { prompt: 0, completion: 0, request: 0, image: 0 },
-    },
+/**
+ * A model given by name, such as "openai/gpt-5", would go through Vercel's AI
+ * Gateway and could be charged for. Nothing here uses one, and this makes any
+ * that slips in fail instead.
+ */
+globalThis.AI_SDK_DEFAULT_PROVIDER = {
+  specificationVersion: "v4",
+  languageModel: refuse,
+  embeddingModel: refuse,
+  imageModel: refuse,
+};
+
+function refuse(model: string): never {
+  throw new Error(`Refusing "${model}": the Twin only uses its free models.`);
+}
+
+/** Used for replies and, because no other is set, for summarising long chats. */
+export const model = firstAvailable(() =>
+  freeChatModels({
+    nvidia: process.env.NVIDIA_API_KEY,
+    openRouter: process.env.OPENROUTER_API_KEY,
   }),
-});
-
-export const model = openrouter("nvidia/nemotron-3.5-super-vl:free");
+);
