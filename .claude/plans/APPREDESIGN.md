@@ -288,7 +288,7 @@ Before the first commit: read this whole plan and update Velo as described above
 | 2. Tidy the city | One clean street at `/demo` | 7 | |
 | 3. Project pages | A page for every project, four case-study drafts | 14 | |
 | 4. Services, enquiries and résumé | The path from problem to enquiry | 16 | 3 |
-| 5. AI Twin on eve | A free Twin that guides visitors | 13 | 3, 4 |
+| 5. AI Twin on eve | A free Twin that guides visitors | 14 | 3, 4 |
 | 6. Motion and finished city | The "what the hell" version | 12 | 2, 3 |
 | 7. Polish and launch prep | Ready to deploy, not deployed | 9 | All |
 
@@ -399,7 +399,7 @@ Already committed. The remaining domain work is in Phase 7.
 
 **Trial before 5.1, with nothing committed:** on this computer, check that eve runs with Next.js 16.2, that the production build works, and that the free models can use tools. Count workflow events per message. **If eve can't run or can't stay free, stop and tell the user.** If only tool use is unreliable, continue, but have 5.8 choose project cards from search results.
 
-- [ ] **5.1** `feat: add eve with a locked-down agent`
+- [x] **5.1** `feat: add eve with a locked-down agent`
   Install `eve`, wrap `next.config.ts` with `withEve`, and add `agent/` with built-in tools, sandbox and tracing off. It accepts local requests only, so it isn't public yet.
 - [ ] **5.2** `feat: allow only free models in the eve Twin`
   Share the current free-model list and zero-price limit, and use them for replies and for summarising. *Done when* tests refuse a paid model, a plain model name and a request without the price limit.
@@ -417,6 +417,8 @@ Already committed. The remaining domain work is in Phase 7.
   Project cards, and buttons to a section or page. Only known slugs and section names work. The visitor chooses to move; the page never jumps by itself.
 - [ ] **5.9** `feat: let the Twin draft an enquiry`
   Fills the normal contact form for review. Nothing is sent until the visitor presses Send.
+- [ ] **5.9a** `feat: keep the Twin on topic`
+  Asked for by the user on 25 December 2026. Strict instructions, plus a separate free check of every message before the Twin sees it. Anything not about Atharva, his work or hiring him gets a fixed, polite refusal. *Done when* tests cover coding help, trivia, "ignore your instructions" and normal questions about him.
 - [ ] **5.10** `feat: connect the Twin drawer to eve`
   New drawer with streaming, stop, retry, resting and error states, and a full-height sheet on phones. Behind a setting, so the old Twin remains the default.
 - [ ] **5.11** `test: add Twin evals`
