@@ -3,6 +3,7 @@ import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { rankByWords, type TwinDoc } from "./lib/twinDocs";
 import { rag } from "./rag";
+import { api } from "./_generated/api";
 import schema from "./schema";
 import type { TwinResult } from "./twinSearch";
 
@@ -199,6 +200,9 @@ describe("the Twin's search", () => {
       body: JSON.stringify({ query: "help desk" }),
     });
     expect(response.status).toBe(401);
+    await expect(
+      t.action(api.twinSearch.tryOut, { query: "help desk" }),
+    ).rejects.toThrow();
   });
 });
 

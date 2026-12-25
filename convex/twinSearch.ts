@@ -1,6 +1,7 @@
-import type { ActionCtx } from "./_generated/server";
+import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { internalQuery } from "./_generated/server";
+import { action, type ActionCtx, internalQuery } from "./_generated/server";
+import { assertOwner } from "./lib/owner";
 import { rankByWords, readTwinDocs, type TwinDoc } from "./lib/twinDocs";
 import { rag, TWIN_NAMESPACE } from "./rag";
 
@@ -122,3 +123,20 @@ export async function searchPublished(
       ...(projectSlug && { projectSlug }),
     }));
 }
+
+/** Owner only: what the Twin would find for a question. */
+export const tryOut = action({
+  args: { query: v.string() },
+  returns: v.array(
+    v.object({ title: v.string(), sourceType: v.string(), text: v.string() }),
+  ),
+  handler: async (ctx, { query }) => {
+    await assertOwner(ctx);
+    const results = await searchPublished(ctx, query);
+    return results.map(({ title, sourceType, text }) => ({
+      title,
+      sourceType,
+      text,
+    }));
+  },
+});

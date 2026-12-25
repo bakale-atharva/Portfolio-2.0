@@ -2,19 +2,13 @@
 
 import { useAction, useMutation, useQuery } from "convex/react";
 import { RefreshCw, Search, Trash2 } from "lucide-react";
+import type { FunctionReturnType } from "convex/server";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
 import { Button, Field, SectionCard, TextArea, TextInput } from "../ui";
 
-type RetrievalHit = {
-  entryId: string;
-  title: string;
-  sourceType: string;
-  sourceId: string;
-  score: number;
-  text: string;
-};
+type SearchHit = FunctionReturnType<typeof api.twinSearch.tryOut>[number];
 
 function LimitsCard() {
   const status = useQuery(api.twinLimits.status);
@@ -69,7 +63,7 @@ export function KnowledgeSection() {
   const syncState = useQuery(api.twin.getSyncState);
   const notes = useQuery(api.twin.listKnowledgeNotes);
   const triggerFullResync = useAction(api.twin.triggerFullResync);
-  const testRetrieval = useAction(api.rag.testRetrieval);
+  const trySearch = useAction(api.twinSearch.tryOut);
   const createNote = useMutation(api.twin.createKnowledgeNote);
   const updateNote = useMutation(api.twin.updateKnowledgeNote);
   const deleteNote = useMutation(api.twin.deleteKnowledgeNote);
@@ -84,7 +78,7 @@ export function KnowledgeSection() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searching, setSearching] = useState(false);
-  const [hits, setHits] = useState<RetrievalHit[] | null>(null);
+  const [hits, setHits] = useState<SearchHit[] | null>(null);
 
   async function handleResync() {
     setSyncError(null);
@@ -121,8 +115,7 @@ export function KnowledgeSection() {
     if (!searchQuery.trim()) return;
     setSearching(true);
     try {
-      const res = await testRetrieval({ query: searchQuery.trim(), limit: 5 });
-      setHits(res);
+      setHits(await trySearch({ query: searchQuery.trim() }));
     } finally {
       setSearching(false);
     }
@@ -133,8 +126,8 @@ export function KnowledgeSection() {
       <LimitsCard />
 
       <SectionCard
-        title="AI Twin Knowledge Index"
-        description="Automatically indexes your profile, about, projects, services, skills, metrics, uploaded resume PDF, and custom notes below."
+        title="Search index"
+        description="The Twin always reads what is published right now. This index also helps it find things by meaning, and refreshes once a day. If the free search model is down, it matches words instead."
       >
         <div className="flex flex-wrap items-center justify-between gap-4 border border-rule bg-tile p-3.5">
           <div className="space-y-1">
@@ -232,8 +225,8 @@ export function KnowledgeSection() {
       </SectionCard>
 
       <SectionCard
-        title="Retrieval Playground"
-        description="Test what chunks the RAG vector search retrieves for a visitor question."
+        title="Try the search"
+        description="See what the Twin would find for a visitor's question. Only published content appears."
       >
         <form onSubmit={handleTestSearch} className="flex gap-2">
           <TextInput
@@ -251,12 +244,12 @@ export function KnowledgeSection() {
           <div className="space-y-2.5">
             {hits.length === 0 ? (
               <p className="text-[13px] text-muted-foreground">
-                No matching chunks found. Try running Re-index first.
+                Nothing published answers that. A note above could.
               </p>
             ) : (
               hits.map((hit, idx) => (
                 <div
-                  key={`${hit.entryId}-${idx}`}
+                  key={idx}
                   className="border border-rule bg-tile p-3 space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -264,8 +257,7 @@ export function KnowledgeSection() {
                       {hit.title}
                     </span>
                     <span className="data text-[11px] text-muted-foreground">
-                      {hit.sourceType.toUpperCase()} ·{" "}
-                      {(hit.score * 100).toFixed(1)}%
+                      {hit.sourceType}
                     </span>
                   </div>
                   <p className="text-[12.5px] text-muted-foreground whitespace-pre-wrap line-clamp-4">
