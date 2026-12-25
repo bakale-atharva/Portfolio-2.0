@@ -339,7 +339,7 @@ Already committed. The remaining domain work is in Phase 7.
   New section with every field, reordering of decisions, a private preview, and the publish switch.
 - [x] **3.8** `feat: add search and share details to project pages`
   Own title, description, canonical address and generated share image.
-- [ ] **3.9** `feat: list project pages in the sitemap`
+- [x] **3.9** `feat: list project pages in the sitemap`
   Published projects only.
 - [ ] **3.10** `feat: draft the Resolvd case study`
   Drafts live in one file per project under `content/case-studies/`, loaded as **unpublished** by an internal command that never overwrites an edited one. Each claim notes the repo file that supports it, for the user's review. This commit also adds that command.
