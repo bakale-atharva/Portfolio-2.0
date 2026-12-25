@@ -16,6 +16,7 @@ import type * as caseStudyDrafts from "../caseStudyDrafts.js";
 import type * as files from "../files.js";
 import type * as history from "../history.js";
 import type * as howIWork from "../howIWork.js";
+import type * as http from "../http.js";
 import type * as lib_aiProviders from "../lib/aiProviders.js";
 import type * as lib_alertChannels from "../lib/alertChannels.js";
 import type * as lib_contact from "../lib/contact.js";
@@ -49,6 +50,7 @@ declare const fullApi: ApiFromModules<{
   files: typeof files;
   history: typeof history;
   howIWork: typeof howIWork;
+  http: typeof http;
   "lib/aiProviders": typeof lib_aiProviders;
   "lib/alertChannels": typeof lib_alertChannels;
   "lib/contact": typeof lib_contact;

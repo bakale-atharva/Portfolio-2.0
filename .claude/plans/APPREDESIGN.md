@@ -407,7 +407,7 @@ Already committed. The remaining domain work is in Phase 7.
   Visitor, hourly and monthly caps in Convex, plus a dashboard switch and usage count. The monthly cap comes from the trial's measurement. A failed check means no reply.
 - [x] **5.4** `feat: give each visitor a private chat pass`
   Signed and short-lived, kept in memory unless storage was accepted. *Done when* a test shows one visitor can't read, continue or stop another's chat.
-- [ ] **5.5** `feat: check caps before every Twin message`
+- [x] **5.5** `feat: check caps before every Twin message`
   Checked on the server for new chats and follow-ups. Also limits message length, reply length and steps, ends idle chats after an hour, and asks for their contents to be deleted.
 - [ ] **5.6** `feat: let the Twin search portfolio content`
   A secret-protected Convex search over the existing index. Returns published content only.

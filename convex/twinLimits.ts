@@ -38,19 +38,26 @@ export const verdictValidator = v.union(
 );
 
 /**
- * Counts one message to the eve Twin, or refuses it. Only the agent's server
- * asks, before the message reaches the Twin.
+ * Counts one request to the eve Twin, or refuses it. Only the agent's server
+ * asks, through `convex/http.ts`, before anything reaches the Twin. Stopping a
+ * reply counts too, because it also uses Vercel events, but the off switch
+ * doesn't prevent it.
  */
 export const take = internalMutation({
-  args: { visitor: v.string() },
+  args: { visitor: v.string(), network: v.string(), stop: v.boolean() },
   returns: verdictValidator,
-  handler: async (ctx, { visitor }) => {
-    if (await isPaused(ctx)) return "resting" as const;
+  handler: async (ctx, { visitor, network, stop }) => {
+    if (!stop && (await isPaused(ctx))) return "resting" as const;
     const usage = await usageThisMonth(ctx);
     if (usage && usage.messages >= MONTHLY_MESSAGES) return "resting" as const;
 
-    const mine = await rateLimiter.limit(ctx, "twinVisitor", { key: visitor });
-    if (!mine.ok) return "slow down" as const;
+    for (const [name, key] of [
+      ["twinVisitor", visitor],
+      ["twinNetwork", network],
+    ] as const) {
+      const own = await rateLimiter.limit(ctx, name, { key });
+      if (!own.ok) return "slow down" as const;
+    }
     const everyone = await rateLimiter.limit(ctx, "twinEveryone");
     if (!everyone.ok) return "resting" as const;
 

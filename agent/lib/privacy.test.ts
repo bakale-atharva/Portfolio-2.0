@@ -43,6 +43,12 @@ describe.skipIf(!site)("two visitors on a running site", () => {
     expect((await ana(`/${sessionId}/cancel`, {})).ok).toBe(true);
   }, 60_000);
 
+  it("can't start an empty chat or summarise one, which would skip the caps", async () => {
+    const ana = await visitor();
+    expect((await ana("", {})).status).toBe(403);
+    expect((await ana("/any/compact", {})).status).toBe(403);
+  });
+
   it("refuses a made-up pass", async () => {
     const response = await fetch(`${site}/eve/v1/session`, {
       method: "POST",

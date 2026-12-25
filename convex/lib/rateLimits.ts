@@ -22,6 +22,13 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     period: HOUR,
     capacity: 10,
   },
+  /** Everyone on one network, so asking for a new pass doesn't start afresh. */
+  twinNetwork: {
+    kind: "token bucket",
+    rate: 40,
+    period: HOUR,
+    capacity: 20,
+  },
   /** All visitors of the eve Twin, so one busy hour can't use up the month. */
   twinEveryone: {
     kind: "fixed window",

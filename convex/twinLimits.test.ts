@@ -13,14 +13,17 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-12-31T20:10:00Z"));
 });
-afterEach(() => void vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
 
 function setup() {
   const t = convexTest(schema, modules);
   rateLimiterTest.register(t);
   const owner = t.withIdentity({ email: "owner@example.com" });
-  const take = (visitor = "a") =>
-    t.mutation(internal.twinLimits.take, { visitor });
+  const take = (visitor = "a", { network = visitor, stop = false } = {}) =>
+    t.mutation(internal.twinLimits.take, { visitor, network, stop });
   return { t, owner, take };
 }
 
@@ -29,6 +32,15 @@ it("slows down one visitor without affecting another", async () => {
   for (let i = 0; i < 10; i++) expect(await take()).toBe("ok");
   expect(await take()).toBe("slow down");
   expect(await take("b")).toBe("ok");
+});
+
+it("counts new passes from one network together", async () => {
+  const { take } = setup();
+  for (let i = 0; i < 20; i++) {
+    expect(await take(`pass ${i}`, { network: "n" })).toBe("ok");
+  }
+  expect(await take("another pass", { network: "n" })).toBe("slow down");
+  expect(await take("another pass", { network: "m" })).toBe("ok");
 });
 
 it("rests when everyone together reaches the hourly cap", async () => {
@@ -59,6 +71,8 @@ it("stops both Twins while the owner has them switched off", async () => {
   const { t, owner, take } = setup();
   await owner.mutation(api.twinLimits.setPaused, { paused: true });
   expect(await take()).toBe("resting");
+  // A reply that is already running can still be stopped.
+  expect(await take("a", { stop: true })).toBe("ok");
   await expect(
     t.mutation(api.twin.sendVisitorMessage, {
       visitorId: "a",
@@ -76,4 +90,24 @@ it("lets only the owner see usage or use the switch", async () => {
   await expect(
     t.mutation(api.twinLimits.setPaused, { paused: true }),
   ).rejects.toThrow();
+});
+
+it("answers only the agent's server", async () => {
+  const { t } = setup();
+  const ask = (authorization: string, body: unknown) =>
+    t.fetch("/twin/take", {
+      method: "POST",
+      headers: { authorization },
+      body: JSON.stringify(body),
+    });
+  const request = { visitor: "a", network: "n", stop: false };
+  // Not set up yet: nobody gets in, not even with an empty secret.
+  expect((await ask("Bearer ", request)).status).toBe(401);
+  expect((await ask("Bearer undefined", request)).status).toBe(401);
+
+  vi.stubEnv("TWIN_SECRET", "s".repeat(32));
+  expect((await ask("Bearer wrong", request)).status).toBe(401);
+  const right = `Bearer ${"s".repeat(32)}`;
+  expect((await ask(right, { visitor: 1 })).status).toBe(400);
+  expect(await (await ask(right, request)).json()).toBe("ok");
 });
