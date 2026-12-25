@@ -454,7 +454,7 @@ Already committed. The remaining domain work is in Phase 7.
   Lensing on High and Medium, plus bloom and grain on High. Low keeps the disc. Shaders compile before they're needed.
 - [x] **6.9** `feat: link billboards to case studies`
   Uses the four published case studies, topped up with featured projects if there are fewer. The panel's main button opens the project page.
-- [ ] **6.10** `feat: turn the logo into the city on arrival`
+- [x] **6.10** `feat: turn the logo into the city on arrival`
   Under two seconds, skippable, and never delays the headline.
 - [ ] **6.11** `feat: add optional city sound`
   Made in code, with no audio files. Off until the visitor turns it on, and stops when they leave.

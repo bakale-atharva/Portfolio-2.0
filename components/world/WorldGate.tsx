@@ -43,6 +43,39 @@ function whenIdle(run: () => void) {
   };
 }
 
+const SKIP_ON = ["pointerdown", "keydown", "wheel", "touchmove"] as const;
+
+/**
+ * Runs `done` once the logo has opened into the skyline, or straight away when
+ * it already has. Any press, key or scroll skips it. Returns a cleanup.
+ */
+function whenArrived(inside: HTMLElement, done: () => void) {
+  const root = document.documentElement;
+  if ("arrived" in root.dataset) {
+    done();
+    return () => {};
+  }
+  const moving = inside.getAnimations({ subtree: true });
+  const skip = () => moving.forEach((animation) => animation.finish());
+  const settle = () =>
+    SKIP_ON.forEach((type) => window.removeEventListener(type, skip));
+  let cancelled = false;
+  SKIP_ON.forEach((type) =>
+    window.addEventListener(type, skip, { passive: true }),
+  );
+  void Promise.allSettled(moving.map(({ finished }) => finished)).then(() => {
+    if (cancelled) return;
+    settle();
+    // Coming back from another page is not arriving again.
+    root.dataset.arrived = "";
+    done();
+  });
+  return () => {
+    cancelled = true;
+    settle();
+  };
+}
+
 /** Makes everything outside `inside` unreachable. Returns an undo. */
 function isolate(inside: HTMLElement) {
   const changed: HTMLElement[] = [];
@@ -101,10 +134,15 @@ export function WorldGate({
     const onMotion = () => useWorld.setState({ reducedMotion: motion.matches });
     motion.addEventListener("change", onMotion);
     const unfollow = followHistory();
-    const cancelIdle = whenIdle(() => setIdle(true));
+    // Starting 3D is heavy work, and would make the arrival stutter.
+    let cancelIdle = () => {};
+    const cancelArrival = whenArrived(container.current!, () => {
+      cancelIdle = whenIdle(() => setIdle(true));
+    });
     return () => {
       motion.removeEventListener("change", onMotion);
       unfollow();
+      cancelArrival();
       cancelIdle();
       useWorld.setState({ mode: "page", support: "unknown", ready: false });
     };

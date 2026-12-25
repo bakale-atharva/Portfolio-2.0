@@ -515,6 +515,35 @@
   mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.2) 60%, #000 84%);
 }
 
+/* Arriving: the logo stands for a moment, then opens out into the skyline. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-arrived]) .city-part {
+    --in-logo: var(--behind);
+    animation: city-unfold 1100ms cubic-bezier(0.7, 0, 0.15, 1) 450ms both;
+  }
+  html:not([data-arrived]) .city-bar {
+    animation: city-bar-clear 350ms ease-out 450ms both;
+  }
+  /* From here on the city has the foot of the first screen to itself. */
+  @media (min-width: 64rem) {
+    html:not([data-arrived]) .city-part {
+      --in-logo: var(--below);
+    }
+  }
+}
+
+@keyframes city-unfold {
+  from {
+    transform: var(--in-logo);
+  }
+}
+
+@keyframes city-bar-clear {
+  from {
+    opacity: 1;
+  }
+}
+
 .world-full {
   height: 100dvh;
 }
