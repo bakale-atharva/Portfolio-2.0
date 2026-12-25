@@ -12,7 +12,7 @@ interface SectionHeaderProps {
   className?: string;
 }
 
-export function parseSectionLabel(label: string) {
+function parseSectionLabel(label: string) {
   const match = label.match(/^\s*(?:\/\/)?\s*(\d+)\s+(.*)$/);
   if (!match) return { step: null, text: label.replace(/^\s*\/\/\s*/, "") };
   return { step: String(match[1]).padStart(2, "0"), text: match[2] };

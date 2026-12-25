@@ -102,7 +102,7 @@ export const BILLBOARD_WIDTH = 17;
 export const BILLBOARD_HEIGHT = 9.6;
 export const BILLBOARD_BASE = 0.6;
 /** Where the autopilot parks to look at a billboard. */
-export const VIEWING_DISTANCE = 20;
+const VIEWING_DISTANCE = 20;
 
 const CELL = 9;
 /** Room behind the start for the camera that looks over the headline. */
