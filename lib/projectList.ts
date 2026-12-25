@@ -31,6 +31,17 @@ export function recallView() {
 /** Called as the visitor leaves the list for a project's page. */
 export function leaveList(path: string, scrollY: number) {
   place = { path, scrollY };
+  window.addEventListener("popstate", jumpOnBack);
+}
+
+/**
+ * The browser restores the scroll position itself on Back, but the page's
+ * smooth scrolling would turn that into a long glide from the top.
+ */
+function jumpOnBack() {
+  const { style } = document.documentElement;
+  style.scrollBehavior = "auto";
+  setTimeout(() => (style.scrollBehavior = ""), 1000);
 }
 
 /** The page to go back to, or `null` when they didn't come from the list. */
