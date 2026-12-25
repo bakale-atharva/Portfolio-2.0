@@ -128,7 +128,7 @@ export function Hero({ profile, hero, backdrop }: HeroProps) {
               {panel.stats.map((stat) => (
                 <div
                   key={stat.label}
-                  className="border-b border-border px-4 py-3 space-y-2"
+                  className="border-b border-border last:border-b-0 px-4 py-3 space-y-2"
                 >
                   <div className="flex justify-between items-center gap-4">
                     <span className="signal-label">{stat.label}</span>
@@ -144,24 +144,26 @@ export function Hero({ profile, hero, backdrop }: HeroProps) {
                 </div>
               ))}
 
-              <div className="grid grid-cols-2 divide-x divide-rule">
-                {panel.badges.map((badge) => (
-                  <div key={badge.label} className="px-4 py-3 space-y-1.5">
-                    <div className="signal-label">{badge.label}</div>
-                    <div>
-                      <span
-                        className={`data text-[12px] ${
-                          badge.emphasis
-                            ? "inverted inline-flex h-5 items-center px-1.5 text-[11px] font-medium"
-                            : "text-foreground"
-                        }`}
-                      >
-                        {badge.value}
-                      </span>
+              {panel.badges.length > 0 && (
+                <div className="grid grid-cols-2 divide-x divide-rule">
+                  {panel.badges.map((badge) => (
+                    <div key={badge.label} className="px-4 py-3 space-y-1.5">
+                      <div className="signal-label">{badge.label}</div>
+                      <div>
+                        <span
+                          className={`data text-[12px] ${
+                            badge.emphasis
+                              ? "inverted inline-flex h-5 items-center px-1.5 text-[11px] font-medium"
+                              : "text-foreground"
+                          }`}
+                        >
+                          {badge.value}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
