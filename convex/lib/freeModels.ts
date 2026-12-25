@@ -32,7 +32,7 @@ export const OPENROUTER_FREE_MODELS: readonly string[] = [
 const ZERO_PRICE = { prompt: 0, completion: 0, request: 0, image: 0 };
 
 /** Some free models accept a request and never answer it. */
-const START_TIMEOUT_MS = 15_000;
+const START_TIMEOUT_MS = 8_000;
 
 export function assertOpenRouterFree(model: unknown): string {
   if (
