@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { HashHistory } from "@/components/motion/HashHistory";
 import { THEME_SCRIPT } from "@/lib/consent";
 import { getPortfolioContent, FALLBACK_SEO } from "@/lib/portfolio";
 import "./globals.css";
@@ -84,6 +85,7 @@ export default function RootLayout({
       </head>
       <body className="bg-background text-foreground min-h-full">
         {children}
+        <HashHistory />
       </body>
     </html>
   );
