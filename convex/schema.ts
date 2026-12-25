@@ -2,6 +2,8 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import {
   aboutFields,
+  alertChannelValidator,
+  alertStatusValidator,
   caseStudyScreenshotFields,
   caseStudySourceValidator,
   caseStudyTextFields,
@@ -127,6 +129,16 @@ export default defineSchema({
     /** The service's title when it was sent, so later renames don't change it. */
     service: v.optional(v.string()),
     read: v.boolean(),
+    /** How telling the owner went, one entry for each channel tried. */
+    alerts: v.optional(
+      v.array(
+        v.object({
+          channel: alertChannelValidator,
+          status: alertStatusValidator,
+          error: v.optional(v.string()),
+        }),
+      ),
+    ),
   }),
 
   /** Singleton tracking the last RAG sync status for the dashboard. */

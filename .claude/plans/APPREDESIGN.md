@@ -370,7 +370,7 @@ Already committed. The remaining domain work is in Phase 7.
   Optional field from the form to the database and inbox. The server accepts only services that exist.
 - [x] **4.6** `feat: prefill the contact form from services and projects`
   Service buttons choose the service; project pages mention the project. Everything stays editable, and text the visitor has typed is never overwritten.
-- [ ] **4.7** `feat: send alerts after an enquiry is saved`
+- [x] **4.7** `feat: send alerts after an enquiry is saved`
   The shared part: runs after saving, handles each channel separately, limits alerts to 10 an hour per channel, records the result, and shows failures in the inbox. *Done when* tests prove a failing channel affects neither the enquiry nor the other channels.
 - [ ] **4.8** `feat: add email alerts`
   Compare current free tiers and get the user's choice first. Visitor text is escaped, and replies go to the visitor.

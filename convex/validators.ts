@@ -218,6 +218,19 @@ export const caseStudySourceValidator = v.object({
   file: v.string(),
 });
 
+export const alertChannelValidator = v.union(
+  v.literal("email"),
+  v.literal("telegram"),
+  v.literal("discord"),
+);
+export const alertStatusValidator = v.union(
+  v.literal("sending"),
+  v.literal("sent"),
+  v.literal("failed"),
+  /** Skipped, because the channel had its share for the hour. */
+  v.literal("limited"),
+);
+
 // --- Public object validators ----------------------------------------------
 
 export const profileValidator = v.object(profileFields);

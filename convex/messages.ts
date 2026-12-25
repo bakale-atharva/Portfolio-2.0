@@ -1,6 +1,8 @@
 import { paginationOptsValidator, paginationResultValidator } from "convex/server";
 import { v } from "convex/values";
+import { internal } from "./_generated/api";
 import { mutation, query, type QueryCtx } from "./_generated/server";
+import { channelsOn } from "./lib/alertChannels";
 import { checkContact, cleanContact } from "./lib/contact";
 import { assertOwner } from "./lib/owner";
 import { rateLimiter } from "./lib/rateLimits";
@@ -49,11 +51,14 @@ export const send = mutation({
     const everyone = await rateLimiter.limit(ctx, "contactGlobal");
     if (!everyone.ok) return { status: "limited" as const };
 
-    await ctx.db.insert("contactMessages", {
+    const id = await ctx.db.insert("contactMessages", {
       ...contact,
       service: await knownService(ctx, service),
       read: false,
     });
+    for (const channel of channelsOn()) {
+      await ctx.scheduler.runAfter(0, internal.alerts.deliver, { id, channel });
+    }
     return { status: "sent" as const };
   },
 });

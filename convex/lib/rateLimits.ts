@@ -21,6 +21,12 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     rate: 3,
     period: HOUR,
   },
+  /** Alerts to the owner, per channel, to stay inside free tiers. */
+  alertChannel: {
+    kind: "fixed window",
+    rate: 10,
+    period: HOUR,
+  },
   /** Everyone together, so a flood of made-up addresses cannot fill the inbox. */
   contactGlobal: {
     kind: "fixed window",

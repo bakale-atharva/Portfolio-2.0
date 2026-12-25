@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, usePaginatedQuery } from "convex/react";
+import { useMutation, usePaginatedQuery, useQuery } from "convex/react";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
@@ -9,6 +9,32 @@ import { Button, SectionCard } from "../ui";
 
 const PAGE_SIZE = 20;
 
+type Alert = NonNullable<Doc<"contactMessages">["alerts"]>[number];
+
+const CHANNEL_NAMES: Record<Alert["channel"], string> = {
+  email: "Email",
+  telegram: "Telegram",
+  discord: "Discord",
+};
+
+function alertsNote(channels: Alert["channel"][] | undefined) {
+  if (!channels) return "";
+  if (channels.length === 0) return "No alerts are set up, so check here.";
+  const names = channels.map((channel) => CHANNEL_NAMES[channel]);
+  return `You also get an alert on ${new Intl.ListFormat("en").format(names)}.`;
+}
+
+/** Nothing to say about an alert that arrived. */
+function alertProblem({ channel, status, error }: Alert) {
+  const name = CHANNEL_NAMES[channel];
+  if (status === "failed") return `${name} alert failed. ${error ?? ""}`;
+  if (status === "limited") {
+    return `${name} alert skipped: 10 were already sent that hour.`;
+  }
+  if (status === "sending") return `${name} alert is being sent.`;
+  return null;
+}
+
 export function MessagesSection() {
   const { results, status, loadMore } = usePaginatedQuery(
     api.messages.list,
@@ -16,10 +42,12 @@ export function MessagesSection() {
     { initialNumItems: PAGE_SIZE },
   );
 
+  const channels = useQuery(api.alerts.listOn);
+
   return (
     <SectionCard
       title="Contact messages"
-      description="Sent from the contact form, newest first. There is no email notification, so check here."
+      description={`Sent from the contact form, newest first. ${alertsNote(channels)}`}
     >
       {status === "LoadingFirstPage" ? (
         <p role="status" className="text-[13px] text-muted-foreground">
@@ -99,6 +127,17 @@ function MessageRow({ message }: { message: Doc<"contactMessages"> }) {
       <p className="whitespace-pre-wrap break-words text-[14px] leading-6">
         {message.message}
       </p>
+
+      {message.alerts?.map((alert) => {
+        const problem = alertProblem(alert);
+        return (
+          problem && (
+            <p key={alert.channel} className="text-[12.5px] text-muted-foreground">
+              {problem}
+            </p>
+          )
+        );
+      })}
 
       <div className="flex flex-wrap items-center gap-2">
         <Button
