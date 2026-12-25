@@ -29,7 +29,7 @@ export function EnterWorldButton({
         className="inline-flex h-8 items-center gap-1.5 border border-foreground px-2.5 text-[13px] text-foreground hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer max-md:h-11"
       >
         <Mark size={12} />
-        <span>Enter</span>
+        <span>Drive</span>
       </button>
     );
   }
@@ -51,7 +51,7 @@ export function EnterWorldButton({
       className="inline-flex h-11 items-center gap-2.5 bg-primary px-5 text-[14px] font-medium text-primary-foreground hover:bg-primary/85 transition-colors cursor-pointer"
     >
       <Mark size={14} />
-      <span>Enter the world</span>
+      <span>Take a drive</span>
     </button>
   );
 }

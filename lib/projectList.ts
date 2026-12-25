@@ -10,7 +10,6 @@ export interface ListView {
 }
 
 interface Place {
-  /** The page the list was on: the homepage, or the city's demo. */
   path: string;
   scrollY: number;
 }

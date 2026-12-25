@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
-import type { PortfolioContent } from "@/lib/content";
 import { getPortfolioContent } from "@/lib/portfolio";
+import { pickCityContent } from "@/lib/world/layout";
 import { homeSections, type SectionId } from "@/lib/sections";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { Header } from "@/components/portfolio/Header";
@@ -16,16 +16,11 @@ import { ConsentBanner } from "@/components/portfolio/ConsentBanner";
 import { Footer } from "@/components/portfolio/Footer";
 import { TwinDrawer } from "@/components/portfolio/TwinDrawer";
 import { TwinSheet } from "@/components/portfolio/TwinSheet";
+import { CityStill } from "@/components/world/CityStill";
+import { WorldGate } from "@/components/world/WorldGate";
 
-/**
- * The whole portfolio. `/demo` passes a 3D backdrop as `world`, `/` does not,
- * so the main page never references the 3D code.
- */
-export async function PortfolioPage({
-  world,
-}: {
-  world?: (content: PortfolioContent) => ReactNode;
-}) {
+/** The whole portfolio. The city's 3D code loads after the page has settled. */
+export async function PortfolioPage() {
   const content = await getPortfolioContent();
 
   if (!content) {
@@ -99,7 +94,9 @@ export async function PortfolioPage({
 
       <Header profile={profile} projects={projects} sections={sections} />
       <main id="top" className="grow">
-        <Hero profile={profile} hero={hero} backdrop={world?.(content)} />
+        <Hero profile={profile} hero={hero} backdrop={
+            <WorldGate content={pickCityContent(content)} still={<CityStill />} />
+          } />
         <ProofRail metrics={metrics} />
         {sections.map(({ id, step }) => (
           <Fragment key={id}>{render[id](step)}</Fragment>

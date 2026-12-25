@@ -456,10 +456,10 @@ Already committed. The remaining domain work is in Phase 7.
   Under two seconds, skippable, and never delays the headline.
 - [ ] **6.11** `feat: add optional city sound`
   Made in code, with no audio files. Off until the visitor turns it on, and stops when they leave.
-- [ ] **6.12** `feat: move the city to the homepage`
+- [x] **6.12** `feat: move the city to the homepage`
   Live behind the headline with **Take a drive**. `/demo` redirects home. No 3D code in the first page load, and a still image where 3D isn't suitable.
 
-**Stop before 6.12:** the user tries the finished drive on their own phone and says yes.
+**6.12 was brought forward:** on 25 December 2026 the user asked for the city on the homepage before the rest of Phase 6. 6.1 to 6.11 now improve it in place.
 
 ### Phase 7: Polish and launch prep
 

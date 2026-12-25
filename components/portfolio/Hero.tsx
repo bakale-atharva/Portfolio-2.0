@@ -8,8 +8,8 @@ import { Container } from "@/components/portfolio/Container";
 interface HeroProps {
   profile: Profile;
   hero: HeroContent;
-  /** The 3D city, on pages that have one. */
-  backdrop?: ReactNode;
+  /** The city behind the headline. */
+  backdrop: ReactNode;
 }
 
 function enterDelay(ms: number) {
@@ -21,9 +21,7 @@ export function Hero({ profile, hero, backdrop }: HeroProps) {
 
   return (
     <section
-      className={`relative border-b border-rule bg-background py-12 sm:py-16 lg:py-20 ${
-        backdrop ? "pb-[34svh] sm:pb-[34svh] lg:pb-[34svh]" : ""
-      }`}
+      className="relative border-b border-rule bg-background pt-12 pb-[34svh] sm:pt-16 lg:pt-20"
     >
       {backdrop}
       <Container className="relative">
@@ -74,14 +72,10 @@ export function Hero({ profile, hero, backdrop }: HeroProps) {
               className="datamatics-enter flex flex-wrap items-center gap-3 pt-2"
               style={enterDelay(120)}
             >
-              {backdrop && <EnterWorldButton variant="hero" />}
+              <EnterWorldButton variant="hero" />
               <a
                 href={hero.primaryCta.href}
-                className={`inline-flex items-center gap-2 h-9 px-4 text-[14px] font-medium transition-colors ${
-                  backdrop
-                    ? "border border-rule bg-background text-foreground hover:border-foreground"
-                    : "bg-primary text-primary-foreground hover:bg-primary/85"
-                }`}
+                className="inline-flex items-center gap-2 h-9 px-4 border border-rule bg-background text-foreground hover:border-foreground text-[14px] font-medium transition-colors"
               >
                 <span>{hero.primaryCta.label}</span>
                 <ArrowDownRight className="size-4" aria-hidden="true" />
