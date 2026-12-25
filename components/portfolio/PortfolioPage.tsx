@@ -77,15 +77,9 @@ export async function PortfolioPage({
         <ProofRail metrics={metrics} />
         <Projects projects={projects} categories={projectCategories} />
         <Services services={services} />
-        <div className="cv-auto">
-          <Skills skillGroups={skillGroups} />
-        </div>
-        <div className="cv-auto">
-          <About profile={profile} about={about} />
-        </div>
-        <div className="cv-auto">
-          <Contact profile={profile} socialLinks={socialLinks} />
-        </div>
+        <Skills skillGroups={skillGroups} />
+        <About profile={profile} about={about} />
+        <Contact profile={profile} socialLinks={socialLinks} />
       </main>
       <Footer profile={profile} />
       <TwinDrawer ownerName={profile.name} />
