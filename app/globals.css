@@ -419,7 +419,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*) {
+  /* Named too, because a bare * loses to the class rules above. */
+  ::view-transition-group(*),
+  ::view-transition-group(.page-in),
+  ::view-transition-group(.shot) {
     animation: none;
     background: none;
   }
