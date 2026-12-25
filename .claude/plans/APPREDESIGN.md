@@ -314,7 +314,7 @@ Already committed. The remaining domain work is in Phase 7.
   Driving through a billboard opens a panel with title, summary and links. It's a bottom sheet on phones. Every stop is also a real button for keyboard and screen-reader users.
 - [x] **2.6** `feat: end the drive in a black hole that opens the contact form`
   Simple disc version only; the lensing comes in Phase 6. Falling in opens the existing contact form. Closing it returns the craft to the start.
-- [ ] **2.7** `fix: make the drive safe to enter and leave on phones`
+- [x] **2.7** `fix: make the drive safe to enter and leave on phones`
   Exit button, phone Back, rotation, safe areas, no scroll trapping, and pausing when hidden. Checked at 360px and 390px in both orientations.
 
 **Stop:** the user tries the driving at `/demo` on a computer and a phone. Phase 3 can start while waiting. Changes to the driving feel become `fix:` commits here.

@@ -439,6 +439,13 @@
 
 html[data-world] {
   overflow: hidden;
+  /* No pull to refresh or rubber band in the middle of a drive. */
+  overscroll-behavior: none;
+}
+
+/* Holding Boost must not open the iPhone's long-press menu. */
+.world-hud button {
+  -webkit-touch-callout: none;
 }
 
 html[data-world] .twin-trigger {

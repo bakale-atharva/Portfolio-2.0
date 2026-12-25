@@ -87,6 +87,8 @@ export function Panel({
       </header>
       <div
         key={id}
+        // Smooth scrolling is paused in here and would swallow the wheel.
+        data-lenis-prevent
         className="min-h-0 grow space-y-4 overflow-y-auto overscroll-contain px-5 py-4"
       >
         {body}
