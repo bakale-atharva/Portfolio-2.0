@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUp, Navigation } from "lucide-react";
+import { ChevronsUp, List, Navigation } from "lucide-react";
 import { useEffect, useRef, type PointerEvent } from "react";
 import {
   BOOST_TAP_SECONDS,
@@ -9,10 +9,11 @@ import {
   readJoystick,
   resetInput,
 } from "@/lib/world/input";
-import type { CityLayout } from "@/lib/world/layout";
+import type { CityContent, CityLayout } from "@/lib/world/layout";
 import { nextStop } from "@/lib/world/autopilot";
-import { sim, startTour } from "@/lib/world/sim";
+import { closePanel, sim, startTour } from "@/lib/world/sim";
 import { exitWorld, useWorld } from "@/lib/world/store";
+import { Panel } from "./Panel";
 
 const SHOW_FPS = process.env.NODE_ENV === "development";
 
@@ -29,7 +30,14 @@ function keyboardIsBusy(event: KeyboardEvent) {
   );
 }
 
-export function Hud({ layout }: { layout: CityLayout }) {
+export function Hud({
+  layout,
+  content,
+}: {
+  layout: CityLayout;
+  content: CityContent;
+}) {
+  const panel = useWorld((state) => state.panel);
   const tourStop = useWorld((state) => state.tourStop);
   const lastStop = useWorld((state) => state.lastStop);
   const atStop = useWorld((state) => state.atStop);
@@ -47,7 +55,8 @@ export function Hud({ layout }: { layout: CityLayout }) {
       }
       if (event.key === "Escape") {
         event.preventDefault();
-        exitWorld();
+        if (useWorld.getState().panel) closePanel();
+        else exitWorld();
         return;
       }
       if (event.code === "KeyT") {
@@ -77,6 +86,7 @@ export function Hud({ layout }: { layout: CityLayout }) {
       window.removeEventListener("blur", release);
       document.removeEventListener("visibilitychange", release);
       release();
+      closePanel();
     };
   }, [layout]);
 
@@ -84,17 +94,31 @@ export function Hud({ layout }: { layout: CityLayout }) {
     <div className="absolute inset-0 text-foreground">
       <Joystick />
 
-      <div className="world-hud pointer-events-none absolute inset-0 flex flex-col justify-between">
-        <div className="flex justify-end">
+      <div
+        className="world-hud pointer-events-none absolute inset-0 flex flex-col justify-between"
+        data-panel={panel ? "" : undefined}
+      >
+        <div className="flex justify-end gap-3">
           <Readout />
+          <button
+            type="button"
+            className={`${CONTROL} text-[13px] font-medium`}
+            aria-expanded={panel === "stops"}
+            onClick={() =>
+              panel === "stops" ? closePanel() : useWorld.setState({ panel: "stops" })
+            }
+          >
+            <List className="size-4" aria-hidden="true" />
+            Stops
+          </button>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="world-controls flex flex-col gap-3">
           <p
             role="status"
             className="min-h-8 self-start text-[20px] sm:text-[28px] font-semibold leading-tight tracking-[-0.03em]"
           >
-            {place && <span className="inverted inline-block px-2 pb-0.5">{place}</span>}
+            {place && !panel && <span className="inverted inline-block px-2 pb-0.5">{place}</span>}
           </p>
           <div className="flex items-end justify-between gap-3">
             <button
@@ -126,6 +150,10 @@ export function Hud({ layout }: { layout: CityLayout }) {
           </div>
         </div>
       </div>
+
+      {panel && (
+        <Panel id={panel} stops={layout.stops} content={content} next={next} />
+      )}
     </div>
   );
 }

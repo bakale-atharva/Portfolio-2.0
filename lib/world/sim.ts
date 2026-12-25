@@ -6,8 +6,10 @@ import { damp } from "./math";
 import { useWorld } from "./store";
 
 const FOLD_SPEED = 46;
-/** Driving this far from a stop counts as leaving it. */
-const LEAVE_DISTANCE = 45;
+/** Driving this far from a stop counts as leaving it, and puts it away. */
+const LEAVE_DISTANCE = 110;
+/** How far back to look at the black hole from. */
+const HOLE_VIEW = 90;
 
 /**
  * Everything that changes every frame. There is one canvas, so there is one of
@@ -49,7 +51,21 @@ export function startTour(stop: Stop) {
   if (!sim.layout) return;
   sim.pilot = createAutopilot(sim.craft, stop);
   sim.target = stop;
-  useWorld.setState({ tourStop: stop.id, atStop: false });
+  useWorld.setState({ tourStop: stop.id, atStop: false, panel: null });
+}
+
+/** Goes straight to a stop, without driving there. */
+export function visit(stop: Stop) {
+  endTour();
+  const z = stop.kind === "contact" ? stop.z + HOLE_VIEW : stop.z;
+  Object.assign(sim.craft, createCraft(), { x: stop.x, z });
+  sim.foldHeading = 0;
+  sim.jumps++;
+  arrive(stop);
+}
+
+export function closePanel() {
+  useWorld.setState({ panel: null });
 }
 
 function endTour() {
@@ -59,7 +75,11 @@ function endTour() {
 }
 
 function arrive(stop: Stop) {
-  useWorld.setState({ lastStop: stop.id, atStop: true });
+  useWorld.setState({
+    lastStop: stop.id,
+    atStop: true,
+    panel: stop.kind === "project" ? stop.id : null,
+  });
 }
 
 export function tick(delta: number, driving: boolean, reducedMotion: boolean) {
@@ -105,25 +125,29 @@ export function tick(delta: number, driving: boolean, reducedMotion: boolean) {
   }
 }
 
-/** Counts as visiting a project when the craft goes through its billboard. */
+/** Going through a billboard opens its project. */
 function passBillboards({ billboards, stops }: CityLayout, fromZ: number) {
   const { x, z } = sim.craft;
+  const { atStop, lastStop } = useWorld.getState();
   for (let i = 0; i < billboards.length; i++) {
     const board = billboards[i];
     const crossed = fromZ > board.z !== z > board.z;
-    // Stops are in the same order as the billboards.
-    if (crossed && Math.abs(x - board.x) < BILLBOARD_WIDTH / 2) arrive(stops[i]);
+    if (!crossed || Math.abs(x - board.x) > BILLBOARD_WIDTH / 2) continue;
+    // Parked here a moment ago, so its details were already shown. Stops are
+    // in the same order as the billboards.
+    if (atStop && lastStop === stops[i].id) continue;
+    arrive(stops[i]);
   }
 }
 
 function noticeLeaving({ stops }: CityLayout) {
-  const { atStop, lastStop } = useWorld.getState();
+  const { atStop, lastStop, panel } = useWorld.getState();
   if (!atStop) return;
   for (let i = 0; i < stops.length; i++) {
     if (stops[i].id !== lastStop) continue;
     if (Math.abs(stops[i].z - sim.craft.z) < LEAVE_DISTANCE) return;
   }
-  useWorld.setState({ atStop: false });
+  useWorld.setState({ atStop: false, panel: panel === lastStop ? null : panel });
 }
 
 /** Into the black hole, and out again at the start. */

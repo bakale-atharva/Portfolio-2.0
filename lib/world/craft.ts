@@ -24,6 +24,8 @@ export const CRUISE_SPEED = 38;
 export const BOOST_SPEED = 78;
 export const CRAFT_RADIUS = 1.7;
 
+/** Angles larger than this are on purpose. */
+const LANE_ASSIST = 0.3;
 const REVERSE_SPEED = 14;
 const MAX_STEP = 1 / 120;
 const MAX_FRAME = 0.1;
@@ -68,6 +70,13 @@ function advance(craft: Craft, input: CraftInput, h: number, street: Street) {
   const turnRate = 2.5 - 1.1 * Math.min(pace / BOOST_SPEED, 1);
   const grip = Math.max(-1, Math.min(craft.speed / 9, 1));
   craft.heading += craft.steer * turnRate * grip * h;
+
+  if (input.steer === 0 && throttle > 0) {
+    // Hands off: ease a slight angle back to straight along the street.
+    const lane = Math.cos(craft.heading) > 0 ? 0 : Math.PI;
+    const off = turnBetween(craft.heading, lane);
+    if (Math.abs(off) < LANE_ASSIST) craft.heading += off * (1 - Math.exp(-1.2 * h));
+  }
 
   const forwardX = Math.sin(craft.heading);
   const forwardZ = -Math.cos(craft.heading);

@@ -51,7 +51,10 @@ export function steerAutopilot(
   const distance = Math.hypot(dx, dz);
 
   controls.boost = false;
+  let reach = 1;
   if (pilot.next === last) {
+    // Get in line early, so it parks facing straight up the street.
+    reach = 0.5;
     const ahead = dx * Math.sin(craft.heading) - dz * Math.cos(craft.heading);
     if (distance < ARRIVED || (ahead <= 0 && distance < 10)) {
       controls.throttle = 0;
@@ -60,7 +63,7 @@ export function steerAutopilot(
     }
   }
 
-  const turn = turnBetween(craft.heading, Math.atan2(dx, -dz));
+  const turn = turnBetween(craft.heading, Math.atan2(dx, -dz * reach));
   // Slow down to park, to turn round, and while facing the wrong way.
   let speed = Math.min(CRUISE_SPEED, 1 + distance);
   speed *= Math.max(0.22, 1 - Math.abs(turn) * 0.85);

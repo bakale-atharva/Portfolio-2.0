@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { sampleContent } from "./fixture";
 import { buildCity } from "./layout";
-import { loadCity, sim, startTour, tick } from "./sim";
+import { closePanel, loadCity, sim, startTour, tick, visit } from "./sim";
 import { useWorld } from "./store";
 
 const run = (seconds: number, until = () => false) => {
@@ -21,10 +21,41 @@ describe("the drive", () => {
   it("visits a project by driving through its billboard", () => {
     sim.input.keys.add("KeyW");
     run(10, () => useWorld.getState().atStop);
-    expect(useWorld.getState().lastStop).toBe("project:p0");
+    expect(useWorld.getState()).toMatchObject({
+      lastStop: "project:p0",
+      panel: "project:p0",
+    });
     expect(sim.craft.z).toBeLessThan(layout.billboards[0].z);
     run(3);
-    expect(useWorld.getState().atStop).toBe(false);
+    expect(useWorld.getState()).toMatchObject({ atStop: false, panel: null });
+  });
+
+  it("shows a project once when parking at it and then driving on", () => {
+    startTour(layout.stops[0]);
+    run(20, () => useWorld.getState().atStop);
+    expect(useWorld.getState().panel).toBe("project:p0");
+    closePanel();
+    sim.input.keys.add("KeyW");
+    run(4, () => useWorld.getState().panel !== null);
+    expect(sim.craft.z).toBeLessThan(layout.billboards[0].z);
+    expect(useWorld.getState().panel).toBeNull();
+  });
+
+  it("meets the next billboard when driving straight on from a stop", () => {
+    for (let i = 0; i < 3; i++) {
+      startTour(layout.stops[i]);
+      run(20, () => useWorld.getState().atStop);
+      sim.input.keys.add("KeyW");
+      run(12, () => useWorld.getState().lastStop !== layout.stops[i].id);
+      sim.input.keys.clear();
+      expect(useWorld.getState().panel).toBe(layout.stops[i + 1].id);
+    }
+  });
+
+  it("goes straight to a stop picked from the list", () => {
+    visit(layout.stops[2]);
+    expect(sim.craft).toMatchObject({ x: layout.stops[2].x, z: layout.stops[2].z });
+    expect(useWorld.getState()).toMatchObject({ atStop: true, panel: "project:p2" });
   });
 
   it("drives the whole street holding one key, then starts again", () => {
@@ -58,7 +89,7 @@ describe("the drive", () => {
       const gap = sim.craft.z - board.z;
       expect(gap).toBeGreaterThan(16);
       expect(gap).toBeLessThan(24);
-      expect(Math.abs(sim.craft.heading)).toBeLessThan(0.15);
+      expect(Math.abs(sim.craft.heading)).toBeLessThan(0.02);
     }
   });
 

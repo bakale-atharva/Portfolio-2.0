@@ -21,6 +21,8 @@ interface WorldState {
   /** Stop the craft is at, or was at last. */
   lastStop: string | null;
   atStop: boolean;
+  /** Details on show: a stop's id, `stops` for the list, or nothing. */
+  panel: string | null;
 }
 
 export const useWorld = create<WorldState>(() => ({
@@ -33,6 +35,7 @@ export const useWorld = create<WorldState>(() => ({
   tourStop: null,
   lastStop: null,
   atStop: false,
+  panel: null,
 }));
 
 const HISTORY_FLAG = "barcodeWorld";

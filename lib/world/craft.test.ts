@@ -43,6 +43,14 @@ describe("stepCraft", () => {
     expect(back.heading).toBeLessThan(0);
   });
 
+  it("straightens a slight angle when nobody steers, but not a real turn", () => {
+    const ahead = { throttle: 1, steer: 0, boost: false };
+    const slight = drive(ahead, 4, 1 / 60, open, { ...createCraft(), heading: 0.2 });
+    expect(Math.abs(slight.heading)).toBeLessThan(0.01);
+    const turned = drive(ahead, 4, 1 / 60, open, { ...createCraft(), heading: 0.8 });
+    expect(turned.heading).toBe(0.8);
+  });
+
   it("glides to a stop", () => {
     const moving = drive({ throttle: 1, steer: 0, boost: false }, 3);
     const stopped = drive({ throttle: 0, steer: 0, boost: false }, 8, 1 / 60, open, moving);

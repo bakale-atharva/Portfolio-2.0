@@ -9,15 +9,27 @@ import type { Project } from "@/lib/content";
  * faces north and grows clockwise. Distances are in metres.
  */
 export interface CityContent {
-  projects: Pick<Project, "slug" | "title" | "image">[];
+  projects: Pick<
+    Project,
+    "slug" | "title" | "image" | "summary" | "role" | "year" | "liveUrl" | "githubUrl"
+  >[];
 }
 
-/** Only what the street shows, so the page stays light. */
+/** Only what the city shows, so the page stays light. */
 export function pickCityContent({ projects }: CityContent): CityContent {
   return {
     projects: projects
       .slice(0, MAX_BILLBOARDS)
-      .map(({ slug, title, image }) => ({ slug, title, image })),
+      .map(({ slug, title, image, summary, role, year, liveUrl, githubUrl }) => ({
+        slug,
+        title,
+        image,
+        summary,
+        role,
+        year,
+        liveUrl,
+        githubUrl,
+      })),
   };
 }
 
@@ -97,7 +109,7 @@ export function buildCity({ projects }: CityContent): CityLayout {
       title,
       image,
       // Wide enough that driving down the middle meets every one.
-      x: i % 2 === 0 ? 4 : -4,
+      x: i % 2 === 0 ? 2.5 : -2.5,
       z: -(FIRST_BILLBOARD + i * SPACING),
     }),
   );

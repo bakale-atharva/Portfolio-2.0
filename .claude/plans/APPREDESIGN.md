@@ -302,15 +302,15 @@ Already committed. The remaining domain work is in Phase 7.
 
 **Before 2.1:** save the uncommitted city work as a patch file outside the project, so nothing is lost. The seven-bar goal, project links and mini-map (`goal.ts`, `links.ts`, `MiniMap.tsx` and their tests) were never committed: leave them out rather than committing and then removing them.
 
-- [x] **2.1** `chore: add the eve skill and the updated plan`
+- [ ] **2.1** `chore: add the eve skill and the updated plan`
   Add `.claude/skills/eve/`, `skills-lock.json` and this file. No app code.
-- [x] **2.2** `refactor: rebuild the city as one street`
+- [ ] **2.2** `refactor: rebuild the city as one street`
   Layout, maths, collisions, simulation and the "drive for me" autopilot change together, because they depend on each other. One street, no plaza, gates, skill towers or side roads. `autopilot.ts` replaces `route.ts`. *Done when* tests pass for 0, 1, 4 and 50 projects, and the autopilot reaches the end without leaving the road.
-- [x] **2.3** `feat: refine how the street and craft look and handle`
+- [ ] **2.3** `feat: refine how the street and craft look and handle`
   The new materials, camera, craft and street scene, in both themes. *Done when* the street stays readable at the lowest quality level.
-- [x] **2.4** `feat: add project billboards to the street`
+- [ ] **2.4** `feat: add project billboards to the street`
   Up to four, with screenshots loaded nearest first through the site's own image service. A project without a screenshot gets a text billboard.
-- [ ] **2.5** `feat: open project details from a billboard`
+- [x] **2.5** `feat: open project details from a billboard`
   Driving through a billboard opens a panel with title, summary and links. It's a bottom sheet on phones. Every stop is also a real button for keyboard and screen-reader users.
 - [ ] **2.6** `feat: end the drive in a black hole that opens the contact form`
   Simple disc version only; the lensing comes in Phase 6. Falling in opens the existing contact form. Closing it returns the craft to the start.

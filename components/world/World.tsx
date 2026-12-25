@@ -51,7 +51,7 @@ export default function World({
           <Craft reducedMotion={reducedMotion} />
         </PerformanceMonitor>
       </Canvas>
-      {mode === "world" && <Hud layout={layout} />}
+      {mode === "world" && <Hud layout={layout} content={content} />}
     </>
   );
 }

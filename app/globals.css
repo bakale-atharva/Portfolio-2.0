@@ -400,6 +400,38 @@
     calc(12px + env(safe-area-inset-left));
 }
 
+/* Details of a stop: a sheet on phones, beside the view on wider screens. */
+.world-panel {
+  inset: auto 0 0 0;
+  max-height: 52dvh;
+  border-top-width: 1px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (max-width: 639.98px) {
+  /* The sheet covers them. */
+  .world-hud[data-panel] .world-controls {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 640px) {
+  .world-panel {
+    inset: calc(68px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+      auto auto;
+    width: min(400px, 50vw);
+    max-height: calc(
+      100dvh - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
+    border-width: 1px;
+    padding-bottom: 0;
+  }
+
+  .world-hud[data-panel] .world-controls {
+    padding-right: calc(min(400px, 50vw) + 12px);
+  }
+}
+
 html[data-world] {
   overflow: hidden;
 }

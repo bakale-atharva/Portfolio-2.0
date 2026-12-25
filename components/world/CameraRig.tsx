@@ -8,6 +8,8 @@ import { sim } from "@/lib/world/sim";
 import { useWorld } from "@/lib/world/store";
 
 const DIVE_SECONDS = 1.9;
+/** Same as the `sm` breakpoint, where the details move to the side. */
+const SIDE_PANEL_FROM = 640;
 
 const heroPosition = new Vector3();
 const heroTarget = new Vector3();
@@ -24,12 +26,14 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
   const dive = useRef(0);
   const follow = useRef<number | null>(null);
   const jumps = useRef(0);
+  const shift = useRef({ x: 0, y: 0 });
 
   useFrame(({ camera, size }, delta) => {
     if (!(camera instanceof PerspectiveCamera)) return;
     const dt = Math.min(delta, 0.1);
     const { craft, time, rush, fold } = sim;
-    const inWorld = useWorld.getState().mode === "world";
+    const { mode, panel } = useWorld.getState();
+    const inWorld = mode === "world";
 
     if (!inWorld) dive.current = 0;
     else if (reducedMotion) dive.current = 1;
@@ -69,6 +73,26 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
       camera.position.y += Math.sin(time * 83) * shake * 0.6;
     }
     camera.lookAt(target);
+
+    // Keep the craft and the billboard clear of the details.
+    const open = inWorld && panel !== null;
+    const beside = size.width >= SIDE_PANEL_FROM;
+    const rate = reducedMotion ? 30 : 4;
+    const { current: view } = shift;
+    view.x = damp(view.x, open && beside ? 0.5 : 0, rate, dt);
+    view.y = damp(view.y, open && !beside ? 0.21 : 0, rate, dt);
+    if (view.x + view.y > 0.001) {
+      camera.setViewOffset(
+        size.width,
+        size.height,
+        view.x * Math.min(400, size.width * 0.5),
+        view.y * size.height,
+        size.width,
+        size.height,
+      );
+    } else if (camera.view?.enabled) {
+      camera.clearViewOffset();
+    }
 
     const wide = reducedMotion ? 0 : rush * 14 + fold * 10;
     const fov = 50 + blend * (12 + portrait * 10 + wide);
