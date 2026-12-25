@@ -341,7 +341,7 @@ Already committed. The remaining domain work is in Phase 7.
   Own title, description, canonical address and generated share image.
 - [x] **3.9** `feat: list project pages in the sitemap`
   Published projects only.
-- [ ] **3.10** `feat: draft the Resolvd case study`
+- [x] **3.10** `feat: draft the Resolvd case study`
   Drafts live in one file per project under `content/case-studies/`, loaded as **unpublished** by an internal command that never overwrites an edited one. Each claim notes the repo file that supports it, for the user's review. This commit also adds that command.
 - [ ] **3.11** `feat: draft the Pathwise case study`
   Focus on job ranking and the agent that tailors résumés.
