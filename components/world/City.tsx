@@ -9,6 +9,7 @@ import {
   type CityLayout,
 } from "@/lib/world/layout";
 import { sim } from "@/lib/world/sim";
+import { Billboards } from "./Billboards";
 import {
   createBoxes,
   groundMaterial,
@@ -49,6 +50,7 @@ export function City({ layout, towers }: { layout: CityLayout; towers: number })
           dispose={null}
         />
       </mesh>
+      <Billboards layout={layout} />
       <StreetFurniture layout={layout} />
     </>
   );

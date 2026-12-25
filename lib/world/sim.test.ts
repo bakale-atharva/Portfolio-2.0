@@ -50,6 +50,18 @@ describe("the drive", () => {
     expect(useWorld.getState().tourStop).toBeNull();
   });
 
+  it("comes to rest where the billboard can still be read", () => {
+    for (const [i, board] of layout.billboards.entries()) {
+      startTour(layout.stops[i]);
+      run(20, () => useWorld.getState().atStop);
+      run(5);
+      const gap = sim.craft.z - board.z;
+      expect(gap).toBeGreaterThan(16);
+      expect(gap).toBeLessThan(24);
+      expect(Math.abs(sim.craft.heading)).toBeLessThan(0.15);
+    }
+  });
+
   it("does nothing while the page is showing", () => {
     sim.input.keys.add("KeyW");
     for (let i = 0; i < 60; i++) tick(1 / 60, false, false);

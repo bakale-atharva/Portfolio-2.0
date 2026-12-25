@@ -9,7 +9,7 @@ import type { Project } from "@/lib/content";
  * faces north and grows clockwise. Distances are in metres.
  */
 export interface CityContent {
-  projects: Pick<Project, "slug" | "title">[];
+  projects: Pick<Project, "slug" | "title" | "image">[];
 }
 
 /** Only what the street shows, so the page stays light. */
@@ -17,7 +17,7 @@ export function pickCityContent({ projects }: CityContent): CityContent {
   return {
     projects: projects
       .slice(0, MAX_BILLBOARDS)
-      .map(({ slug, title }) => ({ slug, title })),
+      .map(({ slug, title, image }) => ({ slug, title, image })),
   };
 }
 
@@ -38,6 +38,8 @@ export interface Stop extends Point {
 export interface Billboard extends Point {
   slug: string;
   title: string;
+  /** Empty when the project has no screenshot. */
+  image: string;
 }
 
 /** Where the craft may go. The black hole closes the north end. */
@@ -64,7 +66,7 @@ export const BILLBOARD_WIDTH = 17;
 export const BILLBOARD_HEIGHT = 9.6;
 export const BILLBOARD_BASE = 0.6;
 /** Where the autopilot parks to look at a billboard. */
-export const VIEWING_DISTANCE = 17;
+export const VIEWING_DISTANCE = 20;
 
 const CELL = 9;
 /** Room behind the start for the camera that looks over the headline. */
@@ -90,9 +92,10 @@ export function createRandom(seed: number) {
 
 export function buildCity({ projects }: CityContent): CityLayout {
   const billboards = projects.slice(0, MAX_BILLBOARDS).map(
-    ({ slug, title }, i): Billboard => ({
+    ({ slug, title, image }, i): Billboard => ({
       slug,
       title,
+      image,
       // Wide enough that driving down the middle meets every one.
       x: i % 2 === 0 ? 4 : -4,
       z: -(FIRST_BILLBOARD + i * SPACING),

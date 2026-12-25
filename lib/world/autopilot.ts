@@ -14,7 +14,7 @@ export interface Autopilot {
 
 /** Room to turn round before lining up with a stop that was passed. */
 const TURN_ROOM = 46;
-const ARRIVED = 2.5;
+const ARRIVED = 1.2;
 
 /** The stop after `lastStop`, back to the first after the last. */
 export function nextStop(stops: Stop[], lastStop: string | null) {
@@ -62,9 +62,12 @@ export function steerAutopilot(
 
   const turn = turnBetween(craft.heading, Math.atan2(dx, -dz));
   // Slow down to park, to turn round, and while facing the wrong way.
-  let speed = Math.min(CRUISE_SPEED, 3 + distance * 0.95);
+  let speed = Math.min(CRUISE_SPEED, 1 + distance);
   speed *= Math.max(0.22, 1 - Math.abs(turn) * 0.85);
   controls.steer = Math.max(-1, Math.min(turn * 2.2, 1));
-  controls.throttle = speed / CRUISE_SPEED;
+  // Letting go of the throttle would roll on, past the stop.
+  const excess = craft.speed - speed;
+  controls.throttle =
+    excess > 1 ? Math.max(-1, -excess * 0.25) : speed / CRUISE_SPEED;
   return false;
 }

@@ -3,10 +3,13 @@ import {
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   BoxGeometry,
+  DoubleSide,
   ShaderMaterial,
+  type Texture,
   Vector2,
   Vector3,
 } from "three";
+import { BILLBOARD_HEIGHT, BILLBOARD_WIDTH } from "@/lib/world/layout";
 
 /** One set of uniforms, shared by every material and updated once a frame. */
 export const uniforms = {
@@ -230,6 +233,71 @@ const TRAIL_FRAGMENT = /* glsl */ `
   }
 `;
 
+const SIGN_VERTEX = /* glsl */ `
+  varying vec2 vUv;
+  varying float vDepth;
+  ${FOLD}
+
+  void main() {
+    vUv = uv;
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vec4 view = viewMatrix * vec4(foldWorld(world.xyz), 1.0);
+    vDepth = -view.z;
+    gl_Position = projectionMatrix * view;
+  }
+`;
+
+/** Shows the name until the screenshot is there. Breaks into pixels up close. */
+const BOARD_FRAGMENT = /* glsl */ `
+  varying vec2 vUv;
+  uniform sampler2D uMap;
+  uniform sampler2D uText;
+  uniform float uLoaded;
+  uniform float uImageAspect;
+  uniform float uBurst;
+  uniform float uSeed;
+  ${SHADE}
+
+  void main() {
+    // Readable from behind too.
+    vec2 at = gl_FrontFacing ? vUv : vec2(1.0 - vUv.x, vUv.y);
+    vec2 cells = vec2(68.0, 38.0);
+    vec2 cell = floor(at * cells);
+    if (hash(dot(cell, vec2(0.317, 1.713)) + uSeed) < uBurst) discard;
+
+    vec2 from = uBurst > 0.0 ? (cell + 0.5) / cells : at;
+    vec2 cover = uImageAspect > BOARD_ASPECT
+      ? vec2(BOARD_ASPECT / uImageAspect, 1.0)
+      : vec2(1.0, uImageAspect / BOARD_ASPECT);
+    // Tall screenshots keep their top, where the page begins.
+    vec2 crop = vec2((from.x - 0.5) * cover.x + 0.5, 1.0 - (1.0 - from.y) * cover.y);
+    // Sampled at the original position's scale, so cell edges stay clean.
+    vec3 image = textureGrad(uMap, crop, dFdx(at) * cover, dFdy(at) * cover).rgb;
+
+    // Until then: the name over a faint barcode.
+    float slot = floor(from.x * 60.0);
+    float bar = step(0.5, hash(slot + uSeed)) * 0.14;
+    float text = textureGrad(uText, from, dFdx(at), dFdy(at)).r;
+    vec3 card = mix(uBackground, uInk, max(bar, text));
+
+    float haze = vDepth * uFog;
+    vec3 light = mix(card, image, uLoaded);
+    gl_FragColor = vec4(mix(uBackground, light, exp(-haze * haze)), 1.0);
+  }
+`;
+
+/** Text knocked out of a solid block, like the labels on the page. */
+const LABEL_FRAGMENT = /* glsl */ `
+  varying vec2 vUv;
+  uniform sampler2D uText;
+  ${SHADE}
+
+  void main() {
+    vec2 at = gl_FrontFacing ? vUv : vec2(1.0 - vUv.x, vUv.y);
+    gl_FragColor = shade(1.0 - texture2D(uText, at).r);
+  }
+`;
+
 export const towerMaterial = new ShaderMaterial({
   uniforms,
   vertexShader: BOX_VERTEX,
@@ -263,6 +331,33 @@ export const trailMaterial = new ShaderMaterial({
   transparent: true,
   depthWrite: false,
 });
+
+export function createBoardMaterial(text: Texture, seed: number) {
+  return new ShaderMaterial({
+    uniforms: {
+      ...uniforms,
+      uText: { value: text },
+      uMap: { value: null as Texture | null },
+      uLoaded: { value: 0 },
+      uImageAspect: { value: 1.6 },
+      uBurst: { value: 0 },
+      uSeed: { value: seed },
+    },
+    defines: { BOARD_ASPECT: (BILLBOARD_WIDTH / BILLBOARD_HEIGHT).toFixed(4) },
+    vertexShader: SIGN_VERTEX,
+    fragmentShader: BOARD_FRAGMENT,
+    side: DoubleSide,
+  });
+}
+
+export function createLabelMaterial(text: Texture) {
+  return new ShaderMaterial({
+    uniforms: { ...uniforms, uText: { value: text } },
+    vertexShader: SIGN_VERTEX,
+    fragmentShader: LABEL_FRAGMENT,
+    side: DoubleSide,
+  });
+}
 
 export interface Box {
   /** Centre of the base. */
