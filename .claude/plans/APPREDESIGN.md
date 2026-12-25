@@ -421,7 +421,7 @@ Already committed. The remaining domain work is in Phase 7.
   Asked for by the user on 25 December 2026. Strict instructions, plus a separate free check of every message before the Twin sees it. Anything not about Atharva, his work or hiring him gets a fixed, polite refusal. *Done when* tests cover coding help, trivia, "ignore your instructions" and normal questions about him.
 - [x] **5.10** `feat: connect the Twin drawer to eve`
   New drawer with streaming, stop, retry, resting and error states, and a full-height sheet on phones. Behind a setting, so the old Twin remains the default.
-- [ ] **5.11** `test: add Twin evals`
+- [x] **5.11** `test: add Twin evals`
   Facts, unknown answers, off-topic requests, prompt injection, each tool, and the same questions asked of the old Twin.
 - [ ] **5.12** `feat: switch the site to the eve Twin`
   Only after evals pass and the user has tried it. Updates `/privacy` in the same commit. The setting can switch back.
