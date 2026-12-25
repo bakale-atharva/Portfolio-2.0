@@ -16,6 +16,55 @@ type RetrievalHit = {
   text: string;
 };
 
+function LimitsCard() {
+  const status = useQuery(api.twinLimits.status);
+  const setPaused = useMutation(api.twinLimits.setPaused);
+  const [failed, setFailed] = useState(false);
+
+  async function toggle(paused: boolean) {
+    setFailed(false);
+    try {
+      await setPaused({ paused });
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  return (
+    <SectionCard
+      title="On and off"
+      description="Switching it off works straight away. Visitors are pointed to the contact form instead."
+    >
+      <div className="flex flex-wrap items-center justify-between gap-4 border border-rule bg-tile p-3.5">
+        <div className="space-y-1">
+          <div className="text-[14px] font-medium text-foreground">
+            {!status
+              ? "Loading…"
+              : status.paused
+                ? "The Twin is off"
+                : "The Twin is on"}
+          </div>
+          {status && (
+            <div className="text-[12px] text-muted-foreground">
+              {`${status.messages.toLocaleString()} of ${status.limit.toLocaleString()} messages used this month by the new Twin`}
+            </div>
+          )}
+          {failed && (
+            <div role="alert" className="text-[12px] text-destructive">
+              That didn&apos;t save. Try again.
+            </div>
+          )}
+        </div>
+        {status && (
+          <Button type="button" onClick={() => void toggle(!status.paused)}>
+            {status.paused ? "Turn on" : "Turn off"}
+          </Button>
+        )}
+      </div>
+    </SectionCard>
+  );
+}
+
 export function KnowledgeSection() {
   const syncState = useQuery(api.twin.getSyncState);
   const notes = useQuery(api.twin.listKnowledgeNotes);
@@ -81,6 +130,8 @@ export function KnowledgeSection() {
 
   return (
     <div className="space-y-6">
+      <LimitsCard />
+
       <SectionCard
         title="AI Twin Knowledge Index"
         description="Automatically indexes your profile, about, projects, services, skills, metrics, uploaded resume PDF, and custom notes below."

@@ -7,11 +7,12 @@ import {
 } from "@convex-dev/agent";
 import type { EntryId } from "@convex-dev/rag";
 import { paginationOptsValidator } from "convex/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import { action, mutation, query } from "./_generated/server";
 import { assertOwner } from "./lib/owner";
 import { rateLimiter } from "./lib/rateLimits";
+import { isPaused } from "./twinLimits";
 
 const MAX_PROMPT_LENGTH = 1000;
 
@@ -62,6 +63,11 @@ export const sendVisitorMessage = mutation({
   },
   returns: v.object({ messageId: v.string() }),
   handler: async (ctx, args) => {
+    if (await isPaused(ctx)) {
+      throw new ConvexError(
+        "The Twin is resting. The contact form reaches me directly.",
+      );
+    }
     const prompt = args.prompt.trim();
     if (!prompt) {
       throw new Error("Message cannot be empty.");

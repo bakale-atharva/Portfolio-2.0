@@ -2,6 +2,7 @@
 
 import { useSmoothText, useUIMessages, type UIMessage } from "@convex-dev/agent/react";
 import { ConvexProvider, ConvexReactClient, useMutation } from "convex/react";
+import { ConvexError } from "convex/values";
 import { ArrowUp, Bot, RotateCcw, Sparkles, X } from "lucide-react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -151,7 +152,11 @@ function TwinDrawerInner({
       await sendVisitorMessage({ visitorId, threadId, prompt });
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : "Failed to send message.";
+        err instanceof ConvexError
+          ? String(err.data)
+          : err instanceof Error
+            ? err.message
+            : "Failed to send message.";
       setError(
         msg.toLowerCase().includes("rate limit")
           ? "Slow down a bit — please wait a few seconds before sending another message."

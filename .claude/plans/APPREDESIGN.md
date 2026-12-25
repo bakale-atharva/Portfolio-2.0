@@ -403,7 +403,7 @@ Already committed. The remaining domain work is in Phase 7.
   Install `eve`, wrap `next.config.ts` with `withEve`, and add `agent/` with built-in tools, sandbox and tracing off. It accepts local requests only, so it isn't public yet.
 - [x] **5.2** `feat: allow only free models in the eve Twin`
   Share the current free-model list and zero-price limit, and use them for replies and for summarising. *Done when* tests refuse a paid model, a plain model name and a request without the price limit.
-- [ ] **5.3** `feat: add Twin caps and an off switch`
+- [x] **5.3** `feat: add Twin caps and an off switch`
   Visitor, hourly and monthly caps in Convex, plus a dashboard switch and usage count. The monthly cap comes from the trial's measurement. A failed check means no reply.
 - [ ] **5.4** `feat: give each visitor a private chat pass`
   Signed and short-lived, kept in memory unless storage was accepted. *Done when* a test shows one visitor can't read, continue or stop another's chat.

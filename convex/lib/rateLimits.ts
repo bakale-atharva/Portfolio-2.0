@@ -15,6 +15,19 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     rate: 300,
     period: HOUR,
   },
+  /** One visitor of the eve Twin: room for a real conversation. */
+  twinVisitor: {
+    kind: "token bucket",
+    rate: 20,
+    period: HOUR,
+    capacity: 10,
+  },
+  /** All visitors of the eve Twin, so one busy hour can't use up the month. */
+  twinEveryone: {
+    kind: "fixed window",
+    rate: 60,
+    period: HOUR,
+  },
   /** Per sender address. */
   contactSender: {
     kind: "fixed window",
