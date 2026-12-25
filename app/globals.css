@@ -409,6 +409,11 @@
 }
 
 @media (max-width: 639.98px) {
+  /* A form needs the room more than the view does. */
+  .world-panel[data-tall] {
+    max-height: calc(100dvh - 68px - env(safe-area-inset-top));
+  }
+
   /* The sheet covers them. */
   .world-hud[data-panel] .world-controls {
     visibility: hidden;

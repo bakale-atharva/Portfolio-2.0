@@ -312,7 +312,7 @@ Already committed. The remaining domain work is in Phase 7.
   Up to four, with screenshots loaded nearest first through the site's own image service. A project without a screenshot gets a text billboard.
 - [x] **2.5** `feat: open project details from a billboard`
   Driving through a billboard opens a panel with title, summary and links. It's a bottom sheet on phones. Every stop is also a real button for keyboard and screen-reader users.
-- [ ] **2.6** `feat: end the drive in a black hole that opens the contact form`
+- [x] **2.6** `feat: end the drive in a black hole that opens the contact form`
   Simple disc version only; the lensing comes in Phase 6. Falling in opens the existing contact form. Closing it returns the craft to the start.
 - [ ] **2.7** `fix: make the drive safe to enter and leave on phones`
   Exit button, phone Back, rotation, safe areas, no scroll trapping, and pausing when hidden. Checked at 360px and 390px in both orientations.

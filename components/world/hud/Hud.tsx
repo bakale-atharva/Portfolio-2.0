@@ -146,7 +146,8 @@ export function Hud({
               </span>
             </p>
 
-            <BoostButton />
+            {/* There is nowhere to drive inside the black hole. */}
+            {panel !== "contact" && <BoostButton />}
           </div>
         </div>
       </div>

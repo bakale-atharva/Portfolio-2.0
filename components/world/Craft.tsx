@@ -35,9 +35,11 @@ export function Craft({ reducedMotion }: { reducedMotion: boolean }) {
 
   useFrame(() => {
     if (!group.current) return;
-    const { craft, time, rush } = sim;
+    const { craft, time, rush, swallow } = sim;
     const bob = reducedMotion ? 0 : Math.sin(time * 2.1) * 0.09 * (1 - rush);
-    group.current.position.set(craft.x, HOVER + bob, craft.z);
+    group.current.position.set(craft.x, HOVER + bob + swallow * 14, craft.z);
+    group.current.scale.setScalar(1 - swallow * swallow);
+    group.current.visible = swallow < 0.98;
     group.current.rotation.set(
       -rush * 0.05,
       -craft.heading,

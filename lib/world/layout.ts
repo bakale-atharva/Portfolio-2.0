@@ -1,4 +1,4 @@
-import type { Project } from "@/lib/content";
+import type { PortfolioContent, Project } from "@/lib/content";
 
 /**
  * Turns projects into one short street. Pure and deterministic, so the same
@@ -9,6 +9,8 @@ import type { Project } from "@/lib/content";
  * faces north and grows clockwise. Distances are in metres.
  */
 export interface CityContent {
+  /** Shown in the contact form when sending fails. */
+  email: string;
   projects: Pick<
     Project,
     "slug" | "title" | "image" | "summary" | "role" | "year" | "liveUrl" | "githubUrl"
@@ -16,8 +18,12 @@ export interface CityContent {
 }
 
 /** Only what the city shows, so the page stays light. */
-export function pickCityContent({ projects }: CityContent): CityContent {
+export function pickCityContent({
+  profile,
+  projects,
+}: Pick<PortfolioContent, "profile" | "projects">): CityContent {
   return {
+    email: profile.email,
     projects: projects
       .slice(0, MAX_BILLBOARDS)
       .map(({ slug, title, image, summary, role, year, liveUrl, githubUrl }) => ({
@@ -102,7 +108,7 @@ export function createRandom(seed: number) {
   };
 }
 
-export function buildCity({ projects }: CityContent): CityLayout {
+export function buildCity({ projects }: Pick<CityContent, "projects">): CityLayout {
   const billboards = projects.slice(0, MAX_BILLBOARDS).map(
     ({ slug, title, image }, i): Billboard => ({
       slug,

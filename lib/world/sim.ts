@@ -8,9 +8,6 @@ import { useWorld } from "./store";
 const FOLD_SPEED = 46;
 /** Driving this far from a stop counts as leaving it, and puts it away. */
 const LEAVE_DISTANCE = 110;
-/** How far back to look at the black hole from. */
-const HOLE_VIEW = 90;
-
 /**
  * Everything that changes every frame. There is one canvas, so there is one of
  * these, mutated in place and read by the scene without React re-renders.
@@ -25,6 +22,10 @@ export const sim = {
   /** 0 is parked, 1 is full boost. */
   rush: 0,
   fps: 0,
+  /** In the black hole, until the contact form is closed. */
+  fallen: false,
+  /** 0 is on the street, 1 is all the way in. */
+  swallow: 0,
   /** Goes up when the craft jumps, so nothing is drawn across the gap. */
   jumps: 0,
   layout: null as CityLayout | null,
@@ -44,11 +45,14 @@ function returnToStart() {
   endTour();
   Object.assign(sim.craft, createCraft());
   sim.foldHeading = 0;
+  sim.fallen = false;
+  sim.swallow = 0;
   sim.jumps++;
 }
 
 export function startTour(stop: Stop) {
   if (!sim.layout) return;
+  if (sim.fallen) returnToStart();
   sim.pilot = createAutopilot(sim.craft, stop);
   sim.target = stop;
   useWorld.setState({ tourStop: stop.id, atStop: false, panel: null });
@@ -56,15 +60,20 @@ export function startTour(stop: Stop) {
 
 /** Goes straight to a stop, without driving there. */
 export function visit(stop: Stop) {
-  endTour();
-  const z = stop.kind === "contact" ? stop.z + HOLE_VIEW : stop.z;
-  Object.assign(sim.craft, createCraft(), { x: stop.x, z });
-  sim.foldHeading = 0;
-  sim.jumps++;
+  returnToStart();
+  sim.craft.x = stop.x;
+  sim.craft.z = stop.z;
+  sim.fallen = stop.kind === "contact";
+  sim.swallow = sim.fallen ? 1 : 0;
   arrive(stop);
 }
 
+/** Closing the contact form is the way out of the black hole. */
 export function closePanel() {
+  if (sim.fallen) {
+    returnToStart();
+    useWorld.setState({ atStop: false });
+  }
   useWorld.setState({ panel: null });
 }
 
@@ -78,7 +87,7 @@ function arrive(stop: Stop) {
   useWorld.setState({
     lastStop: stop.id,
     atStop: true,
-    panel: stop.kind === "project" ? stop.id : null,
+    panel: stop.id,
   });
 }
 
@@ -91,7 +100,9 @@ export function tick(delta: number, driving: boolean, reducedMotion: boolean) {
   const input = combineInput(sim.input, sim.time);
   let boosting = false;
 
-  if (driving) {
+  if (sim.fallen) {
+    sink(layout, dt);
+  } else if (driving) {
     if (sim.pilot && (input.throttle !== 0 || input.steer !== 0 || input.boost)) {
       // Any control takes over from the autopilot.
       endTour();
@@ -150,9 +161,20 @@ function noticeLeaving({ stops }: CityLayout) {
   useWorld.setState({ atStop: false, panel: panel === lastStop ? null : panel });
 }
 
-/** Into the black hole, and out again at the start. */
+/** Over the edge. The contact form opens while the craft sinks. */
 function fallIn({ blackHole, stops }: CityLayout) {
   if (sim.craft.z > blackHole.z + blackHole.radius * 0.5) return;
-  returnToStart();
-  useWorld.setState({ lastStop: stops[stops.length - 1].id, atStop: false });
+  endTour();
+  sim.fallen = true;
+  arrive(stops[stops.length - 1]);
+}
+
+function sink({ blackHole }: CityLayout, dt: number) {
+  const { craft } = sim;
+  sim.swallow = damp(sim.swallow, 1, 1.6, dt);
+  craft.x = damp(craft.x, blackHole.x, 2, dt);
+  craft.z = damp(craft.z, blackHole.z, 2, dt);
+  craft.vx = craft.vz = 0;
+  craft.speed = damp(craft.speed, 0, 3, dt);
+  craft.steer = damp(craft.steer, 0, 3, dt);
 }

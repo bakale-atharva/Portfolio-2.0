@@ -9,6 +9,7 @@ import {
   type CityLayout,
 } from "@/lib/world/layout";
 import { sim } from "@/lib/world/sim";
+import { BlackHole } from "./BlackHole";
 import { Billboards } from "./Billboards";
 import {
   createBoxes,
@@ -51,6 +52,7 @@ export function City({ layout, towers }: { layout: CityLayout; towers: number })
         />
       </mesh>
       <Billboards layout={layout} />
+      <BlackHole layout={layout} />
       <StreetFurniture layout={layout} />
     </>
   );

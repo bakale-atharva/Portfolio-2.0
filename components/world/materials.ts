@@ -298,6 +298,50 @@ const LABEL_FRAGMENT = /* glsl */ `
   }
 `;
 
+/** Width of the drawing, in radii of the shadow. */
+export const HOLE_SPAN = 5;
+
+const HOLE_FRAGMENT = /* glsl */ `
+  varying vec2 vUv;
+  uniform float uTime;
+  ${SHADE}
+
+  void main() {
+    // 1 is the edge of the shadow.
+    vec2 p = (vUv - 0.5) * HOLE_SPAN;
+    float r = length(p);
+    float shadow = 1.0 - smoothstep(1.0, 1.0 + fwidth(r), r);
+
+    // Light bent into a ring just outside the shadow.
+    float ring = smoothstep(0.98, 1.02, r) * exp(-max(r - 1.02, 0.0) * 9.0);
+    // The far side of the disc, lifted over the top and under the bottom.
+    float slot = floor((atan(p.y, p.x) + uTime * 0.12) * 26.0);
+    float halo = smoothstep(1.08, 1.14, r) * (1.0 - smoothstep(1.2, 1.62, r));
+    halo *= 0.25 + 0.75 * step(0.45, hash(slot));
+
+    // The near side, seen almost edge on, passing in front.
+    float d = length(vec2(p.x, (p.y + 0.12) * 7.5));
+    float lane = floor(d * 16.0 - uTime * 1.6);
+    float disc = smoothstep(1.15, 1.25, d) * (1.0 - smoothstep(1.7, 2.45, d));
+    disc *= 0.2 + 0.8 * step(0.4, hash(lane));
+    if (p.y > -0.12 && r < 1.0) disc = 0.0;
+
+    float light = max(max(ring, halo * 0.75), disc);
+    gl_FragColor = vec4(shade(light).rgb, max(shadow, light));
+  }
+`;
+
+export const holeUniforms = { ...uniforms, uTime: { value: 0 } };
+
+export const holeMaterial = new ShaderMaterial({
+  uniforms: holeUniforms,
+  defines: { HOLE_SPAN: HOLE_SPAN.toFixed(1) },
+  vertexShader: SIGN_VERTEX,
+  fragmentShader: HOLE_FRAGMENT,
+  transparent: true,
+  depthWrite: false,
+});
+
 export const towerMaterial = new ShaderMaterial({
   uniforms,
   vertexShader: BOX_VERTEX,

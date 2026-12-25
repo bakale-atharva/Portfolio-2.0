@@ -31,7 +31,7 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
   useFrame(({ camera, size }, delta) => {
     if (!(camera instanceof PerspectiveCamera)) return;
     const dt = Math.min(delta, 0.1);
-    const { craft, time, rush, fold } = sim;
+    const { craft, time, rush, fold, swallow } = sim;
     const { mode, panel } = useWorld.getState();
     const inWorld = mode === "world";
 
@@ -55,13 +55,14 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
     follow.current = damp(follow.current, craft.heading, reducedMotion ? 14 : 5.5, dt);
     const sin = Math.sin(follow.current);
     const cos = Math.cos(follow.current);
-    const distance = 12 + portrait * 5 + rush * 2.5;
-    const height = 4.6 + portrait * 3.6 - rush * 0.8;
+    // Falling in, stay back far enough to see the whole hole.
+    const distance = 12 + portrait * (5 + swallow * 45) + rush * 2.5 + swallow * 72;
+    const height = 4.6 + portrait * 3.6 - rush * 0.8 + swallow * 10;
     chasePosition.set(craft.x - sin * distance, height, craft.z + cos * distance);
     const lead = 16;
     chaseTarget.set(
       craft.x + sin * lead,
-      2.4 + fold * 9,
+      2.4 + fold * 9 + swallow * 21,
       craft.z - cos * lead,
     );
 

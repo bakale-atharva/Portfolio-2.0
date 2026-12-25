@@ -2,6 +2,7 @@
 
 import { ArrowRight, ExternalLink, X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
+import { ContactForm } from "@/components/portfolio/ContactForm";
 import type { CityContent, Stop } from "@/lib/world/layout";
 import { closePanel, startTour, visit } from "@/lib/world/sim";
 
@@ -45,6 +46,10 @@ export function Panel({
     label = "Go straight to";
     title = "Stops";
     body = <Stops stops={stops} />;
+  } else if (id === "contact") {
+    label = "End of the street";
+    title = "Tell me what you need";
+    body = <ContactForm email={content.email} />;
   } else if (project) {
     label = [project.role, project.year].filter(Boolean).join(" / ");
     title = project.title;
@@ -55,6 +60,7 @@ export function Panel({
   return (
     <section
       ref={panel}
+      data-tall={id === "contact" ? "" : undefined}
       aria-labelledby="world-panel-title"
       className="world-panel absolute flex flex-col border-foreground bg-background text-foreground"
     >
@@ -73,7 +79,7 @@ export function Panel({
         <button
           type="button"
           onClick={closePanel}
-          aria-label="Close"
+          aria-label={id === "contact" ? "Close and go back to the start" : "Close"}
           className="inline-flex size-11 shrink-0 items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
         >
           <X className="size-4" aria-hidden="true" />
