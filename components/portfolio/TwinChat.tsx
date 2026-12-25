@@ -246,7 +246,7 @@ export function TwinChat({ name, site, open, onClose, onGo }: TwinChatProps) {
   useEffect(() => {
     const log = logRef.current;
     if (log && atEnd.current) log.scrollTop = log.scrollHeight;
-  }, [agent.messages, refused, problem, waiting, open]);
+  }, [agent.messages, agent.status, refused, problem, open]);
 
   const send = async (raw: string) => {
     const text = raw.trim();
