@@ -4,8 +4,6 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { PlaneGeometry, type Mesh } from "three";
 import {
-  BILLBOARD_WIDTH,
-  createRandom,
   ROAD_HALF_WIDTH,
   TOWER_STRIDE,
   type CityLayout,
@@ -15,10 +13,9 @@ import {
   createBoxes,
   groundMaterial,
   groundUniforms,
-  solidMaterial,
   towerMaterial,
-  type Box,
 } from "./materials";
+import { StreetFurniture } from "./StreetFurniture";
 
 const GROUND_SIZE = 1500;
 const GROUND_SEGMENTS = 150;
@@ -36,13 +33,8 @@ export function City({ layout, towers }: { layout: CityLayout; towers: number })
       }),
     [layout],
   );
-  const landmarkGeometry = useMemo(() => {
-    const boxes = buildLandmarks(layout);
-    return createBoxes(boxes.length, (i) => boxes[i]);
-  }, [layout]);
 
   useEffect(() => () => towerGeometry.dispose(), [towerGeometry]);
-  useEffect(() => () => landmarkGeometry.dispose(), [landmarkGeometry]);
 
   const drawn = Math.min(towers, layout.towerCount);
 
@@ -57,11 +49,7 @@ export function City({ layout, towers }: { layout: CityLayout; towers: number })
           dispose={null}
         />
       </mesh>
-      <mesh
-        geometry={landmarkGeometry}
-        material={solidMaterial}
-        frustumCulled={false}
-      />
+      <StreetFurniture layout={layout} />
     </>
   );
 }
@@ -103,34 +91,4 @@ function Ground({ layout }: { layout: CityLayout }) {
       frustumCulled={false}
     />
   );
-}
-
-/** Billboard frames, and a ring of bars round the black hole. */
-function buildLandmarks(layout: CityLayout): Box[] {
-  const boxes: Box[] = [];
-
-  const half = BILLBOARD_WIDTH / 2;
-  for (const { x, z } of layout.billboards) {
-    boxes.push(
-      { x: x - half, y: 0, z, w: 0.25, h: 9, d: 0.25 },
-      { x: x + half, y: 0, z, w: 0.25, h: 9, d: 0.25 },
-      { x, y: 9, z, w: BILLBOARD_WIDTH + 0.25, h: 0.25, d: 0.25 },
-    );
-  }
-
-  const { blackHole } = layout;
-  const random = createRandom(7);
-  const bars = 96;
-  for (let i = 0; i < bars; i++) {
-    const angle = (i / bars) * Math.PI * 2;
-    boxes.push({
-      x: blackHole.x + Math.sin(angle) * blackHole.radius,
-      y: 0,
-      z: blackHole.z + Math.cos(angle) * blackHole.radius,
-      w: 0.3,
-      h: 1 + random() * 11,
-      d: 0.3,
-    });
-  }
-  return boxes;
 }

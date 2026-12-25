@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOOST_SPEED, createCraft, CRUISE_SPEED, stepCraft } from "./craft";
+import { BOOST_SPEED, CRAFT_RADIUS, createCraft, CRUISE_SPEED, stepCraft } from "./craft";
 
 const open = { halfWidth: Infinity, south: Infinity };
 const street = { halfWidth: 13, south: 20 };
@@ -68,8 +68,10 @@ describe("stepCraft", () => {
   it("turns itself along a kerb instead of getting stuck against it", () => {
     for (const heading of [Math.PI / 2, -Math.PI / 2, 1.2, 2]) {
       const craft = Object.assign(createCraft(), { heading });
-      drive({ throttle: 1, steer: 0, boost: false }, 4, 1 / 60, street, craft);
+      drive({ throttle: 1, steer: 0, boost: false }, 6, 1 / 60, street, craft);
       expect(Math.abs(craft.speed)).toBeGreaterThan(CRUISE_SPEED * 0.6);
+      // It has let go of the kerb rather than grinding along it.
+      expect(Math.abs(craft.x)).toBeLessThan(street.halfWidth - CRAFT_RADIUS - 0.5);
     }
   });
 });

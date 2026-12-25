@@ -100,13 +100,17 @@ function advance(craft: Craft, input: CraftInput, h: number, street: Street) {
   const impact = resolveCollision(street, craft, CRAFT_RADIUS);
   craft.impact = Math.max(damp(craft.impact, 0, 5, h), impact);
 
-  // Nose into a kerb: turn along the street, so nobody gets stuck. North is
-  // the way on, unless the craft is clearly heading back.
-  const facing = forwardX * craft.normalX + forwardZ * craft.normalZ;
-  if (facing < -0.15 && throttle > 0) {
-    const back = forwardZ > 0.5 && craft.normalZ === 0;
-    const turn = turnBetween(craft.heading, back ? Math.PI : 0);
-    craft.heading += (turn > 0 ? 1 : -1) * Math.min(-facing, 1) * 3.2 * h;
+  // Close to a kerb and not steering away: turn along the street, slightly
+  // inwards, so nobody gets stuck. North is the way on, unless the craft is
+  // clearly heading back.
+  const inwards = -Math.sign(craft.x);
+  const atKerb = Math.abs(craft.x) > street.halfWidth - CRAFT_RADIUS - 0.4;
+  const atEnd = craft.normalZ !== 0;
+  if (throttle > 0 && (atEnd || (atKerb && forwardX * inwards < 0.08))) {
+    const back = forwardZ > 0.5 && !atEnd;
+    const lean = atKerb ? inwards * 0.1 : 0;
+    const turn = turnBetween(craft.heading, back ? Math.PI - lean : lean);
+    craft.heading += Math.max(-1, Math.min(turn * 4, 1)) * 3.2 * h;
   }
 
   craft.speed =

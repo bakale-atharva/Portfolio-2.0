@@ -27,7 +27,7 @@ const FOLD = /* glsl */ `
   uniform vec3 uOrigin;
   uniform vec2 uDirection;
   const float FOLD_START = 46.0;
-  const float FOLD_RADIUS = 150.0;
+  const float FOLD_RADIUS = 125.0;
   const float HALF_TURN = 3.14159265;
 
   vec3 foldWorld(vec3 p) {
@@ -74,9 +74,11 @@ const BOX_VERTEX = /* glsl */ `
   varying float vSide;
   varying float vSeed;
   varying float vDepth;
+  varying float vDim;
   ${FOLD}
 
   void main() {
+    vDim = iSeed;
     vec3 local = position * iSize;
     vSide = 1.0 - abs(normal.y);
     vFace = local.xz;
@@ -138,10 +140,12 @@ const TOWER_FRAGMENT = /* glsl */ `
 
 const SOLID_FRAGMENT = /* glsl */ `
   varying float vSide;
+  varying float vDim;
   ${SHADE}
 
   void main() {
-    gl_FragColor = shade(mix(1.0, 0.62, vSide));
+    // For solid boxes the seed is how dim they are, from 0 to 1.
+    gl_FragColor = shade(mix(1.0, 0.62, vSide) * (1.0 - vDim * 0.85));
   }
 `;
 

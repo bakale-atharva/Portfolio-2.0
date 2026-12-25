@@ -306,7 +306,7 @@ Already committed. The remaining domain work is in Phase 7.
   Add `.claude/skills/eve/`, `skills-lock.json` and this file. No app code.
 - [x] **2.2** `refactor: rebuild the city as one street`
   Layout, maths, collisions, simulation and the "drive for me" autopilot change together, because they depend on each other. One street, no plaza, gates, skill towers or side roads. `autopilot.ts` replaces `route.ts`. *Done when* tests pass for 0, 1, 4 and 50 projects, and the autopilot reaches the end without leaving the road.
-- [ ] **2.3** `feat: refine how the street and craft look and handle`
+- [x] **2.3** `feat: refine how the street and craft look and handle`
   The new materials, camera, craft and street scene, in both themes. *Done when* the street stays readable at the lowest quality level.
 - [ ] **2.4** `feat: add project billboards to the street`
   Up to four, with screenshots loaded nearest first through the site's own image service. A project without a screenshot gets a text billboard.
