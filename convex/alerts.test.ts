@@ -152,6 +152,16 @@ it("tells Telegram only that someone wrote", async () => {
   expectNoticeOnly(body);
 });
 
+it("tells Discord only that someone wrote, and pings nobody", async () => {
+  expect(real.discord?.isOn()).toBe(false);
+  vi.stubEnv("DISCORD_WEBHOOK_URL", "https://discord.com/api/webhooks/1/abc");
+  expect(real.discord?.isOn()).toBe(true);
+  const { url, body } = await requestFrom("discord");
+  expect(url).toBe("https://discord.com/api/webhooks/1/abc");
+  expect(JSON.parse(body).allowed_mentions).toEqual({ parse: [] });
+  expectNoticeOnly(body);
+});
+
 it("reports only the status of a refused request", async () => {
   vi.stubGlobal("fetch", async () => new Response("SECRET", { status: 403 }));
   await expect(postJson("https://example.com/SECRET", {})).rejects.toThrow(

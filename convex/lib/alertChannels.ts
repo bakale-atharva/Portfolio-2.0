@@ -40,6 +40,14 @@ export const alertChannels: Partial<Record<AlertChannelName, AlertChannel>> = {
         },
       ),
   },
+  discord: {
+    isOn: () => Boolean(process.env.DISCORD_WEBHOOK_URL),
+    send: (alert) =>
+      postJson(process.env.DISCORD_WEBHOOK_URL ?? "", {
+        content: notice(alert),
+        allowed_mentions: { parse: [] },
+      }),
+  },
 };
 
 export function channelsOn(): AlertChannelName[] {

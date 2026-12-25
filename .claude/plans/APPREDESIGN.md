@@ -376,7 +376,7 @@ Already committed. The remaining domain work is in Phase 7.
   Compare current free tiers and get the user's choice first. Visitor text is escaped, and replies go to the visitor.
 - [x] **4.9** `feat: add Telegram alerts`
   A notice and a dashboard link only.
-- [ ] **4.10** `feat: add Discord alerts`
+- [x] **4.10** `feat: add Discord alerts`
   A notice and a dashboard link only, with mentions disabled.
 - [ ] **4.11** `docs: explain enquiry alerts on the privacy page`
   What's sent, where, and why. Alerts aren't turned on for the live site until this is in place.
