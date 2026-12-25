@@ -2,6 +2,7 @@ import { cache } from "react";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import type { CaseStudy, PortfolioContent, SeoMetadata } from "@/lib/content";
+import { siteUrl } from "@/lib/siteUrl";
 
 /**
  * Server-side access to the portfolio content.
@@ -19,21 +20,24 @@ import type { CaseStudy, PortfolioContent, SeoMetadata } from "@/lib/content";
  * or an unseeded database renders a setup notice instead of a 500.
  */
 
-const FALLBACK_SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://atharva.dev";
-
 /** Used only before the database is seeded, or if Convex is unreachable. */
 export const FALLBACK_SEO: SeoMetadata = {
   title: "Portfolio",
   description: "Personal portfolio.",
-  canonicalUrl: FALLBACK_SITE_URL,
+  canonicalUrl: siteUrl(),
   ogImage: "/og-image.png",
 };
 
 export const getPortfolioContent = cache(
   async (): Promise<PortfolioContent | null> => {
     try {
-      return await fetchQuery(api.portfolio.getPublishedContent, {});
+      const content = await fetchQuery(api.portfolio.getPublishedContent, {});
+      if (!content) return null;
+      const { seo } = content;
+      return {
+        ...content,
+        seo: { ...seo, canonicalUrl: siteUrl(seo.canonicalUrl) },
+      };
     } catch (error) {
       console.error(
         "[portfolio] Could not read content from Convex. " +

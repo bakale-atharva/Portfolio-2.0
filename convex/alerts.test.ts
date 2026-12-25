@@ -46,7 +46,7 @@ const on = (send: () => Promise<void>) => ({ isOn: () => true, send });
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubEnv("OWNER_EMAILS", "owner@example.com");
-  vi.stubEnv("SITE_URL", "https://example.com/");
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://example.com/");
 });
 afterEach(() => {
   vi.useRealTimers();

@@ -57,7 +57,7 @@ function SeoForm({ doc }: { doc: Doc<"seo"> }) {
   return (
     <SectionCard
       title="SEO"
-      description="Metadata title, description and canonical URL. Buying the real domain? Update canonicalUrl here — no redeploy needed."
+      description="The title, description and address search engines see. The address here is only used when NEXT_PUBLIC_SITE_URL isn't set. Share pictures are drawn from your content."
     >
       <Field label="Title">
         <TextInput
@@ -71,20 +71,12 @@ function SeoForm({ doc }: { doc: Doc<"seo"> }) {
           onChange={(e) => setForm({ ...form, description: e.target.value })}
         />
       </Field>
-      <div className="grid sm:grid-cols-2 gap-4">
-        <Field label="Canonical URL">
-          <TextInput
-            value={form.canonicalUrl}
-            onChange={(e) => setForm({ ...form, canonicalUrl: e.target.value })}
-          />
-        </Field>
-        <Field label="OG image path">
-          <TextInput
-            value={form.ogImage}
-            onChange={(e) => setForm({ ...form, ogImage: e.target.value })}
-          />
-        </Field>
-      </div>
+      <Field label="Site address">
+        <TextInput
+          value={form.canonicalUrl}
+          onChange={(e) => setForm({ ...form, canonicalUrl: e.target.value })}
+        />
+      </Field>
 
       <div className="flex items-center gap-3 pt-2 border-t border-hairline">
         <Button type="button" variant="primary" onClick={handleSave}>

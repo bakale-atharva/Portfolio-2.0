@@ -79,7 +79,7 @@ export const start = internalMutation({
     });
     if (!ok) return null;
     const { name, email, message: text, service } = message;
-    const site = process.env.SITE_URL?.trim().replace(/\/+$/, "");
+    const site = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
     return {
       name,
       email,

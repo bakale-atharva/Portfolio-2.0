@@ -9,7 +9,7 @@ export interface Alert {
   email: string;
   message: string;
   service?: string;
-  /** Missing until SITE_URL is set. */
+  /** Missing until NEXT_PUBLIC_SITE_URL is set on Convex. */
   dashboardUrl?: string;
 }
 

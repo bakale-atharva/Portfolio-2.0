@@ -36,31 +36,18 @@ export async function generateMetadata(): Promise<Metadata> {
       template: content ? `%s | ${content.profile.name}` : "%s",
     },
     description: seo.description,
-    alternates: {
-      canonical: seo.canonicalUrl,
-    },
+    // "./" is the page being viewed. Titles and descriptions follow the page's.
+    alternates: { canonical: "./" },
     openGraph: {
-      title: seo.title,
-      description: seo.description,
-      url: seo.canonicalUrl,
+      url: "./",
       siteName,
       locale: "en_US",
       type: "website",
       images: [
-        {
-          url: seo.ogImage,
-          width: 1200,
-          height: 630,
-          alt: seo.title,
-        },
+        { url: "/opengraph-image", width: 1200, height: 630, alt: siteName },
       ],
     },
-    twitter: {
-      card: "summary_large_image",
-      title: seo.title,
-      description: seo.description,
-      images: [seo.ogImage],
-    },
+    twitter: { card: "summary_large_image" },
     icons: {
       icon: "/icon.svg",
     },
