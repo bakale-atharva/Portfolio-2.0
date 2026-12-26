@@ -12,27 +12,27 @@ const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
  * Clerk or the Convex React client, so `/` ships zero auth JS.
  *
  * Clerk's appearance reads the site's CSS tokens rather than copies of them,
- * so the sign-in card follows the paper/night theme and any future palette
- * change with no second list of colors to keep in sync.
+ * so the sign-in card follows the light and dark themes. A token renamed in
+ * `globals.css` must be renamed here too: with a missing one, Clerk's text and
+ * borders disappear without an error.
  */
 export function ConvexClientProvider({ children }: { children: ReactNode }) {
   return (
     <ClerkProvider
       appearance={{
         variables: {
-          // Ink, not coral: Clerk also uses the primary colour for links, and
-          // the accent is a fill in this system, never text.
-          colorPrimary: "var(--ink)",
-          colorPrimaryForeground: "var(--canvas)",
-          colorBackground: "var(--surface)",
-          colorForeground: "var(--ink)",
-          colorMutedForeground: "var(--muted)",
-          colorMuted: "var(--canvas)",
-          colorInput: "var(--canvas)",
-          colorInputForeground: "var(--ink)",
-          colorBorder: "var(--hairline)",
-          colorRing: "var(--ink)",
-          colorDanger: "var(--danger)",
+          colorPrimary: "var(--primary)",
+          colorPrimaryForeground: "var(--primary-foreground)",
+          colorBackground: "var(--popover)",
+          colorForeground: "var(--foreground)",
+          colorMutedForeground: "var(--muted-foreground)",
+          colorMuted: "var(--muted)",
+          colorNeutral: "var(--foreground)",
+          colorInput: "var(--background)",
+          colorInputForeground: "var(--foreground)",
+          colorBorder: "var(--input)",
+          colorRing: "var(--ring)",
+          colorDanger: "var(--destructive)",
           borderRadius: "0",
         },
       }}

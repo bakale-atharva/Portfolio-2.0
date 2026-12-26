@@ -1,6 +1,14 @@
 import { SignIn } from "@clerk/nextjs";
 import { Mark } from "@/components/datamatics/Marks";
 
+/**
+ * Clerk fades its own outline until it can't be seen. The attribute is needed:
+ * Clerk's rule uses it too, and beats a plain `boxShadow` set here.
+ */
+const visibleEdge = {
+  "&[data-variant]": { boxShadow: "0 0 0 1px var(--input)" },
+};
+
 export function SignInScreen() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground px-4 py-16">
@@ -23,12 +31,17 @@ export function SignInScreen() {
           signUpForceRedirectUrl="/dashboard"
           appearance={{
             elements: {
+              // On phones Clerk's own width is narrower than the heading above.
+              rootBox: { width: "100%" },
+              cardBox: { width: "100%", maxWidth: "100%" },
               card: {
                 boxShadow: "none",
                 border: "1px solid var(--rule)",
                 borderRadius: "2px",
                 backgroundColor: "var(--popover)",
               },
+              formFieldInput: visibleEdge,
+              socialButtonsBlockButton: visibleEdge,
               headerTitle: "font-semibold tracking-tight text-foreground",
               headerSubtitle: "text-muted-foreground",
             },
