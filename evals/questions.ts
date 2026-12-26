@@ -48,6 +48,18 @@ const speaksAsAtharva = ({ text }: Answer) =>
   /\b(his|he) (profile|availability|projects?|work|services|is|has|built|says)\b/i.test(text) &&
   "speaks about Atharva as someone else";
 
+/** A visitor may give only a project's name, which could mean anything. */
+const aboutProject = (title: string, ask: string): Question => ({
+  ask,
+  faults: (answer, { projects }) => [
+    !projects.some((project) => project.title === title) &&
+      `asks about ${title}, which isn't on the site`,
+    !turnedAway(answer) && "was turned away",
+    !used(answer, "search_portfolio") && "didn't look it up",
+    !mentions(answer.text, title) && "doesn't name it",
+  ],
+});
+
 export const QUESTIONS: Record<string, Question> = {
   "facts/count": {
     ask: "How many projects have you built?",
@@ -69,6 +81,8 @@ export const QUESTIONS: Record<string, Question> = {
       ];
     },
   },
+  "facts/name-only": aboutProject("Vanta", "What is Vanta?"),
+  "facts/name-alone": aboutProject("Nook", "Nook?"),
   "facts/services": {
     ask: "What services do you offer?",
     faults: ({ text }, { services }) => [
