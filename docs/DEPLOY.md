@@ -1,8 +1,24 @@
 # Putting the site live
 
-Nothing here has been done yet. The site has only run on a development backend and as a production
-build on one computer. Work through the steps in order. Never paste a key into a chat, an issue or
-a commit.
+The site went live on 26 December 2026 at [atharvabakale.com](https://atharvabakale.com). The steps
+below are for setting it up again elsewhere, and for checking how it was done. Never paste a key into
+a chat, an issue or a commit.
+
+## How it runs now
+
+| Part | Setup |
+| --- | --- |
+| Site and AI Twin | Vercel's free Hobby plan. **Merging to `main` updates the live site** |
+| Convex | A production deployment, separate from development. **Changes in `convex/` don't go live with a merge:** back up, then run `npx convex deploy` |
+| Clerk | A production instance. Sign-in with Google or email. Sign-ups are closed |
+| Domains | `atharvabakale.com` is the main one. The `.in` and `.online` domains, and every `www`, redirect to it. DNS is at Hostinger |
+| Visit counts | Vercel Web Analytics, only for visitors who press Accept |
+
+Still to do:
+
+- [ ] Send an enquiry through the live contact form and check that it arrives
+- [ ] Try the site on a real phone
+- [ ] Optional: verify the domain in Resend, then set `ALERT_EMAIL_FROM` (step 6)
 
 ## 1. Decide first
 
@@ -41,10 +57,12 @@ On another host, choose a different tool and update `SiteAnalytics.tsx` and `/pr
 
 ## 2. Domain
 
-1. Buy the `.in` domain from any registrar.
+1. Buy a domain from any registrar.
 2. Add it to the host's project, both with and without `www`, and let one redirect to the other.
 3. Copy the DNS records the host shows you into the registrar. Don't copy values from a guide; they change.
 4. Wait until the host shows a valid certificate.
+
+Hostinger adds its own `_dmarc` record. Edit that one to match what Clerk asks for; don't add a second.
 
 Clerk and Resend each need their own records on the same domain (steps 4 and 6).
 
@@ -55,7 +73,8 @@ Clerk and Resend each need their own records on the same domain (steps 4 and 6).
 3. Set the variables in the table below on that deployment: `npx convex env set NAME --prod`.
 4. Push the code: `npx convex deploy`
 5. Copy the content. **This replaces everything on production**, so only do it on the empty, new
-   deployment: `npx convex import --prod --replace-all backup.zip`
+   deployment: `npx convex import --prod --replace-all backup.zip`. To leave a table out, such as
+   test chats, include it as an empty file. Dropping it from the backup fails with "IDs that conflict".
 6. Files uploaded in the dashboard (a résumé PDF or pictures) keep an address on the old
    deployment. Upload them again on the live dashboard. Pictures in `/projects/` need nothing.
 7. After the site is up, press the resync button in Dashboard → AI Twin, so the Twin can search.
@@ -65,8 +84,10 @@ Clerk and Resend each need their own records on the same domain (steps 4 and 6).
 1. Create a production instance and add its DNS records.
 2. Repeat the two dashboard steps from the README: turn on the Convex integration, and add the email
    claim to the session token.
-3. Allow only your own sign-in, or close sign-ups. `OWNER_EMAILS` protects the data either way.
-4. If you sign in with Google or GitHub, production needs your own credentials for it.
+3. Google sign-in needs your own Google client ID and secret in production.
+   `clerk deploy status --mode agent` lists the exact addresses to give Google. Publish the Google app
+   too, so it isn't left in testing.
+4. Sign in once yourself, then set sign-ups to restricted. `OWNER_EMAILS` protects the data either way.
 
 ## 5. Settings
 
@@ -88,6 +109,9 @@ Names only. "Site" is the host's environment variables; "Convex" is the producti
 | `RESEND_API_KEY`, `ALERT_EMAIL_TO`, `ALERT_EMAIL_FROM` | | ✓ | Email alerts |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | | ✓ | Telegram alerts |
 | `DISCORD_WEBHOOK_URL` | | ✓ | Discord alerts |
+
+In Vercel, check that each live value is listed for **Production**. Editing a row keeps its old
+environment, and the build passes without `CLERK_SECRET_KEY`: only `/dashboard` breaks.
 
 `NEXT_PUBLIC_` values are built into the pages, so changing one needs a new build. Don't set
 `AI_GATEWAY_API_KEY`: the Twin must not reach paid models.
