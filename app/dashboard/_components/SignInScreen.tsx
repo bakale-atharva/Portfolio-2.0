@@ -17,6 +17,10 @@ export function SignInScreen() {
 
         <SignIn
           routing="hash"
+          // Without these Clerk goes to "/", which it doesn't run on, so the
+          // sign-in is never finished and the dashboard asks again.
+          forceRedirectUrl="/dashboard"
+          signUpForceRedirectUrl="/dashboard"
           appearance={{
             elements: {
               card: {
