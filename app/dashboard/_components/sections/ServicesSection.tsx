@@ -139,7 +139,7 @@ function ServiceRow({
       await updateService({
         docId: row._id,
         ...draft,
-        videoUrl: draft.videoUrl.trim() || undefined,
+        videoUrl: draft.videoUrl.trim(),
         problem: draft.problem.trim(),
         deliverables,
         questions,
