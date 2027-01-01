@@ -124,6 +124,12 @@ export default async function PrivacyPage() {
         </p>
       </TextSection>
 
+      <TextSection title="Sample videos">
+        <p>
+          Sample videos open on YouTube, which has its own privacy policy.
+        </p>
+      </TextSection>
+
       {content && (
         <TextSection title="Questions">
           <p>
