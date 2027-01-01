@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import type { Project, Service } from "@/lib/content";
 import { projectPath } from "@/lib/project";
+import { samplePath, youtubeId } from "@/lib/sample";
+import { LinkPending } from "@/components/motion/LinkPending";
 import { Reveal } from "@/components/motion/Reveal";
 import { Container } from "@/components/portfolio/Container";
 import { EnquiryLink } from "@/components/portfolio/EnquiryLink";
@@ -30,17 +32,36 @@ export function Services({ services, projects, step }: ServicesProps) {
 
         <Reveal yOffset={4}>
           <ul className="border border-rule divide-y divide-rule">
-            {services.map((service, index) => (
-              <li key={`${service.id}-${index}`}>
-                <ServiceRow
-                  service={service}
-                  number={index + 1}
-                  proof={(service.projectSlugs ?? []).flatMap(
-                    (slug) => projects.find((p) => p.slug === slug) ?? [],
+            {services.map((service, index) => {
+              const hasSample = youtubeId(service.videoUrl) !== null;
+              return (
+                <li key={`${service.id}-${index}`}>
+                  <ServiceRow
+                    service={service}
+                    number={index + 1}
+                    proof={(service.projectSlugs ?? []).flatMap(
+                      (slug) => projects.find((p) => p.slug === slug) ?? [],
+                    )}
+                  />
+                  {hasSample && (
+                    <Link
+                      href={samplePath(service.title)}
+                      aria-label={`Check sample: ${service.title}`}
+                      className="flex min-h-11 w-full items-center justify-between border-t border-border pl-[56px] pr-4 text-[14px] font-medium transition-colors hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background focus-visible:outline-none sm:pl-[64px] sm:pr-6 md:pl-[100px]"
+                    >
+                      <span>Check sample</span>
+                      <span className="flex items-center gap-2">
+                        <LinkPending />
+                        <ArrowRight
+                          className="size-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </Link>
                   )}
-                />
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         </Reveal>
       </Container>

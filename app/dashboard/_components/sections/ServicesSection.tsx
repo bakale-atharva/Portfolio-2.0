@@ -23,6 +23,7 @@ type Draft = {
   description: string;
   deliverables: string[];
   ctaText: string;
+  videoUrl: string;
   problem: string;
   projectSlugs: string[];
   questions: { question: string; answer: string }[];
@@ -35,6 +36,7 @@ function toDraft(row: Doc<"services">): Draft {
     description: row.description,
     deliverables: row.deliverables,
     ctaText: row.ctaText,
+    videoUrl: row.videoUrl ?? "",
     problem: row.problem ?? "",
     projectSlugs: row.projectSlugs ?? [],
     questions: row.questions ?? [],
@@ -137,6 +139,7 @@ function ServiceRow({
       await updateService({
         docId: row._id,
         ...draft,
+        videoUrl: draft.videoUrl.trim(),
         problem: draft.problem.trim(),
         deliverables,
         questions,
@@ -199,6 +202,13 @@ function ServiceRow({
           value={draft.ctaText}
           onChange={(e) => patch({ ctaText: e.target.value })}
         />
+        <Field label="Sample video (YouTube link)">
+          <TextInput
+            placeholder="https://www.youtube.com/watch?v=..."
+            value={draft.videoUrl}
+            onChange={(e) => patch({ videoUrl: e.target.value })}
+          />
+        </Field>
         <Field label="The client's problem, in their words">
           <TextArea
             value={draft.problem}
