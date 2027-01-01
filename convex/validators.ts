@@ -141,6 +141,8 @@ export const serviceFields = {
   ctaText: v.string(),
   /** What the client is stuck on, in their words. */
   problem: v.optional(v.string()),
+  /** Optional YouTube URL for a short demo of this service. */
+  videoUrl: v.optional(v.string()),
   /** Projects that prove it. Visitors only ever see the published ones. */
   projectSlugs: v.optional(v.array(v.string())),
   questions: v.optional(

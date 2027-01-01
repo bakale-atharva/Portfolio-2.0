@@ -141,6 +141,7 @@ function serviceDoc(
       service.description,
       list(service.deliverables),
       proof.length > 0 && `Projects that show it: ${proof.join(", ")}`,
+      !!service.videoUrl && `Sample video: ${service.videoUrl}`,
       ...(service.questions ?? [])
         .filter(({ question, answer }) => question.trim() && answer.trim())
         .map(({ question, answer }) => `Q: ${question}\nA: ${answer}`),

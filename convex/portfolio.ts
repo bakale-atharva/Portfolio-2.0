@@ -56,6 +56,7 @@ function toService(
     deliverables: doc.deliverables,
     ctaText: doc.ctaText,
     problem: doc.problem,
+    videoUrl: doc.videoUrl,
     projectSlugs: doc.projectSlugs?.filter((slug) => publishedSlugs.has(slug)),
     questions: doc.questions,
   };
