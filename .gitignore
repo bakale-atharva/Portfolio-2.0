@@ -30,14 +30,6 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# testing & coverage
-/coverage
-/test-results
-/playwright-report
-/blob-report
-.playwright/
-playwright/.cache
-
 # OS files
 .DS_Store
 Thumbs.db

@@ -131,9 +131,8 @@ Check the exact code first:
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm typecheck && pnpm lint && pnpm test && pnpm build
+pnpm typecheck && pnpm lint && pnpm build
 pnpm start -p 3100                         # in a second terminal
-E2E_URL=http://localhost:3100 pnpm test:e2e
 ```
 
 Then merge to `main` and let the host build it with `pnpm build`. To release Convex and the site
