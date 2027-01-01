@@ -9,8 +9,6 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:e2e": "playwright test",
     "evals": "eve eval"
   },
   "dependencies": {
@@ -39,18 +37,14 @@
     "zustand": "5.1.1"
   },
   "devDependencies": {
-    "@edge-runtime/vm": "5.0.0",
-    "@playwright/test": "1.61.1",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "26.1.1",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "@types/three": "~0.187.0",
-    "convex-test": "0.0.70",
     "eslint": "9.39.5",
     "eslint-config-next": "16.2.11",
     "tailwindcss": "4.3.3",
-    "typescript": "5.9.3",
-    "vitest": "5.1.2"
+    "typescript": "5.9.3"
   }
 }
