@@ -5,7 +5,7 @@ export interface ConceptSite {
   line: string;
 }
 
-/** Each site lives on this domain, at `<path>/<slug>`. Each one is its own app. */
+/** Each site lives on this domain, at `<path>/<slug>`. Pages are in `app/sample/mvp`, the rest in `concept-sites`. */
 export const CONCEPT_SITES_PATH = "/sample/mvp";
 
 /** The service these sites are samples of. Must match its title in the dashboard. */

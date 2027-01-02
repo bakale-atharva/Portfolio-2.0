@@ -1,0 +1,371 @@
+/* Only this site's own files, so its styles stay apart from the portfolio's. */
+@import "tailwindcss" source("../../../../concept-sites/pellworth");
+@source "./";
+
+@theme inline {
+  --color-ground: #EEF2F1;
+  --color-ink: #14211F;
+  --color-action: #1F5E57;
+  --color-blush: #E7B7A3;
+  --font-heading: var(--font-gloock), Georgia, serif;
+  --font-body: var(--font-figtree), system-ui, sans-serif;
+}
+
+:root {
+  --ground: #EEF2F1;
+  --ink: #14211F;
+  --action: #1F5E57;
+  --blush: #E7B7A3;
+  --hairline: rgba(20, 33, 31, 0.18);
+  --gutter: max(20px, 6vw);
+  --section-gap: clamp(96px, 16vh, 200px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+html {
+  background-color: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Headings take focus when a booking step opens. They aren't controls, so no outline. */
+h1:focus-visible,
+h2:focus-visible {
+  outline: none;
+}
+
+.pw-gutter {
+  padding-inline: var(--gutter);
+}
+
+.pw-prose {
+  max-width: 60ch;
+}
+
+.pw-home-heading {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(52px, min(8.6vw, 15vh), 150px);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  max-width: 9ch;
+}
+
+.pw-words .pw-home-heading {
+  margin-bottom: 10px;
+}
+
+.pw-page-heading {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(40px, 6vw, 88px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.pw-section-heading {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(32px, 4.2vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.pw-treatment-name {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(26px, 2.8vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+.pw-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.pw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  background-color: var(--action);
+  color: var(--ground);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid var(--action);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.pw-btn:hover {
+  background-color: var(--ink);
+  border-color: var(--ink);
+}
+
+/* 3D Bloom stage & scenes (mirrors reference/C-01/bloom/bloom.css) */
+.pw-stage {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+  background: radial-gradient(
+      46vw 62vh at var(--hx, 50%) 42%,
+      var(--lamp, transparent),
+      transparent
+    )
+    var(--room, #0d1010);
+}
+
+.pw-names {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  font-family: var(--font-heading);
+  letter-spacing: -0.045em;
+  color: var(--ground);
+  pointer-events: none;
+}
+
+.pw-bloom-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: var(--flower, 1);
+}
+
+.pw-giant-name {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.pw-giant-name span {
+  position: absolute;
+  white-space: nowrap;
+  line-height: 0.8;
+  font-size: var(--fs);
+  left: 3.2vw;
+  will-change: transform;
+}
+
+.pw-giant-name span:first-child {
+  top: 16vh;
+}
+
+.pw-giant-name span:last-child {
+  top: calc(16vh + var(--fs) * 0.9);
+}
+
+.pw-giant-name[data-right] span {
+  left: auto;
+  right: 3.2vw;
+}
+
+.pw-over {
+  position: relative;
+  z-index: 2;
+  margin-top: -100lvh;
+  pointer-events: none;
+}
+
+.pw-over a,
+.pw-over button {
+  pointer-events: auto;
+}
+
+/* Fallback layout (no JS, reduced motion, or WebGL off) */
+.pw-open,
+.pw-scene {
+  min-height: 100svh;
+}
+
+.pw-words {
+  min-height: 100svh;
+  padding: 0 max(20px, 3.4vw) 7vh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 12px;
+  opacity: var(--show, 1);
+  color: var(--ground);
+}
+
+.pw-words .pw-btn {
+  background-color: var(--ground);
+  border-color: var(--ground);
+  color: var(--ink);
+}
+
+.pw-words .pw-btn:hover {
+  background-color: var(--blush);
+  border-color: var(--blush);
+}
+
+.pw-words :focus-visible {
+  outline-color: var(--ground);
+}
+
+.pw-words p {
+  margin: 0;
+  max-width: 32ch;
+  font-size: clamp(17px, 1.4vw, 22px);
+}
+
+.pw-end {
+  background-color: var(--ground);
+  color: var(--ink);
+}
+
+/* Active 3D bloom scroll choreography */
+[data-bloom-active="true"] .pw-open {
+  height: 190vh;
+}
+
+[data-bloom-active="true"] .pw-scene {
+  height: 320vh;
+  margin-bottom: -100vh;
+}
+
+[data-bloom-active="true"] .pw-words {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+[data-bloom-active="true"] .pw-words[data-right] {
+  align-items: flex-end;
+  text-align: right;
+}
+
+[data-bloom-active="true"] .pw-end {
+  background-color: transparent;
+  padding-top: 150vh;
+  min-height: 260vh;
+  opacity: var(--show, 1);
+}
+
+[data-bloom-active="true"] .pw-scene-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* A treatment page's opening: the same studio, one screen tall below the concept bar */
+.pw-hero {
+  position: relative;
+  height: calc(100svh - 35px);
+}
+
+.pw-hero .pw-words,
+.pw-hero[data-bloom-active="true"] .pw-words {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  height: auto;
+}
+
+.pw-scene[data-off] a {
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .pw-names {
+    z-index: 2;
+  }
+
+  .pw-giant-name span,
+  .pw-giant-name[data-right] span {
+    left: 20px;
+    right: auto;
+  }
+
+  .pw-giant-name span:first-child {
+    top: auto;
+    bottom: calc(30svh + var(--fs) * 0.86);
+  }
+
+  .pw-giant-name span:last-child {
+    top: auto;
+    bottom: 30svh;
+  }
+
+  [data-bloom-active="true"] .pw-words,
+  [data-bloom-active="true"] .pw-words[data-right] {
+    align-items: flex-start;
+    text-align: left;
+    padding-bottom: 5svh;
+  }
+
+  .pw-words .pw-home-heading {
+    margin-bottom: 6px;
+  }
+
+  .pw-hero {
+    height: calc(100svh - 54px);
+  }
+
+  /* Keeps the menu readable when petals reach the top */
+  .pw-hero[data-bloom-active="true"] .pw-bloom-canvas-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 130px;
+    background: linear-gradient(rgb(6 7 7 / 0.85) 35%, transparent);
+  }
+
+  [data-bloom-active="true"] .pw-stage::after,
+  .pw-hero[data-bloom-active="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    height: 70%;
+    background: linear-gradient(transparent, var(--room, #0d1010) 62%);
+    pointer-events: none;
+  }
+
+  .pw-over {
+    z-index: 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-words,
+  .pw-end {
+    opacity: 1 !important;
+  }
+}

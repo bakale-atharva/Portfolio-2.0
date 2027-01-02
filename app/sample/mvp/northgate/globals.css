@@ -1,0 +1,162 @@
+/* Only this site's own files, so its styles stay apart from the portfolio's. */
+@import "tailwindcss" source("../../../../concept-sites/northgate");
+@source "./";
+
+@theme inline {
+  --color-blue: #0B3B8C;
+  --color-chalk: #F4F4EF;
+  --color-yellow: #FFC400;
+  --color-black: #0A0A0A;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-body: var(--font-barlow), system-ui, sans-serif;
+}
+
+:root {
+  --blue: #0B3B8C;
+  --chalk: #F4F4EF;
+  --yellow: #FFC400;
+  --black: #0A0A0A;
+  --gutter: max(20px, 4vw);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+html {
+  background-color: var(--blue);
+  color: var(--chalk);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background-color: var(--blue);
+  color: var(--chalk);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.45;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+.ng-light-page :focus-visible {
+  outline-color: var(--black);
+}
+
+h1:focus,
+h2:focus {
+  outline: none;
+}
+
+.ng-gutter {
+  padding-inline: var(--gutter);
+}
+
+.ng-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  line-height: 0.9;
+}
+
+.ng-hero-heading {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(42px, 13vw, 66px);
+  line-height: 0.84;
+  letter-spacing: -0.03em;
+}
+
+@media (min-width: 768px) {
+  .ng-hero-heading {
+    font-size: clamp(64px, min(9.7vw, 16vh), 176px);
+  }
+}
+
+.ng-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.ng-btn-yellow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  background-color: var(--yellow);
+  color: var(--black);
+  border: 3px solid var(--yellow);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.ng-btn-yellow:hover {
+  background-color: var(--chalk);
+  border-color: var(--chalk);
+  color: var(--black);
+}
+
+.ng-btn-black {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  background-color: var(--black);
+  color: var(--chalk);
+  border: 3px solid var(--black);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.ng-btn-black:hover {
+  background-color: var(--yellow);
+  color: var(--black);
+}
+
+@keyframes ng-slide-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.ng-count-flip {
+  display: inline-block;
+  animation: ng-slide-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ng-count-flip {
+    animation: none !important;
+  }
+}
