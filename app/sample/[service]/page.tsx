@@ -5,12 +5,19 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { LinkPending } from "@/components/motion/LinkPending";
 import { PageWipe } from "@/components/motion/PageWipe";
 import { ConsentBanner } from "@/components/portfolio/ConsentBanner";
+import { ConceptSites } from "@/components/portfolio/ConceptSites";
 import { Container } from "@/components/portfolio/Container";
 import { Footer } from "@/components/portfolio/Footer";
 import { BACK_LINK, PageHeader } from "@/components/portfolio/PageHeader";
 import { SampleCard } from "@/components/portfolio/SampleCard";
 import { getPortfolioContent } from "@/lib/portfolio";
-import { samplePath, serviceSlug, youtubeId } from "@/lib/sample";
+import {
+  hasSample,
+  samplePath,
+  sampleSites,
+  serviceSlug,
+  youtubeId,
+} from "@/lib/sample";
 
 interface SamplePageProps {
   params: Promise<{ service: string }>;
@@ -21,12 +28,14 @@ async function resolveSample(slug: string) {
   if (!content) return null;
 
   const service = content.services.find((s) => serviceSlug(s.title) === slug);
-  if (!service) return null;
+  if (!service || !hasSample(service)) return null;
 
-  const videoId = youtubeId(service.videoUrl);
-  if (!videoId) return null;
-
-  return { content, service, videoId };
+  return {
+    content,
+    service,
+    videoId: youtubeId(service.videoUrl),
+    sites: sampleSites(service.title),
+  };
 }
 
 export async function generateMetadata({
@@ -49,7 +58,7 @@ export default async function ServiceSamplePage({ params }: SamplePageProps) {
   const resolved = await resolveSample(slug);
   if (!resolved) notFound();
 
-  const { content, service, videoId } = resolved;
+  const { content, service, videoId, sites } = resolved;
 
   return (
     <PageWipe>
@@ -76,6 +85,12 @@ export default async function ServiceSamplePage({ params }: SamplePageProps) {
             <div className="py-10 sm:py-12">
               <SampleCard service={service} videoId={videoId} />
             </div>
+
+            {sites.length > 0 && (
+              <div className="border-t border-rule py-10 sm:py-12">
+                <ConceptSites sites={sites} heading="h2" />
+              </div>
+            )}
 
             <div className="border-t border-rule pt-8">
               <Link

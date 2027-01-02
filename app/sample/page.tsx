@@ -5,17 +5,18 @@ import { ArrowLeft } from "lucide-react";
 import { LinkPending } from "@/components/motion/LinkPending";
 import { PageWipe } from "@/components/motion/PageWipe";
 import { ConsentBanner } from "@/components/portfolio/ConsentBanner";
+import { ConceptSites } from "@/components/portfolio/ConceptSites";
 import { Container } from "@/components/portfolio/Container";
 import { Footer } from "@/components/portfolio/Footer";
 import { BACK_LINK, PageHeader } from "@/components/portfolio/PageHeader";
 import { SampleCard } from "@/components/portfolio/SampleCard";
 import { getPortfolioContent } from "@/lib/portfolio";
-import { youtubeId } from "@/lib/sample";
+import { hasSample, sampleSites, youtubeId } from "@/lib/sample";
 
 export const metadata: Metadata = {
   title: "Samples",
   description:
-    "Short demos of each service. The businesses are made up. The software is real.",
+    "Short demos of each service, and sites you can try. The businesses are made up. The software is real.",
   alternates: { canonical: "/sample" },
 };
 
@@ -23,10 +24,17 @@ export default async function SampleDirectoryPage() {
   const content = await getPortfolioContent();
   if (!content) notFound();
 
-  const samples = content.services.flatMap((service) => {
-    const videoId = youtubeId(service.videoUrl);
-    return videoId ? [{ service, videoId }] : [];
-  });
+  const samples = content.services.flatMap((service) =>
+    hasSample(service)
+      ? [
+          {
+            service,
+            videoId: youtubeId(service.videoUrl),
+            sites: sampleSites(service.title),
+          },
+        ]
+      : [],
+  );
 
   if (samples.length === 0) notFound();
 
@@ -53,15 +61,20 @@ export default async function SampleDirectoryPage() {
                 See it working.
               </h1>
               <p className="mt-4 max-w-[60ch] text-[14.5px] leading-6 text-muted-foreground">
-                Short demos of each service. The businesses are made up. The
-                software is real.
+                Short demos of each service, and sites you can try. The
+                businesses are made up. The software is real.
               </p>
             </header>
 
             <div className="divide-y divide-rule">
-              {samples.map(({ service, videoId }) => (
+              {samples.map(({ service, videoId, sites }) => (
                 <div key={service.id} className="py-10 sm:py-12">
                   <SampleCard service={service} videoId={videoId} linkTitle />
+                  {sites.length > 0 && (
+                    <div className="mt-10 border-t border-border pt-10">
+                      <ConceptSites sites={sites} heading="h3" />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

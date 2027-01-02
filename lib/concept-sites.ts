@@ -5,8 +5,8 @@ export interface ConceptSite {
   line: string;
 }
 
-/** Where the sites are hosted. Each one lives at `<host>/<slug>`. */
-export const CONCEPT_SITES_HOST = "https://demos.atharvabakale.com";
+/** Each site lives on this domain, at `<path>/<slug>`. Each one is its own app. */
+export const CONCEPT_SITES_PATH = "/sample/mvp";
 
 /** The service these sites are samples of. Must match its title in the dashboard. */
 export const CONCEPT_SITES_SERVICE = "mvp-builds-for-founders";

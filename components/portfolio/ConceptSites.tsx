@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { CONCEPT_SITES_HOST, type ConceptSite } from "@/lib/concept-sites";
+import { CONCEPT_SITES_PATH, type ConceptSite } from "@/lib/concept-sites";
 
 interface ConceptSitesProps {
   sites: readonly ConceptSite[];
@@ -29,9 +29,9 @@ export function ConceptSites({
         {sites.map((site) => (
           <li key={site.slug}>
             <a
-              href={`${CONCEPT_SITES_HOST}/${site.slug}`}
+              href={`${CONCEPT_SITES_PATH}/${site.slug}`}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener"
               aria-label={`Open ${site.name}, opens in a new tab`}
               className="group block focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >

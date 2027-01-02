@@ -126,7 +126,9 @@ export default async function PrivacyPage() {
 
       <TextSection title="Sample videos">
         <p>
-          Sample videos open on YouTube, which has its own privacy policy.
+          Sample videos open on YouTube, which has its own privacy policy. The
+          sample sites use made-up people, so there&apos;s nothing to type.
+          Please don&apos;t enter real details.
         </p>
       </TextSection>
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import type { Project, Service } from "@/lib/content";
 import { projectPath } from "@/lib/project";
-import { samplePath, youtubeId } from "@/lib/sample";
+import { hasSample, samplePath } from "@/lib/sample";
 import { LinkPending } from "@/components/motion/LinkPending";
 import { Reveal } from "@/components/motion/Reveal";
 import { Container } from "@/components/portfolio/Container";
@@ -33,7 +33,7 @@ export function Services({ services, projects, step }: ServicesProps) {
         <Reveal yOffset={4}>
           <ul className="border border-rule divide-y divide-rule">
             {services.map((service, index) => {
-              const hasSample = youtubeId(service.videoUrl) !== null;
+              const showSample = hasSample(service);
               return (
                 <li key={`${service.id}-${index}`}>
                   <ServiceRow
@@ -43,7 +43,7 @@ export function Services({ services, projects, step }: ServicesProps) {
                       (slug) => projects.find((p) => p.slug === slug) ?? [],
                     )}
                   />
-                  {hasSample && (
+                  {showSample && (
                     <Link
                       href={samplePath(service.title)}
                       aria-label={`Check sample: ${service.title}`}

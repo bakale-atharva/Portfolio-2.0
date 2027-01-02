@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
 import { getPortfolioContent, getSeo } from "@/lib/portfolio";
 import { projectPath } from "@/lib/project";
-import { samplePath, youtubeId } from "@/lib/sample";
+import { hasSample, samplePath } from "@/lib/sample";
 
 /** The content query returns published projects only, so drafts can't leak. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [seo, content] = await Promise.all([getSeo(), getPortfolioContent()]);
-  const sampleServices = (content?.services ?? []).filter(
-    (service) => youtubeId(service.videoUrl) !== null,
+  const sampleServices = (content?.services ?? []).filter((service) =>
+    hasSample(service),
   );
 
   return [
