@@ -1,3 +1,9 @@
+import {
+  CONCEPT_SITES,
+  CONCEPT_SITES_SERVICE,
+  type ConceptSite,
+} from "@/lib/concept-sites";
+
 const YOUTUBE_HOSTS = new Set([
   "youtube.com",
   "www.youtube.com",
@@ -54,4 +60,20 @@ export function samplePath(title: string): string {
 /** Canonical watch URL for a validated YouTube video ID. */
 export function youtubeUrl(id: string): string {
   return `https://www.youtube.com/watch?v=${id}`;
+}
+
+/** Concept sites attached to a service, or an empty array if none. */
+export function sampleSites(title: string): readonly ConceptSite[] {
+  return serviceSlug(title) === CONCEPT_SITES_SERVICE ? CONCEPT_SITES : [];
+}
+
+/** True when a service has a YouTube sample video or concept sites. */
+export function hasSample(service: {
+  title: string;
+  videoUrl?: string | null;
+}): boolean {
+  return (
+    youtubeId(service.videoUrl) !== null ||
+    sampleSites(service.title).length > 0
+  );
 }
