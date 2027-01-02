@@ -1,22 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { HashHistory } from "@/components/motion/HashHistory";
-import { SiteAnalytics } from "@/components/portfolio/SiteAnalytics";
-import { THEME_SCRIPT } from "@/lib/consent";
+import { Document } from "./Document";
 import { getPortfolioContent, FALLBACK_SEO } from "@/lib/portfolio";
 import "./globals.css";
-
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist",
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-  display: "swap",
-});
 
 /** `cover` exposes the safe-area insets that the world's controls rely on. */
 export const viewport: Viewport = {
@@ -57,23 +42,5 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
-    <html
-      lang="en"
-      // Smooth scrolling is for links within a page, not for changing pages.
-      data-scroll-behavior="smooth"
-      className={`dark ${geist.variable} ${geistMono.variable} h-full antialiased`}
-      suppressHydrationWarning
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
-      <body className="bg-background text-foreground min-h-full">
-        {children}
-        <HashHistory />
-        {/* The script it loads exists only on Vercel. */}
-        {process.env.VERCEL && <SiteAnalytics />}
-      </body>
-    </html>
-  );
+  return <Document>{children}</Document>;
 }

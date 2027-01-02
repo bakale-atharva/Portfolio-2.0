@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* The concept sites bring their own styles. */
+@source not "../../concept-sites";
+@source not "../sample";
 
 @custom-variant dark (&:is(.dark *));
 

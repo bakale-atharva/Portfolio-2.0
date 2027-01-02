@@ -14,7 +14,9 @@ A personal portfolio site built with Next.js and a Convex backend, with Clerk-ga
 ## Project structure
 
 ```
-app/                  Next.js App Router pages, layout, SEO (sitemap, robots, OG image)
+app/(site)/           Portfolio pages, dashboard, layout and styles
+app/sample/mvp/       The four concept sites, each with its own layout and styles
+concept-sites/        Components, 3D and booking code for the concept sites
 components/portfolio/ Section components (Hero, About, Services, Skills, Projects, Contact, Footer, Header, ThemeToggle...)
 components/motion/    Animation primitives (Reveal, SkillsTicker)
 content/portfolio.ts  Typed content contracts (Profile, Project, HeroContent, etc.)

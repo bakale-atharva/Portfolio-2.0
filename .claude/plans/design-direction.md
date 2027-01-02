@@ -83,7 +83,7 @@ export function Mark({ size = 20 }: { size?: number }) {
 
 ## 5. Tokens (drop-in CSS, Tailwind v4)
 
-Paste into `app/globals.css` (or your global stylesheet). Theme switching uses a `.dark` class on `<html>` (for example via `next-themes` with `defaultTheme="dark"`).
+Paste into `app/(site)/globals.css` (or your global stylesheet). Theme switching uses a `.dark` class on `<html>` (for example via `next-themes` with `defaultTheme="dark"`).
 
 ```css
 @import "tailwindcss";

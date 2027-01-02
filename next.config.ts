@@ -1,9 +1,19 @@
 import { withEve } from "eve/next";
 import type { NextConfig } from "next";
+import { CONCEPT_SITES_PATH, CONCEPT_SITES_SERVICE } from "./lib/concept-sites";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  experimental: { viewTransition: true },
+  experimental: { viewTransition: true, globalNotFound: true },
+  async redirects() {
+    return [
+      {
+        source: CONCEPT_SITES_PATH,
+        destination: `/sample/${CONCEPT_SITES_SERVICE}`,
+        permanent: false,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {
