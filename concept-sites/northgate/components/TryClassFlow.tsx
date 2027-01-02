@@ -87,10 +87,12 @@ function TryClassInner({
 
   const liveDay = liveWeek?.find((d) => d.day === validDay);
   const liveClass = liveDay?.classes.find((c) => c.id === validClass.id);
-  const left = liveClass?.left ?? Math.max(0, validClass.places - validClass.taken);
+  // Unknown until the live week arrives, so no number is shown before then
+  const left = liveClass?.left;
+  const isFull = left !== undefined && left <= 0;
   const startsAt = liveClass?.startsAt ?? momentOf(validDay, validClass.start);
   const started = startsAt <= now;
-  const isLow = left <= 3 && left > 0;
+  const isLow = left !== undefined && !isFull && left <= 3;
 
   function choosePerson(person: Person) {
     setSelectedPerson(person);
@@ -156,7 +158,9 @@ function TryClassInner({
         </div>
 
         <div className="ng-display text-[32px] md:text-[42px] ng-tabular">
-          {left <= 0 ? (
+          {left === undefined ? (
+            "\u00a0"
+          ) : isFull ? (
             "FULL"
           ) : (
             <span key={left} className="ng-count-flip">
@@ -168,7 +172,7 @@ function TryClassInner({
 
       {/* Right half: Who's coming? */}
       <section className="w-full lg:w-1/2 p-8 md:p-12 lg:p-16 flex flex-col justify-center">
-        {pickAnotherError || left <= 0 || started ? (
+        {pickAnotherError || isFull || started ? (
           <div>
             <h1 className="ng-display text-[48px] md:text-[64px] m-0">
               {pickAnotherError ??

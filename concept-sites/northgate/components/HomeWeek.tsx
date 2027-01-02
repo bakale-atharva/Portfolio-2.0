@@ -140,19 +140,22 @@ function HomeContent() {
     const liveDay = liveWeek?.find((d) => d.day === day);
     const liveClass = liveDay?.classes.find((c) => c.id === cls.id);
     const startsAt = liveClass?.startsAt ?? momentOf(day, cls.start);
-    const left = liveClass?.left ?? Math.max(0, cls.places - cls.taken);
+    // Unknown until the live week arrives, so no number is shown before then
+    const left = liveClass?.left;
 
     const started = startsAt <= now;
     const isAdv = !canTry(cls);
-    const isFull = left <= 0;
+    const isFull = left !== undefined && left <= 0;
     const matches = matchesFilters(cls, levelFilter, timeFilter);
-    const isLow = !isAdv && !isFull && left <= 3;
+    const isLow = !isAdv && left !== undefined && !isFull && left <= 3;
 
     const disabled = !matches || started || isAdv || isFull;
     const heightPx = Math.round(cls.minutes * 2.15);
 
     const statusLabel = isAdv
       ? "MEMBERS ONLY"
+      : left === undefined
+      ? "\u00a0"
       : isFull
       ? "FULL"
       : `${left} LEFT`;
