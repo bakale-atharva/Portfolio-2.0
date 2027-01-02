@@ -1,0 +1,117 @@
+/* Only this site's own files, so its styles stay apart from the portfolio's. */
+@import "tailwindcss" source("../../../../concept-sites/pennard-row");
+@source "./";
+
+@theme inline {
+  --color-paper: #F3F5F0;
+  --color-ink: #1C2420;
+  --color-lit: #E4572E;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+}
+
+:root {
+  --paper: #F3F5F0;
+  --ink: #1C2420;
+  --lit: #E4572E;
+  --gutter: max(20px, 4vw);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+html {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.pr-office :focus-visible {
+  outline-color: var(--paper);
+}
+
+h1:focus,
+h2:focus {
+  outline: none;
+}
+
+.pr-gutter {
+  padding-inline: var(--gutter);
+}
+
+.pr-heading {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: -0.025em;
+  line-height: 0.94;
+}
+
+.pr-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.pr-btn-ink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  background-color: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pr-btn-ink:hover {
+  background-color: transparent;
+  color: var(--ink);
+}
+
+.pr-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 20px;
+  background-color: transparent;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pr-btn-outline:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+}

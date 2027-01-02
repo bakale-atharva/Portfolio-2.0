@@ -1,0 +1,182 @@
+/* Only this site's own files, so its styles stay apart from the portfolio's. */
+@import "tailwindcss" source("../../../../concept-sites/tallow-reed");
+@source "./";
+
+@theme inline {
+  --color-white: #FFFFFF;
+  --color-ink: #111827;
+  --color-blue: #2438D6;
+  --color-yellow: #F5D547;
+  --font-sans: var(--font-libre), system-ui, sans-serif;
+}
+
+:root {
+  --white: #FFFFFF;
+  --ink: #111827;
+  --blue: #2438D6;
+  --yellow: #F5D547;
+  --gutter: max(20px, 4vw);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+html {
+  /* Keeps buttons clear of the bar at the bottom on phones */
+  scroll-padding-bottom: 88px;
+  background-color: var(--white);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background-color: var(--white);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.tr-firm :focus-visible {
+  outline-color: var(--yellow);
+}
+
+h1:focus,
+h2:focus {
+  outline: none;
+}
+
+.tr-gutter {
+  padding-inline: var(--gutter);
+}
+
+.tr-heading {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.94;
+}
+
+.tr-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-btn-blue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  background-color: var(--blue);
+  color: var(--white);
+  border: 1px solid var(--blue);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.tr-btn-blue:hover {
+  background-color: var(--ink);
+  border-color: var(--ink);
+}
+
+@keyframes tr-tick-draw {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* A line on the checklist opens when it's needed and slides out when it isn't */
+.tr-doc {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 300ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 300ms;
+}
+
+.tr-doc[data-on="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.tr-doc-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.tr-doc-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding-block: 16px;
+  opacity: 0;
+  transform: translateX(-24px);
+  transition: opacity 220ms ease, transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tr-doc[data-on="true"] .tr-doc-row {
+  opacity: 1;
+  transform: none;
+}
+
+.tr-doc-rule {
+  height: 1px;
+  background-color: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tr-doc[data-on="true"] .tr-doc-rule {
+  transform: none;
+}
+
+/* The yellow file tab, sliding in from the right */
+.tr-doc-tab {
+  align-self: center;
+  width: 44px;
+  height: 22px;
+  background-color: var(--yellow);
+  transform: translateX(60px);
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms;
+}
+
+.tr-doc[data-on="true"] .tr-doc-tab {
+  transform: none;
+}
+
+.tr-tick-path {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 0;
+  animation: tr-tick-draw 280ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-doc,
+  .tr-doc *,
+  .tr-tick-path {
+    animation: none !important;
+    transition: none !important;
+  }
+}
